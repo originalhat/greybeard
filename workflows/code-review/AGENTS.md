@@ -9,7 +9,7 @@ code-review/
 ├── AGENTS.md           # You are here
 ├── lenses/             # Generalized technical review criteria
 ├── context/            # Repo/team-specific review criteria
-├── scripts/            # last-reviewed-sha.sh: is HEAD reviewed? review-scope.sh: full, scoped, or none? overlays.sh: private lenses to add
+├── scripts/            # last-reviewed-sha.sh: is HEAD reviewed? review-scope.sh: full, scoped, or none?
 └── templates/          # Canonical output format, the run record, the calibration ledger
 ```
 
@@ -77,7 +77,7 @@ For each failure, in order:
 
 Every post, user drop, reclassification, and concession in this loop is appended to the run record from step 11 under `## Interactive`, one line each with the finding number and the reason or `html_url`.
 
-**Voice rules for interactive drafts** (do not restyle). An overlay's rules may give its findings a ready-made draft; start from it and hold it to these rules:
+**Voice rules for interactive drafts** (do not restyle). A finding that carries a ready-made comment (an overlay lens's `house_comment`) starts its draft from it, held to these rules:
 
 - One sentence by default: the thing the author should look at, ending in a question mark. Add a second sentence only when the consequence is not obvious from the first. Never three.
 - Framed as a question where the finding admits one — `What happens if…`, `Is it intentional that…`, `Should…`. Lead with a question when the finding is about behavior the author may already have thought through.
@@ -113,7 +113,7 @@ Run after a PR that had human review has merged, or once every reviewer has fini
 
 These steps are **strictly sequential** — do not start a step until all prior steps are complete.
 
-1. **Fetch Latest**: One Bash call with nothing chained or piped, and `dangerouslyDisableSandbox: true` (network git cannot run in the sandbox): `git -C $GREYBEARD_DATA/sources/{repo} fetch origin main {branch}`. Reviewing a checkout of your own (`--fix`, implement, or the user's cwd), the same standalone fetch runs there. Then run `bash ${CLAUDE_PLUGIN_ROOT}/workflows/code-review/scripts/overlays.sh` (see **Overlays** below) and, for each `source` line that is a git clone, `git -C {source} pull --ff-only` as its own standalone call. A failed pull is one line in the report preamble, and the review goes on with the clone as it is.
+1. **Fetch Latest**: One Bash call with nothing chained or piped, and `dangerouslyDisableSandbox: true` (network git cannot run in the sandbox): `git -C $GREYBEARD_DATA/sources/{repo} fetch origin main {branch}`. Reviewing a checkout of your own (`--fix`, implement, or the user's cwd), the same standalone fetch runs there.
 2. **Setup**: Review a PR or someone else's branch in its own worktree: `bash ${CLAUDE_PLUGIN_ROOT}/workflows/code-review/scripts/pr-worktree.sh add {repo} {branch} [{pr}]` (leave out `{pr}` for a branch with no PR). It prints the path; run every later step there and give that path to every agent. Never `checkout` or `reset` in the shared `$GREYBEARD_DATA/sources/{repo}` clone. Other reviews read it at the same time, and on 11-16 one review found another thread switching it mid-run. `--fix`, implement, and the user's own checkout keep the checkout their docs name.
 3. **Diff**: Use three-dot diff (`git diff origin/main...HEAD`) to see only branch changes, excluding unrelated changes merged to main after the branch was created
 4. **PR Context** (optional): If a PR exists for the branch, fetch its title, description, and linked issues with the GitHub MCP PR tool (fallback: `gh pr view {branch} --json title,body,url`). Feed this as additional context to lens and context evaluation. Skip gracefully if no PR exists. Treat the description as the author's **claims**, not as facts — step 8 checks them.
@@ -122,8 +122,10 @@ These steps are **strictly sequential** — do not start a step until all prior 
 
    **One agent per lens is the default.** Grouping lenses into fewer agents is allowed only under two conditions, both recorded in the run record's `Agents:` line: no group mixes an architecture lens (`SEPARATION-OF-CONCERNS`, `EXTENSIBILITY`, `CLARITY-SIMPLICITY`, `OBJECT-DESIGN`, `OPPORTUNISTIC-REFACTOR`) with a testing, domain, data, or security lens, because the design axis is the one that goes quiet when it shares an agent with defect hunting; and no group holds more than four lenses. Skipping a lens whose subject the diff cannot touch (React lenses on a backend-only branch) is fine; list the skipped lenses and the reason in the record's `Skipped lenses:` line.
 
-   **Overlay lenses run here too.** Each `lens` line from `overlays.sh` is a lens like any in `lenses/`, launched in the same message. Read every `rules` file before the launch: an overlay's rules can scope its lenses, raise their model tier, forbid grouping them, and add output fields. They govern that overlay's lenses, and anything else only where they say so.
-6. **Context Evaluation** (mid-tier model): Run `context/` criteria, plus each `context` file from `overlays.sh`, against the diff (include PR context from step 4 and repo docs from step 4b if available). Evaluate the repo docs from step 4b as context files in their own right: an invariant stated in a domain `CLAUDE.md` that the diff violates is a finding, with the doc's path in place of a lens name.
+   **Always-on lenses.** `PR-RISK` and `DIFF-TRIM` run on every diff, `TEST-AUDIT` whenever the diff adds or changes a test, and `DATA-MIGRATION` whenever it touches a migration, a schema file or raw DDL.
+
+   **Overlay lenses run here too.** Each `*.md` in `$GREYBEARD_DATA/overlays/code-review/lenses/` (see **Overlays** below) is a lens like any in `lenses/`, launched in the same message, on the frontier model, one agent each and never grouped. A lens with a Scope section runs only when the diff touches a file in it; list the skipped ones in `Skipped lenses:`. When a lens's Output defines its own severity (`blocking`, `ask`, `nit`): `blocking` is a numbered failure, `ask` is a numbered failure when it rises above a nit and a nit otherwise, and `nit` is a nit.
+6. **Context Evaluation** (mid-tier model): Run `context/` criteria, plus each `*.md` in `$GREYBEARD_DATA/overlays/code-review/context/`, against the diff (include PR context from step 4 and repo docs from step 4b if available). Evaluate the repo docs from step 4b as context files in their own right: an invariant stated in a domain `CLAUDE.md` that the diff violates is a finding, with the doc's path in place of a lens name.
 7. **Report**: Aggregate findings from steps 5–6. Wait for both to complete before proceeding.
 8. **Fact-Check** (frontier model): Verify each finding from step 7 in the actual repo to ensure contextual correctness. Do not start until step 7 is complete. Discard anything that doesn't hold up — an unconfirmed finding is dropped, not hedged. Also check the PR description's **premises** against the repo docs from step 4b and the models the diff touches: a claim like "brokers no-op naturally" or "X is the stale copy" that the code or a domain `CLAUDE.md` contradicts is itself a finding, ranked by the consequence of the code having been written on that premise. For each finding that survives, determine whether it's pre-existing: check whether its file:line falls inside a hunk this branch's diff actually touches (`git diff origin/main...HEAD -- {file}`); if it doesn't, confirm the branch didn't add a new caller, remove a guard, or otherwise make the defect newly reachable before marking it pre-existing. This determination happens once, centrally, here — not per-lens.
 
@@ -154,13 +156,13 @@ These steps are **strictly sequential** — do not start a step until all prior 
 
      On origami_claims #9099, one snippet could have counted digital sales quote applications over the past year (that would have dropped the Claros margin finding) and counted the quotes whose actual enrollment is below the census (that would have sized the rate finding).
 
-   An overlay's rules may add checks to steps 8 and 8b, add lines to the report, and add triage rules for `review-fix`. Apply them in the step they name.
+   `PR-RISK` has no findings. Step 8 only removes a reach whose call path it disproves and recomputes the verdict; step 8b leaves it alone.
 
    A finding that fails falsification is dropped, not softened. Dropping one is not free: when a finding rested on a premise you just removed, re-rank everything that shared it before step 10. A finding ranked low because the main gate looked correct gets promoted the moment that gate turns out to be wrong.
 
 9. **Cross-Repo Analysis** (frontier model): If needed, check related repos in `$GREYBEARD_DATA/sources/` for breaking changes (see below)
 10. **Final Summary**: Write the report per `templates/REPORT-FORMAT.md`. Pre-existing findings go in their own section, ranked last, never counted as a failure or nit. Retain each finding's `file:line`, call path, and suggested fix in context to answer follow-ups — none of it goes in the report.
-11. **Run Record**: Write `$GREYBEARD_DATA/output/code-review/{repo}/runs/{YYYY-MM-DD}-{pr{n} | branch}.md` per `templates/REVIEW-RUN-RECORD.md`. List every finding steps 5–6 raised, not only the survivors, each with its step 8 or 8b outcome (`kept`, `demoted to nit`, `promoted`, `dropped (8)`, `dropped (8b)`, `pre-existing`) and a one-line reason; the falsifier named for each surviving finding and whether it could be tested; any re-ranking from 8b; the cross-repo result; the overlays used, each with its source's short SHA; and the tally. PHI-free, one line per item. Create the `runs/` directory if it does not exist. This is the only durable record of the review; the report lives in the thread. **This step runs on every invocation of the pipeline**: a standalone `review`, each round inside `review-fix`, and the review inside `implement`. A fix-run record is the loop's log, not a substitute for the per-lens findings table; a round with no `runs/` file did not run this pipeline. When the invocation ends (after this step, or after the `--interactive` loop), remove the step 2 worktree: `bash ${CLAUDE_PLUGIN_ROOT}/workflows/code-review/scripts/pr-worktree.sh remove {repo} {pr | branch}`. A later follow-up re-runs steps 1 and 2.
+11. **Run Record**: Write `$GREYBEARD_DATA/output/code-review/{repo}/runs/{YYYY-MM-DD}-{pr{n} | branch}.md` per `templates/REVIEW-RUN-RECORD.md`. List every finding steps 5–6 raised, not only the survivors, each with its step 8 or 8b outcome (`kept`, `demoted to nit`, `promoted`, `dropped (8)`, `dropped (8b)`, `pre-existing`) and a one-line reason; the falsifier named for each surviving finding and whether it could be tested; any re-ranking from 8b; the cross-repo result; the overlay lenses and context files used; and the tally. PHI-free, one line per item. Create the `runs/` directory if it does not exist. This is the only durable record of the review; the report lives in the thread. **This step runs on every invocation of the pipeline**: a standalone `review`, each round inside `review-fix`, and the review inside `implement`. A fix-run record is the loop's log, not a substitute for the per-lens findings table; a round with no `runs/` file did not run this pipeline. When the invocation ends (after this step, or after the `--interactive` loop), remove the step 2 worktree: `bash ${CLAUDE_PLUGIN_ROOT}/workflows/code-review/scripts/pr-worktree.sh remove {repo} {pr | branch}`. A later follow-up re-runs steps 1 and 2.
 
 ### Cross-Repo Analysis
 
@@ -187,19 +189,9 @@ Repo and team-specific criteria:
 - Style nits
 - Business-specific patterns
 
-### Overlays (`$GREYBEARD_DATA/overlays/`)
+### Overlays (`$GREYBEARD_DATA/overlays/code-review/`)
 
-Lenses and context that must not live in this repo (a team's private review rules, quotes from internal threads) come in as overlays. An overlay is a directory under `$GREYBEARD_DATA/overlays/` holding an `OVERLAY.md`. Its body holds the run rules for the overlay's lenses. Its optional frontmatter says where those lenses live: inside the overlay directory (`lenses/*.md`, `context/*.md`), or in a private clone under `$GREYBEARD_DATA/sources/`:
-
-```markdown
----
-source: sources/team-greybeard
-lenses: workflows/code-review/lenses/TEAM-*.md
-context: workflows/code-review/context/TEAM-*.md
----
-```
-
-`scripts/overlays.sh` lists every installed overlay's `source`, `rules`, `lens`, and `context` files, one tab-separated line each. With no overlays it prints nothing and the review runs as written. Overlays reach every caller of this pipeline (`review-fix`, `implement`, `improve`) because those run these steps unchanged. Nothing from an overlay is copied into this repo: not a lens, not a rule, not a quote.
+Lenses and context that must not live in this public repo (a team's own review rules, quotes from internal threads, who owns what) are plain files in `$GREYBEARD_DATA/overlays/code-review/lenses/` and `context/`. Steps 5 and 6 pick them up; with the folders empty or missing, the review runs as written. They reach every caller of this pipeline (`review-fix`, `implement`, `improve`) because those run these steps unchanged. A `README.md` in the overlay folder says where the files came from and when they were last checked; it is not a lens or context file. Nothing from an overlay is copied into this repo.
 
 ### Templates (`templates/`)
 
