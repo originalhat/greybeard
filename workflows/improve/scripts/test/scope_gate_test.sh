@@ -145,6 +145,20 @@ lists_every_reason() {
   assert_out_contains "db/schema.rb"
 }
 
+fails_when_it_touches_a_file_an_earlier_round_claimed() {
+  change app/models/thing.rb 10
+  change spec/models/thing_spec.rb 10
+  printf '%s\n' app/models/other.rb spec/models/thing_spec.rb > "$WORK/claimed"
+  assert_eq "$(gate --claimed "$WORK/claimed")" "fail"
+  assert_out_contains "touches spec/models/thing_spec.rb, which an earlier round of this run already changed"
+}
+
+passes_when_claimed_files_are_untouched() {
+  change app/models/thing.rb 10
+  printf '%s\n' app/models/other.rb "" > "$WORK/claimed"
+  assert_eq "$(gate --claimed "$WORK/claimed")" "pass"
+}
+
 it "passes a small change to ordinary code" passes_a_small_change_to_ordinary_code
 it "fails when more files change than the cap" fails_when_more_files_change_than_the_cap
 it "fails when more lines change than the cap" fails_when_more_lines_change_than_the_cap
@@ -158,6 +172,8 @@ it "passes paths that only look like auth" passes_paths_that_only_look_like_auth
 it "measures against the merge base" measures_against_the_merge_base
 it "fails when the branch changes nothing" fails_when_the_branch_changes_nothing
 it "lists every reason" lists_every_reason
+it "fails when it touches a file an earlier round claimed" fails_when_it_touches_a_file_an_earlier_round_claimed
+it "passes when claimed files are untouched" passes_when_claimed_files_are_untouched
 
 echo
 echo "$passed passed, $failed failed"
