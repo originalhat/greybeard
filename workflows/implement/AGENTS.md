@@ -17,7 +17,7 @@ No lenses of its own. Steps 5–7 reuse `code-review`, `review-fix`, and `valida
 
 Triggered by **`/implement <ticket-or-requirements>`**, optionally **`in <repo>`** and/or **`--worktree`** (work in a sibling git worktree with its own local stack, step 1) and/or **`--base <branch>`** (with `--worktree`, start the new branch from this branch instead of `main`, for stacked work) and/or **`--skip-ui`** (no render check, and validate drives no browser, step 5) and/or **`--no-validate`** (skip validate, step 5) and/or **`--pr`** (push and open a draft PR in step 9).
 
-- A Linear issue URL or identifier (`PROD-1234`), a JIRA ticket URL (`https://sanabenefits.atlassian.net/browse/ER-1477`) or bare ticket ID, a GitHub issue URL, or pasted freeform requirements.
+- A Linear issue URL or identifier (`PROD-1234`), a JIRA ticket URL (`https://sanabenefits.atlassian.net/browse/ER-1477`) or bare ticket ID, a GitHub issue URL, or pasted freeform requirements. Or a list of any of these, worked one at a time (see **A list of issues**).
 - The target repo: explicit `in <repo>`, else inferred from the ticket, else the current working directory's repo.
 - The `Linear` MCP for Linear issues, the `atlassian` MCP for JIRA tickets, `gh` for GitHub issues. None is needed for freeform requirements.
 
@@ -38,6 +38,24 @@ Triggered by **`/implement <ticket-or-requirements>`**, optionally **`in <repo>`
 These steps are **strictly sequential** — later steps depend on earlier ones actually finishing, not just starting.
 
 **Ask early or not at all.** The human almost always takes the agent's recommendation after review and QA. So the run stops mid-way only for a question that changes what gets built (steps 1 and 2). Everything else is decided in step 6 and listed in step 8. On care_platform 2423, 4 of 5 mid-run answers were review `ask-user` items. The commits they caused produced 2 of validate's 3 bugs and a 28-minute re-review.
+
+### Who does what
+
+The main thread orchestrates and never edits the target repo's code. One **implementer** subagent writes the code and makes every later fix, so whoever fixes a finding knows why the code is the way it is. Review and validate agents are always separate from it: nothing that judges the code wrote it.
+
+- **Launch** it once, after step 1, with the Agent tool: `subagent_type: general-purpose`, `name: implementer`, on the parent's model, `run_in_background: false`. Brief it with this file's steps 2-4 and Notes, the ticket's full text and criteria, the checkout or worktree path, the branch and base, the flags, and anything the human has already answered. It works only from that path.
+- **It hands back** either step 2's scope questions with nothing built, or, after step 4: the evaluated SHA, each behavior from step 2 with its test, the tests run and their result, the design choice and the alternative not built, and the small gaps it decided. The main thread keeps this for steps 8 and 10.
+- **Every fix goes back to it**, with SendMessage to `implementer`: answers to scope questions, step 6's fix list, step 7's fixes, step 11's answers. Each message says what to fix, why, and the commit shape; the reply is the new SHAs and the tests run. If it thinks a fix is wrong, it says so instead of making it, and the main thread lists that under **Decisions I made** or **Needs you**.
+- **If it can't be reached** (a restarted session, a resumed run), launch a new `implementer` with the original brief, its last hand-back if known, and `git log origin/<base>..HEAD`, then send the fix.
+- **When this run can't launch agents of its own**, do the implementer's work in place and say so in the summary.
+
+### A list of issues
+
+Given more than one issue, work them one at a time, in the order given. Each runs this whole pipeline, steps 1-10, before the next starts, with its own implementer (`implementer-<ticket>`) and its own review and validate agents. Nothing from one issue's agents carries into the next.
+
+- Each issue gets its own branch from `main` (with `--worktree`, its own worktree). Stack it on the previous issue's branch, as `--base` would, only when the human asks or the issue needs that one's code to build at all; say which in its summary.
+- Scope questions (steps 1 and 2) still stop the run when that issue reaches them.
+- Hold each issue's step 8 list and print them all together at the end, under one heading per issue, numbered straight through so any item can be answered by number. An answer goes to the implementer of the issue it belongs to (step 11).
 
 ### 1. Intake
 
@@ -60,15 +78,15 @@ The main checkout is never switched, edited, or used to run this branch's tests;
 - If the repo has an executable `bin/worktree-setup`, run it from the worktree and keep the app URL it prints. Warnings in its output are fine; a non-zero exit stops the run with its output in the summary. If the script doesn't exist, carry on with a bare worktree and the repo's usual test conventions.
 - From here on, every step runs from the worktree path: edits, tests, commits, review, the render check, validate, and the push.
 
-### 2. Investigate
+### 2. Investigate (implementer)
 
 - Before writing anything: read the target repo's own `CLAUDE.md`/`AGENTS.md`, if present. Its testing framework, conventions, and style rules override generic defaults.
-- Locate the relevant files, existing tests, and existing patterns for this kind of change. Use an `Explore` subagent for this on a large or unfamiliar repo; do it directly on a small, well-known one.
+- Locate the relevant files, existing tests, and existing patterns for this kind of change.
 - Identify every distinct behavior the ticket/requirements imply. This list is what step 3 iterates over.
-- If investigation surfaces a requirement that conflicts with existing behavior, or an acceptance criterion with two readings that lead to different features, stop and ask — don't guess and build the wrong thing. Ask every such question in one message. Smaller gaps (copy, an empty state, a narrow screen, who else can see it) are not questions: pick the smallest reasonable answer, build it, and list it in step 8 as a decision.
+- If investigation surfaces a requirement that conflicts with existing behavior, or an acceptance criterion with two readings that lead to different features, stop and hand the questions back — don't guess and build the wrong thing. The main thread asks the human every such question in one message and sends the answers back. Smaller gaps (copy, an empty state, a narrow screen, who else can see it) are not questions: pick the smallest reasonable answer, build it, and list it in step 8 as a decision.
 - **Design choice.** If the ticket admits more than one materially different implementation — a feature flag vs. a removal, a new model vs. a column, sync vs. async, a config table vs. a constant — pick the one with the smallest diff that satisfies the acceptance criteria. "Turn off for now" means remove, not gate. This is the repo rule "keep it simple, especially to start"; the human can ask for the bigger design after seeing the small one work. Write the alternative and one sentence on why it lost into the closing summary under **Not built**, never into the code. If the choice is genuinely a product call rather than a size call, ask before step 3.
 
-### 3. TDD — red, then green, one behavior at a time
+### 3. TDD — red, then green, one behavior at a time (implementer)
 
 For each behavior identified in step 2:
 
@@ -79,7 +97,7 @@ For each behavior identified in step 2:
 
 Test behavior, not implementation: assert on what the system does, not how it does it internally — no asserting a private method was called, no over-mocking a collaborator you could exercise for real. Follow the target repo's existing test style and framework rather than importing habits from elsewhere.
 
-### 4. Commit
+### 4. Commit (implementer)
 
 - Only once every behavior from step 2 is implemented. Run the tests for the files this change touched and the existing specs that cover them, not just the tests this step added. Leave the whole suite to the repo's CI when it has one (care_platform, origami_claims, and home all do); run it locally only when the repo has no CI, or when the change is cross-cutting (a shared model, a migration, a config file). Commit once those are green, not mid-loop.
 - With `--worktree` and a per-worktree stack, run tests in that stack from the worktree, never in the main checkout's containers. Always pass `-T` to `docker compose exec` (agent shells have no TTY). Scope frontend tests to the covering files, e.g. `docker compose exec -T care_assets yarn jest --maxWorkers=2 <files>`, rather than a full-suite command like `yarn precommit`; jest inside the asset watcher roughly doubles its memory.
@@ -106,9 +124,9 @@ Run them one after the other, in this order:
 
 ### 6. One fix pass
 
-Everything step 5 found is fixed together, before any re-review.
+Everything step 5 found is fixed together, before any re-review. The main thread classifies and decides; it sends the whole fix list to the implementer in one message, and the implementer makes every change below.
 
-- **Review findings.** Classify them with `${CLAUDE_PLUGIN_ROOT}/workflows/review-fix/pipeline/01-triage.md`, then apply the `auto-fix` ones with `pipeline/02-fixer.md`. Its `review-fix:` commit is unchanged from how that pipeline commits.
+- **Review findings.** Classify them with `${CLAUDE_PLUGIN_ROOT}/workflows/review-fix/pipeline/01-triage.md`, then the implementer applies the `auto-fix` ones per `pipeline/02-fixer.md`. The `review-fix:` commit is unchanged from how that pipeline commits.
 - **Validate bugs.** Fix test-first, as in step 3, every bug the branch `introduced`, and every `unconfirmed` one whose repro runs through code this branch changed. Severe and moderate always; minor when the fix stays inside the changed area. One commit per bug, with the message in user terms (`Keep a sent message out of Drafts after Back`). Pre-existing and `couldn't reproduce` bugs go to the summary unfixed.
 - **Render-check problems.** Fix a page that fails to render or looks visibly off from its neighbours.
 - **Tests CI won't run.** When review keeps a finding that CI skips tests this branch adds (a tag guard, a missing system library, an excluded Gemfile group), fix it here, whatever triage classified it as. Use the smallest change that makes CI run them, usually a separate CI job for that tag on an image that has the library, and leave the main test job alone. Read the job config back to confirm it selects those tests, and say in step 8 that CI hasn't run the job yet. Only when the fix needs a CI setting or credentials the agent can't change does it go under **Needs you**, with what it would take. On care_platform #1107 this was the review's top finding, the closing list offered it as a follow-up, and human review raised it on the draft PR.
@@ -121,7 +139,7 @@ Everything step 5 found is fixed together, before any re-review.
 
 ### 7. Re-review and re-check
 
-- **`review --fix`** per `${CLAUDE_PLUGIN_ROOT}/workflows/review-fix/AGENTS.md`. Its scope check usually reports `scoped <evaluated SHA>`, so it reviews only step 6's commits, capped at 2 rounds. Skip it when step 6 made no commits; the step 5 review record already covers HEAD.
+- **`review --fix`** per `${CLAUDE_PLUGIN_ROOT}/workflows/review-fix/AGENTS.md`. Its scope check usually reports `scoped <evaluated SHA>`, so it reviews only step 6's commits, capped at 2 rounds. Each round's fixes go to the implementer instead of a new fixer agent; it follows `pipeline/02-fixer.md` and commits as that pipeline does. The re-review is still a fresh review. Skip it when step 6 made no commits; the step 5 review record already covers HEAD.
 - **Re-check**, when step 6 fixed a validate bug or changed anything a user sees: `validate --check-only` with the original criteria plus each fixed bug's repro as a criterion, its expected result the fixed behavior. A criterion that now fails gets one more test-first fix and one more `review --fix`. Anything still failing after that goes under **Needs you**. Don't loop again.
 
 ### 8. Closing summary: one list
@@ -172,7 +190,7 @@ Only when the input was a Linear issue. Runs after step 9, without asking: the t
 ### 11. When the human answers
 
 - `ok`: nothing changes. `pr`: step 9.
-- A number with a different answer: make that change test-first and commit it, one commit for the whole reply. Then `review --fix` (scoped to the new commit by its scope check), and `validate --check-only` on the affected criteria when a user would see the change. Print only what changed, in step 8's shape. Replace the Linear summary per step 10.
+- A number with a different answer: the implementer makes that change test-first and commits it, one commit for the whole reply. Then `review --fix` (scoped to the new commit by its scope check), and `validate --check-only` on the affected criteria when a user would see the change. Print only what changed, in step 8's shape. Replace the Linear summary per step 10.
 - An answer that extends the ticket's scope, or two answers that conflict: ask once before building.
 
 ## Notes
