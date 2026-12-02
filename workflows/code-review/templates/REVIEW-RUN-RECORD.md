@@ -20,6 +20,7 @@ The report is what the author reads and it lives in the thread. This file is wha
 **Lenses:** {LENS-A}, {LENS-B}, ... ({N})
 **Agents:** {one per lens | {group}: LENS-A, LENS-B; {group}: LENS-C, … }
 **Skipped lenses:** {LENS (reason), … | none}
+**Overlays:** {name @ short SHA of its source (N lenses), … | none}
 **Context files:** {context/FOO.md, repo CLAUDE.md paths read in step 4b, or "none"}
 
 ## Findings

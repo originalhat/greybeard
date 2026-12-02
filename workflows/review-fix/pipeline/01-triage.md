@@ -29,6 +29,8 @@ For each finding, ask: **what would actually have to change to fix this?** — n
 - **`ask-user`, always: a pending console check.** When a finding's falsifier line reads `pending console check`, whether it is real depends on production data that nobody has read yet. Route it to the human with the `## Data check` snippet attached, and never auto-apply it on a hunch.
 - **`no-op`** — informational only. A nit that notes a pattern or acknowledges a tradeoff with nothing to act on.
 
+An overlay's rules (`code-review/AGENTS.md`, **Overlays**) may add triage rules for its own lenses' findings, such as "always `ask-user`" or "a cut of code this branch added is `auto-fix`". They take precedence over this step for those findings.
+
 ### Step 3: Treat Nits as Auto-Fix Candidates by Default
 
 `REPORT-FORMAT.md` already defines a nit as something cheap to fix and easy to miss. Most nits are `auto-fix`. Promote one to `ask-user` only if applying it would require the kind of judgment call described in Step 2 — a genuine style disagreement that isn't actually cheap.

@@ -44,6 +44,8 @@ Run in {CP staging | CP prod | OC prod}{, inside docker}. Read-only. Decides #{N
 Ask for any number for file:line, the call path, and a full fix.
 ```
 
+An overlay's rules may add lines between the header and the tally (a gate, a verdict) or right after the tally (an audit count). Print them where the rules say, in the order the overlays are listed, and keep them to one line each plus any indented detail lines the rules define.
+
 Print the `## ⚠️ Nits` heading only when there is at least one nit, the `## Pre-Existing` heading only when at least one finding was pre-existing, and the `## Data check` heading only when a falsifier needs production data that the code and Datadog cannot supply (step 8b, **Data hunch**). The snippet is the only code block a report may hold. If nothing failed, nothing was nitted, and nothing was pre-existing, the tally line plus `Cross-repo:` and the closing offer is the entire report. Do not pad it.
 
 ## Worked example

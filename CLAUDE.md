@@ -10,6 +10,8 @@ Private data (cloned repos and workflow output) lives **outside the plugin** at 
 $GREYBEARD_DATA/
 ├── sources/                          # Cloned repositories
 │   └── {repo}/
+├── overlays/                         # Private review lenses and their run rules, e.g. a team fork's (code-review scripts/overlays.sh)
+│   └── {name}/OVERLAY.md
 └── output/                           # Workflow output
     ├── knowledge-extraction/{repo}/  # Domain records, language, questions
     ├── security-testing/{repo}/      # Scan results, security reports
@@ -121,7 +123,7 @@ The leading word routes the request to a workflow. Match on it directly.
 `review` and `triage` are the two single-word entry points: **`review` always means code review** (of a GitHub PR or branch), and **`triage` always means on-call** (of a JIRA ticket). On-call's other phases keep the `on-call` prefix (`on-call publish/capture/curate/sync`); bare `triage` is the shorthand for starting one. `review --fix` and `review --interactive` stay under the `review` verb because they're the same evaluation with a loop bolted on, not a different concern.
 
 ### Code Review
-Reviews code changes against technical lenses and team-specific context. `review <github PR URL>` or `review <branch-name> in <repo-name>`. Diffs against `origin/main`, reads the target repo's own `CLAUDE.md` docs, evaluates lenses + context, fact-checks findings and the PR description's premises, cross-repo analysis, reports an impact-first tally. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/code-review/AGENTS.md`.
+Reviews code changes against technical lenses and team-specific context. `review <github PR URL>` or `review <branch-name> in <repo-name>`. Diffs against `origin/main`, reads the target repo's own `CLAUDE.md` docs, evaluates lenses + context, fact-checks findings and the PR description's premises, cross-repo analysis, reports an impact-first tally. Private team lenses that must not live in this public repo come in as overlays from `$GREYBEARD_DATA/overlays/`. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/code-review/AGENTS.md`.
 
 ### Code Review — Auto-Fix Mode
 Runs the same lenses and context as `review`, but instead of stopping at a report, classifies findings, auto-applies the safe ones, commits them separately from the author's original commits, and re-reviews with a fresh pass — looping (bounded) until nothing auto-fixable remains or a 3-round cap is hit. A scope check (`code-review/scripts/review-scope.sh`) runs first: a branch already reviewed gets a review of only the commits since (`review --since <sha>`, 2-round cap) unless they are a large share of the branch or touch migrations or config; `--full` forces a full review. Never pushes; never runs against a branch you don't own. `review --fix` / `review --fix <branch-name> in <repo-name>`. Pipeline: `${CLAUDE_PLUGIN_ROOT}/workflows/review-fix/AGENTS.md`.
