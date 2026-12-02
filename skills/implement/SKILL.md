@@ -5,7 +5,9 @@ description: >-
   validated code on a branch. Use when the user says "implement <ticket>", "implement this
   ticket", "build <feature>", "implement these requirements", or gives a Linear
   issue URL/ID, a JIRA ticket URL/ID, a GitHub issue URL, or pasted freeform
-  requirements to build, optionally `in <repo>`. Pass `--worktree` to work in
+  requirements to build, optionally `in <repo>`, or a list of them, worked one
+  at a time. An implementer subagent writes the code and makes every later fix;
+  review and validate run in agents separate from it. Pass `--worktree` to work in
   a sibling git worktree, with its own local stack via the repo's
   `bin/worktree-setup` when present. Investigates the target codebase, implements
   test-first (red then green, testing behavior not implementation), commits,
@@ -30,6 +32,10 @@ Ticket or requirements in; a test-first, reviewed, validated branch and one list
 **Trigger:** `implement <Linear issue | Jira ticket URL | ticket ID | GitHub issue URL | freeform requirements>`, optionally `in <repo-name>`, `--worktree` (with optional `--base <branch>` for stacked work), `--skip-ui`, `--no-validate`, `--pr`.
 
 **Run:** execute `${CLAUDE_PLUGIN_ROOT}/workflows/implement/AGENTS.md`.
+
+The main thread orchestrates and never edits code: one `implementer` subagent
+writes it and takes every fix after review, validate, and the human's answers.
+A list of issues runs one issue at a time, each with its own agents.
 
 `--worktree` leaves the main checkout alone: the branch lives in a sibling
 worktree (`<checkout>-<ticket>`), every step runs from there against that
