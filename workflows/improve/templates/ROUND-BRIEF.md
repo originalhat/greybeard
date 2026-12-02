@@ -12,12 +12,13 @@
 - Mode: {improve | improve I-n | discover}
 - Candidate: {I-n, for `improve I-n` | pick per 04-build}
 - Round base: {sha}  (the batch branch's HEAD when this round starts)
+- Claimed (--hero only): `runs/{run}/claimed.txt`. Build only a candidate that changes none of these files; the gate runs with `--claimed`.
 - Steer: {e.g. "rounds 2-3 were test-only; prefer an app-code candidate" | none}
 - Focus: {path | perf (hotspot anchors and perf candidates only) | none}
 
 ## Where
 - Workflow: run `${CLAUDE_PLUGIN_ROOT}/workflows/improve/pipeline/01-slice.md` through `04-build.md` (with --focus {path} | for I-n: 04-build.md only)
-- Repo: {repo} · checkout: {path} · branch: {improve/YYYY-MM-DD-batch} (already checked out; don't create, switch, or push branches)
+- Repo: {repo} · checkout: {path} · branch: {improve/YYYY-MM-DD-batch | --hero: improve/YYYY-MM-DD-r{k}, fresh off origin/main} (already checked out; don't create, switch, or push branches)
 - Knowledge base: $GREYBEARD_DATA/output/improve/{repo}/
 - Stack: {none needed | slot {n}, app URL {url} | start one per implement only if this round needs the browser}
 
