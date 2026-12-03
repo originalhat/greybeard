@@ -20,7 +20,8 @@ The **suffix** names the track's resources: the ticket number (`2387`), or the w
 
 - The resources removed, and those kept with the reason for each.
 - Gitignored notes from the worktree (`claude_notes/`) copied into the main checkout's `claude_notes/` before the worktree goes.
-- No commits, no pushes, and no remote branch deletion. GitHub deletes merged branches itself; ask before touching a remote.
+- Domain knowledge from the track's threads (answered questions, the reasons behind rules, corrections, terms) written into the knowledge-extraction records and committed in `$GREYBEARD_DATA`.
+- No commits or pushes in the repo being tidied, and no remote branch deletion. GitHub deletes merged branches itself; ask before touching a remote.
 
 ## Execution
 
@@ -57,28 +58,34 @@ Find everything the track created. Prefer evidence (mounts, env, names) over gue
 | Databases | `docker exec <shared postgres> psql -U postgres -Atc "select datname from pg_database where datname like '%\_<suffix>' escape '\'"`. Start the shared Postgres if it is stopped, and say so |
 | Dev servers | processes whose command line includes the worktree path (`ps -axo pid,command`), e.g. `webpack serve --port 44` |
 | Notes | `<worktree>/claude_notes/*` (gitignored, so lost with the worktree) |
+| Threads | `bb thread list --json` (and `--archived`) entries whose `environmentPath` is the worktree or `environmentBranchName` is the branch, plus this thread when tidy ran with no target. Input to the harvest below |
 | Screenshots | `<main>/.playwright-mcp/` and `<main>/*.png` named with the branch slug. Copies already in thread storage stay |
 
 Shared infrastructure is never removed: `origami_postgres`, `origami_redis`, `care_postgres`, `care_redis`, the main checkout's `origami_app` / `care_app`, and other tracks' containers. Seed data the track wrote into shared dev databases (for example CP's dev DB) is reported, not deleted.
 
+### 3b. Harvest domain knowledge
+
+Run steps 1–3 of `${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/HARVEST.md` on the track's threads: pick, read, check. That yields the candidates without writing anything. It reads the worktree's `claude_notes/` and `agent-summary.md`, so it runs before anything is removed. It finds nothing for most tracks, and says so in one line.
+
 ### 4. Plan
 
-Print one list: what will be removed and what will be kept (with the failed check or the reason). With `--dry-run`, stop here.
+Print one list: what will be removed, what will be kept (with the failed check or the reason), and the harvest candidates, numbered. With `--dry-run`, stop here.
 
-The `tidy` request is the go-ahead for everything that passed step 2. Ask once, before removing anything, only when an item failed a check and the user might still want it gone: an unpushed branch, a dirty worktree, a closed-unmerged PR.
+The `tidy` request is the go-ahead for everything that passed step 2, and for the harvest: it goes in as its own commit in `$GREYBEARD_DATA`, so a wrong entry is one `git revert` away. Ask once, before removing anything, only when an item failed a check and the user might still want it gone: an unpushed branch, a dirty worktree, a closed-unmerged PR.
 
 ### 5. Remove
 
 Copy first, delete last:
 
 1. Copy `<worktree>/claude_notes/*` to `<main>/claude_notes/`, without overwriting files that differ.
-2. Stop the track's dev servers (`kill <pid>`; tell the user this runs outside the sandbox).
-3. Stack: run `bin/worktree-teardown` from the worktree when it exists. Otherwise `docker rm -f <containers>`, then `docker volume rm` / `docker network rm` for the track's own.
-4. Databases: `dropdb -U postgres --if-exists <name>` inside the shared Postgres container, then re-query to confirm none are left.
-5. Images that passed the unused check: `docker rmi <image>`. If Docker reports a conflict, keep the image and name the container using it.
-6. Worktree: `git -C <main> worktree remove <path>`. Use `--force` only after step 2 passed, because the untracked files left are gitignored ones already copied. Then `git -C <main> worktree prune`.
-7. Branch: `git -C <main> branch -D <branch>`, unless `--keep-branch` was passed.
-8. Screenshots in the main checkout named for this branch.
+2. Apply and commit the harvest candidates (HARVEST.md steps 4–5), leaving out any the user struck when tidy asked.
+3. Stop the track's dev servers (`kill <pid>`; tell the user this runs outside the sandbox).
+4. Stack: run `bin/worktree-teardown` from the worktree when it exists. Otherwise `docker rm -f <containers>`, then `docker volume rm` / `docker network rm` for the track's own.
+5. Databases: `dropdb -U postgres --if-exists <name>` inside the shared Postgres container, then re-query to confirm none are left.
+6. Images that passed the unused check: `docker rmi <image>`. If Docker reports a conflict, keep the image and name the container using it.
+7. Worktree: `git -C <main> worktree remove <path>`. Use `--force` only after step 2 passed, because the untracked files left are gitignored ones already copied. Then `git -C <main> worktree prune`.
+8. Branch: `git -C <main> branch -D <branch>`, unless `--keep-branch` was passed.
+9. Screenshots in the main checkout named for this branch.
 
 ### 6. Report
 
@@ -87,6 +94,7 @@ Copy first, delete last:
 Removed: worktree <path> · branch <name> · containers <n> · databases <n> · image <tag> (<size>) · <other>
 Kept: <resource>: <why> (one line each, or "Nothing")
 Notes saved: <files copied to claude_notes/>
+Knowledge: <HARVEST.md report line per repo, with the commit> (or "Nothing domain-level")
 Left alone: <shared or other-track resources the user might expect gone, and why>
 ```
 
@@ -152,7 +160,10 @@ Kept (live): <track>: <why> (one line each)
 Kept (not safe): <track>: <unpushed n commits | dirty | closed unmerged>
 Good state: <shared infra up/started> · <main checkouts: on main and current | left as-is and why>
 Report only: <stashes n> · <build cache size> · <anything odd>
+Not harvested: <n> threads of removed tracks never harvested: <ids> (run `harvest knowledge from <ids>`)
 ```
+
+Ultra doesn't harvest: reading every stale track's threads is slow and mostly finds nothing. It lists the removed tracks' threads that aren't in any repo's `thread_harvests`, so they can be harvested on purpose.
 
 ## Components
 

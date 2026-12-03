@@ -7,6 +7,7 @@ A multi-agent pipeline for extracting business logic from code into a living kno
 ```
 knowledge-extraction/
 ├── AGENTS.md                  ← You are here
+├── HARVEST.md                 ← Domain knowledge from bb threads (run by tidy)
 ├── pipeline/
 │   ├── 01-crawler.md          ← Phase 1: Structural mapping
 │   ├── 02-extractor.md        ← Phase 2: Business logic extraction
@@ -22,7 +23,7 @@ knowledge-extraction/
 Output lives at `$GREYBEARD_DATA/output/knowledge-extraction/{repo}/`:
 ```
 {repo}/
-├── .extraction-state.json  ← Tracks last extracted SHA for incremental updates
+├── .extraction-state.json  ← Last extracted SHA for incremental updates, and harvested threads
 ├── domains/           ← One file per business domain
 ├── ubiquitous-language.md  ← Domain vocabulary for this repo
 └── open-questions.md  ← Compiled SME questions
@@ -121,6 +122,7 @@ Cross-repo insights should be noted in:
 - On major refactors, re-run the full pipeline for affected domains
 - SME answers should be added directly to domain records
 - Tag each domain record with the last date it was reviewed
+- When a thread settles something the code can't show (an answer, the reason for a rule, a correction, a term), harvest it: `harvest knowledge from <thread id>…`, run by `tidy` for every track it cleans up. See `HARVEST.md`
 
 ### Incremental Extraction (Catch-Up)
 
