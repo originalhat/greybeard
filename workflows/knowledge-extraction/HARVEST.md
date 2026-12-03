@@ -78,11 +78,11 @@ Each harvested thread goes into the repo's `.extraction-state.json`, including t
 
 ```json
 "thread_harvests": {
-  "thr_abc123": { "harvested_at": "2026-12-02T18:00:00Z", "taken": 3, "commit": "24702b5" }
+  "thr_abc123": { "harvested_at": "2026-12-02T18:00:00Z", "taken": 3 }
 }
 ```
 
-A thread that touched two repos is recorded in both.
+A thread that touched two repos is recorded in both. The state change goes in the harvest's own commit, so it can't hold that commit's SHA; find it with `git -C "$GREYBEARD_DATA" log --grep <thread id>`.
 
 ## Report
 
