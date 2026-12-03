@@ -47,7 +47,7 @@ There is rarely a full spec. You judge against these. Name the one that broke in
 
 - **Intent:** the ticket or PR says it should do something else.
 - **User goal:** the user cannot finish, or thinks they finished when they did not.
-- **Never and Always:** a rule from the change map was broken, like data lost or duplicated, another member's data shown, or totals that don't reconcile. Always `severe`.
+- **Never and Always:** a rule from the change map was broken, like data lost or duplicated, another member's data shown, or totals that don't reconcile. Always `severe`. When the rule came from a domain record, name it; if the code clearly means to work the other way, report a possible record correction as a question instead.
 - **Consistency within the app:** the same data shows different values in two places, or this screen works differently from its siblings.
 - **History:** it worked differently on `main`, and nobody said it would change.
 - **Standards:** it breaks a standard the app is held to, like HIPAA for member data, WCAG for accessibility, or basic web security.

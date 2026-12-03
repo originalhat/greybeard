@@ -82,6 +82,7 @@ The main checkout is never switched, edited, or used to run this branch's tests;
 
 - Before writing anything: read the target repo's own `CLAUDE.md`/`AGENTS.md`, if present. Its testing framework, conventions, and style rules override generic defaults.
 - Locate the relevant files, existing tests, and existing patterns for this kind of change.
+- **Domain knowledge.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/scripts/domain-context.py <repo> --sources <checkout or worktree> <the files you located>`. Its rules are constraints: a behavior that would break one is a scope question unless the ticket asks for the change, and then it's a decision in step 8 ("changes the recorded rule X"). Its watch-outs are risks to cover with a test. A rule marked `Stale?`, or a file with many commits since extraction, is a hint, not a fact; check the code. An open question whose answer changes what gets built is a step 2 question; up to three others that the change touches go to step 8 under **Domain questions**. Say in one line when the repo has no knowledge base.
 - Identify every distinct behavior the ticket/requirements imply. This list is what step 3 iterates over.
 - If investigation surfaces a requirement that conflicts with existing behavior, or an acceptance criterion with two readings that lead to different features, stop and hand the questions back — don't guess and build the wrong thing. The main thread asks the human every such question in one message and sends the answers back. Smaller gaps (copy, an empty state, a narrow screen, who else can see it) are not questions: pick the smallest reasonable answer, build it, and list it in step 8 as a decision.
 - **Design choice.** If the ticket admits more than one materially different implementation — a feature flag vs. a removal, a new model vs. a column, sync vs. async, a config table vs. a constant — pick the one with the smallest diff that satisfies the acceptance criteria. "Turn off for now" means remove, not gate. This is the repo rule "keep it simple, especially to start"; the human can ask for the bigger design after seeing the small one work. Write the alternative and one sentence on why it lost into the closing summary under **Not built**, never into the code. If the choice is genuinely a product call rather than a size call, ask before step 3.
@@ -162,10 +163,13 @@ The run's one stop for the human, outside the scope questions in steps 1 and 2. 
 ## Not fixed
 - {pre-existing and couldn't-reproduce bugs, one line each}
 
+## Domain questions
+{N}. {Q-id}: {the question, one line} (answer it if you know; skip if not)
+
 Say ok to keep all of it, a number to change one, or pr to push and open a draft PR.
 ```
 
-- Number decisions and needs in one run, so any of them can be answered by number.
+- Number decisions, needs and domain questions in one run, so any of them can be answered by number. Leave **Domain questions** out when there are none.
 - A kept review failure is never offered as "want a follow-up?". Step 6 either fixed it, listed it under **Decisions I made**, or put it under **Needs you** with what fixing it takes.
 - With `--worktree`: add the worktree path, the app URL, and how to clean up (`bin/worktree-teardown` from the worktree, then `git worktree remove <path>`, plus `git branch -D <branch>` once the branch is merged or abandoned). Don't tear it down; the human uses it to try the change.
 - With `--base` (stacked): add one line, `Validate the stack once its last branch is built: validate --stack <top-branch> in <repo>`.
@@ -192,6 +196,7 @@ Only when the input was a Linear issue. Runs after step 9, without asking: the t
 - `ok`: nothing changes. `pr`: step 9.
 - A number with a different answer: the implementer makes that change test-first and commits it, one commit for the whole reply. Then `review --fix` (scoped to the new commit by its scope check), and `validate --check-only` on the affected criteria when a user would see the change. Print only what changed, in step 8's shape. Replace the Linear summary per step 10.
 - An answer that extends the ticket's scope, or two answers that conflict: ask once before building.
+- An answer to a **Domain question** changes no code. It stays in the thread, and `tidy`'s harvest writes it into the record (or run `harvest knowledge from --self` now).
 
 ## Notes
 

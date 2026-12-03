@@ -57,7 +57,7 @@ The parent, not the subagent:
 
 ### 4. Apply
 
-- Write each candidate where the table says, in the record's existing format. Source line: `SME: <role or name> in thread <id> (<date>)` for something a human said, `thread <id> (<date>), verified at <path:line>` otherwise.
+- Write each candidate where the table says, in the record's existing format. A new rule's `Location` carries its symbol anchor (`templates/domain-record.md`). Source line: `SME: <role or name> in thread <id> (<date>)` for something a human said, `thread <id> (<date>), verified at <path:line>` otherwise.
 - Raised confidence and answered questions follow `AGENTS.md` (Confidence Levels; "SME answers should be added directly to domain records").
 - Add a row to each touched domain record's change log: `<date> | Thread harvest (no code catch-up): <what changed, one line> | thread <id>`.
 - With `--dry-run`, print the candidates and write nothing.

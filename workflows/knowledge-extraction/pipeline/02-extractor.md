@@ -47,7 +47,7 @@ For each rule, document:
 **Evidence:** What in the code supports this interpretation? (specific conditionals, constants, comments)  
 **Confidence:** `HIGH` / `MED` / `LOW` (see definitions below)  
 **Domain:** Which business domain does this rule belong to?  
-**Location:** File path + line range  
+**Location:** File path + line range, then the method, constant or class the rule lives in, in parentheses: `` `app/models/payment.rb:637-646` (`omit_from_employee_eob?`) ``  
 
 #### Confidence Definitions
 
@@ -104,7 +104,7 @@ Good gap questions are:
 
 ### Rule: [short descriptive name]
 - **Domain:** [domain name]
-- **Location:** [file:line-range]
+- **Location:** [file:line-range] (`symbol`)
 - **What:** [what the code does mechanically]
 - **Why (interpreted):** [the business decision this encodes]
 - **Evidence:** [specific code, comment, or naming that supports this]
@@ -125,7 +125,7 @@ Good gap questions are:
 
 ### Gap: [short name]
 - **Rule:** [rule name this gap belongs to]
-- **Location:** [file:line-range]
+- **Location:** [file:line-range] (`symbol`)
 - **Observed behavior:** [what the code does]
 - **Unknown:** [what cannot be determined from the code]
 - **Question for SME:** [specific, bounded question]

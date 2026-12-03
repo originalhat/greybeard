@@ -24,6 +24,7 @@ Draw charters from these sources, in roughly this order:
 4. **The intent's claims and implicit expectations.** Each claim in the PR or ticket ("works the same as create") is worth testing. So are the expectations nobody writes down: the existing roles still apply, and it is not slower than before.
 5. **The lenses.** For each lens in `../lenses/`, run it only if the change shows one of its signals and the surface uses one of its interfaces.
 6. **History.** `git log --oneline -20 -- {touched files}`. Past fix commits mark areas that broke before.
+7. **The domain record.** Each watch-out from the change map's recorded rules is a ready charter ("Explore … to discover whether a dependent without a login still gets paper"). Each open question on the changed files marks behavior nobody has specified: explore it to report what it does, as a question, not a bug.
 
 Rank by risk to the user. Aim for 4 to 8 charters. This list is the **backlog**.
 
