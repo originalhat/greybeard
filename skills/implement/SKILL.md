@@ -24,7 +24,7 @@ description: >-
   record. Never pushes or opens a PR unless `--pr` is passed, which opens a
   draft. `--turbo` (or "quick prototype", "spike this idea", "hack it
   together") builds a fast local prototype instead: no questions, no tests,
-  no review or validate, one smoke check, one `Prototype:` commit, a list of
+  no code review, no validate, one smoke check, one `Prototype:` commit, a list of
   assumptions and shortcuts; never pushed. Re-running without `--turbo` on
   that branch hardens it.
 ---
