@@ -14,8 +14,8 @@ description: >-
   learned in a per-repo knowledge base (conventions, recurring patterns, a
   backlog of evidence-backed candidates), and build the best backlog candidate
   through `implement` as reviewed commits. Then one `validate` of the combined
-  behavior changes, defects found along the way filed in Linear (Defects
-  project, `improve-workflow` label), and with `--pr` one draft PR. Patterns
+  behavior changes, defects found along the way filed in Linear (Improvement
+  defects project), and with `--pr` one draft PR. Patterns
   seen across 3 slices become cross-cutting candidates; work too big for a
   round becomes a proposed ticket (filed only on approval) recommending one
   PR or, past a high bar, a campaign. Behavior-preserving changes are the default; small behavior
