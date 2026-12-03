@@ -7,7 +7,10 @@ description: >-
   synthesize — to produce domain records, ubiquitous language, and open
   questions. Not API docs: surfaces the decisions, constraints, and rules that
   explain why the code does what it does. Aligns terminology across related
-  repos at integration points.
+  repos at integration points. Also "harvest knowledge from <thread id>" (or
+  "harvest this thread"): takes what a bb thread settled that the code can't
+  show (answered open questions, reasons behind rules, corrections, terms)
+  into the domain records and commits it; `tidy` runs this for each track.
 ---
 
 # Knowledge Extraction
@@ -15,7 +18,9 @@ description: >-
 Multi-phase pipeline that turns a codebase into a structured, living knowledge
 base of business rules.
 
-**Trigger:** `extract knowledge from <repo-name>` / `catch up knowledge for <repo-name>`.
+**Trigger:** `extract knowledge from <repo-name>` / `catch up knowledge for <repo-name>` / `harvest knowledge from <thread id>… [--dry-run]` (or `--self`).
+
+A harvest runs `${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/HARVEST.md`, not the pipeline.
 
 **Run:** execute `${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/AGENTS.md`.
 

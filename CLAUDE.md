@@ -25,6 +25,8 @@ $GREYBEARD_DATA/
     └── retro/                        # Retro state, reports, designs, changelog (default; override with $RETRO_HOME → a private repo)
 ```
 
+`$GREYBEARD_DATA` is a local git repo (no remote). Its `.gitignore` tracks only `output/` and `overlays/`, and leaves out `sources/`, screenshots and recordings, and validate's scratch files. Workflows that write durable knowledge there commit their own files by path (knowledge harvest does), so history shows what changed and `git revert` undoes it.
+
 Set up the data directory (one-time):
 ```bash
 mkdir -p "${GREYBEARD_DATA:-$HOME/.greybeard-data}/sources" "${GREYBEARD_DATA:-$HOME/.greybeard-data}/output"/{knowledge-extraction,security-testing,design-audit,campaigns,improve,code-review,on-call,validate,retro}
@@ -111,7 +113,7 @@ The leading word routes the request to a workflow. Match on it directly.
 | `validate` | Validate | `validate` | `validate ER-1477` |
 | `validate --check-only` | Validate — Check Only | `validate` (`--check-only`) | `validate ER-1477 --check-only` |
 | `triage` | On-Call | `on-call` | `triage https://sanabenefits.atlassian.net/browse/ER-1477` |
-| `extract knowledge from` | Knowledge Extraction | `knowledge-extraction` | `extract knowledge from care_platform` |
+| `extract knowledge from` | Knowledge Extraction | `knowledge-extraction` | `extract knowledge from care_platform`, `harvest knowledge from thr_abc123` |
 | `pen test` | Security Testing | `security-testing` | `pen test origami_claims` |
 | `design audit` | Design Audit | `design-audit` | `design audit care_platform` |
 | `campaign` | Campaign | `campaign` | `campaign plan "…" in origami_claims` |
@@ -140,7 +142,7 @@ Takes a ticket or a set of requirements and turns it into working, tested, revie
 General-purpose QA, done the way a creative human tester would do it. Checks each stated criterion as real use, then explores at and around the change: fresh sessions run charters drawn from a change map (entities, states, data paths, dependencies, never/always rules) and from lenses (inputs, counts and position, CRUD, states, timing, following the data, the ecosystem, roles, navigation, small screens). A debrief after each round follows up on bugs and leads; it stops when the backlog is empty, a round finds nothing new, or the round cap hits. Every finding is replayed before it is reported. Uses a browser for UI changes, and HTTP or a local console for APIs, jobs, and model rules. `validate <ticket | PR URL | branch in repo | freeform>`, optionally `--check-only`, `--rounds N`, `--url <base-url>`; `validate --stack <top-branch> in <repo>` validates a stack of branches once and tags each bug with the branch that introduced it. `implement` runs it itself for branches built on `main`. Never touches production, never modifies code, never commits. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/validate/AGENTS.md`.
 
 ### Knowledge Extraction
-Extracts business logic from code into structured documentation. `extract knowledge from <repo>` / `catch up knowledge for <repo>`. 5-phase pipeline → domain records, ubiquitous language, open questions. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/AGENTS.md`.
+Extracts business logic from code into structured documentation. `extract knowledge from <repo>` / `catch up knowledge for <repo>`. 5-phase pipeline → domain records, ubiquitous language, open questions. `harvest knowledge from <thread id>…` takes what a bb thread settled that the code can't show (answered open questions, reasons behind rules, corrections, terms) into those records and commits it; `tidy` runs it for every track. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/AGENTS.md`.
 
 ### Security Testing
 Scans entire repositories for security vulnerabilities against 17 focused lenses. `pen test <repo>` / `catch up security for <repo>`. Prioritized Critical/High/Medium/Low report; incremental catch-up via `.scan-state.json`. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/security-testing/AGENTS.md`.
@@ -161,7 +163,7 @@ Triages engineering on-call (ER) tickets and turns every resolution into durable
 A retrospective over recent bb threads: quantifies recurring friction (corrections, steers, failed commands, minutes lost) and proposes the most deterministic fix for each pattern — config and tooling first, structure, skill mechanics, memory, prose rules last — with its before and after impact, placed on a value by confidence 2x2. High-confidence fixes that are local and reversible are applied during the run and reported with a rollback; the rest are walked one at a time for approval. `retro` (since last run), `retro --days 7`, `retro --report-only`, `retro walkthrough`, `retro apply S-…`, `retro reject S-…`, `retro rollback S-…`, `retro status`. State, reports, designs, and changelog live in `$RETRO_HOME` (default `$GREYBEARD_DATA/output/retro/`; point it at a private repo). Its own threads carry `[retro]`. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/retro/AGENTS.md`.
 
 ### Tidy
-Cleans up what an implementation track left on this machine once it's merged or abandoned: the worktree and local branch, its Docker containers, images, volumes and per-worktree databases, dev servers, and stray screenshots. Gitignored notes are copied into the main checkout first. A safety gate keeps anything unrecoverable or still in use: a dirty worktree, a branch whose content isn't on `origin` (squash-aware), or an image another worktree still runs. It never stashes or resets, and never deletes remote branches. `tidy [<ticket | branch | worktree path>] [in <repo>] [--dry-run] [--keep-branch] [--keep-data]`. `tidy --ultra [--dry-run] [--yes]` does the same for every track on the machine: anything a live thread uses (bb environment, recent git activity, running container or process) is kept, it asks once before removing, and it ends by restarting the shared Postgres and Redis and fast-forwarding clean main checkouts. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/tidy/AGENTS.md`.
+Cleans up what an implementation track left on this machine once it's merged or abandoned: the worktree and local branch, its Docker containers, images, volumes and per-worktree databases, dev servers, and stray screenshots. Gitignored notes are copied into the main checkout first, and domain knowledge from the track's threads is harvested into the knowledge-extraction records. A safety gate keeps anything unrecoverable or still in use: a dirty worktree, a branch whose content isn't on `origin` (squash-aware), or an image another worktree still runs. It never stashes or resets, and never deletes remote branches. `tidy [<ticket | branch | worktree path>] [in <repo>] [--dry-run] [--keep-branch] [--keep-data]`. `tidy --ultra [--dry-run] [--yes]` does the same for every track on the machine: anything a live thread uses (bb environment, recent git activity, running container or process) is kept, it asks once before removing, and it ends by restarting the shared Postgres and Redis and fast-forwarding clean main checkouts. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/tidy/AGENTS.md`.
 
 ## Sources
 
