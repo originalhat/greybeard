@@ -12,6 +12,7 @@ Cleans up what an implementation track left on this machine once its work is mer
 - nothing: the track this thread worked on (its worktree or branch, from the conversation or `bb status`)
 - a ticket ID (`PROD-2387`), a branch (`d/prod-2387-onboarding-invite-adults`), or a worktree path
 - optionally `in <repo>`, `--dry-run` (list only, remove nothing), `--keep-branch`, `--keep-data` (leave databases and the image)
+- or `--ultra`: a machine-wide reset across every track, not just one (see **Ultra mode** below), optionally with `--yes`
 
 The **suffix** names the track's resources: the ticket number (`2387`), or the worktree directory's suffix after `<checkout>-`.
 
@@ -87,6 +88,70 @@ Removed: worktree <path> · branch <name> · containers <n> · databases <n> · 
 Kept: <resource>: <why> (one line each, or "Nothing")
 Notes saved: <files copied to claude_notes/>
 Left alone: <shared or other-track resources the user might expect gone, and why>
+```
+
+## Ultra mode (`tidy --ultra`)
+
+Cruft piles up across threads: worktrees for long-merged tickets, exited stacks, orphaned `*_<n>` databases, stale branches, screenshots, forgotten dev servers. `--ultra` runs steps 2–6 for **every** track on the machine at once, then brings the shared dev setup back to a known-good state. It's the same safety gate, applied to more things, plus one rule tidy doesn't need: **anything a live thread is using is kept.**
+
+**Scope:** every repo with a main checkout under `~/workspace` that has sibling worktrees, local branches, or `<repo>_*` / `<prefix>_<n>_*` containers. Today that's `origami_claims` (`origami_*` containers) and `care_platform` (`care_*` containers).
+
+### U1. Find live work. It's kept no matter what
+
+A track is **live** if any of these hold:
+- A bb environment points at its path, and that environment has a non-archived thread that is running, or was updated in the last 24 hours. Use `bb environment list --json` for `path`, and `bb thread list --json` for `environmentId`, `status` and `updatedAt`.
+- Its worktree had git activity in the last 24 hours: `git -C <wt> log -1 --format=%ct HEAD`, the newest `git reflog` entry, or the mtime of `.git/worktrees/<name>/index`. Worktrees created by subagents aren't bb environments, so this rule is what protects them.
+- A container for it is running (`Up`), or a process's command line includes its path.
+- Its branch has commits that aren't on `origin`, or its worktree is dirty. These are kept as **not safe** rather than live, but they're kept just the same.
+
+When unsure, keep it and say why.
+
+### U2. Inventory everything else
+
+Classify each item as **remove** (stale and passed the step 2 checks), **keep** (live or failed a check, with the reason), or **report only**:
+
+| Item | Remove when |
+|---|---|
+| Worktrees (`git worktree list` for each repo) | not live, clean, and the branch is merged (squash-aware) or fully pushed |
+| Local branches with no worktree | merged into `origin/main` (squash-aware, step 2) and not the current branch of any checkout. Unpushed branches are kept and listed with their commit count |
+| Per-track containers (`<prefix>_<n>_*`) | their worktree is gone or being removed, and they're not `Up` |
+| Per-track images (`app:<n>`, `*:<n>test`) | no container in any state references them after the container removals |
+| Dangling images (`docker images -f dangling=true`) | always (`docker image prune`, never `-a`) |
+| Per-track databases (`*_<n>`) on `origami_postgres` / `care_postgres` | no live track has that suffix |
+| Dev servers (webpack, rails, vite) whose cwd or arguments point at a missing or removed worktree | always. Stopping them runs outside the sandbox; say so |
+| Screenshots in a main checkout (`.playwright-mcp/`, untracked `*.png` at the root) | untracked and older than 24 hours |
+| `git worktree prune`, `git remote prune origin` | always (bookkeeping only) |
+| Docker build cache (`docker builder du`) | report the size; prune only if the user says so |
+| `git stash list` | report only, never drop. It's shared and holds other people's WIP |
+| Main checkouts (branch, dirty files, behind `origin/main`) | report only |
+
+### U3. Plan, ask once, remove
+
+- Print the whole plan grouped by repo: remove / keep (with the reason) / report only, plus the disk it frees (`docker system df` before and after).
+- `--ultra` touches many tracks at once, so **ask once** before removing anything, unless `--yes` was passed. `--dry-run` stops after printing.
+- Remove in the step 5 order for each track: notes, servers, stack, databases, images, worktree, branch. Then dangling images, then the prunes.
+
+### U4. Back to a good state
+
+After cleanup, make the shared dev setup usable:
+- Start the shared infrastructure if it's stopped: `origami_postgres`, `origami_redis`, `care_postgres`, `care_redis`. Wait for Postgres to accept connections.
+- For each main checkout that is on `main`, clean, and behind `origin/main`: `git pull --ff-only`. A checkout on another branch, or with changes, is reported and left as it is, because another thread may be using it.
+- Bring up each main app stack only if it was running before, or the user asked. Report anything that fails to start, with its last log lines.
+
+### Never, even in ultra
+
+`docker system prune`, `docker image prune -a`, `docker volume prune`: stopped main stacks keep their data in volumes these would delete. Also never dropping stashes, deleting remote branches, touching dirty or unpushed work, switching a main checkout's branch, or removing anything a live thread uses.
+
+### Ultra report
+
+```
+## Tidied everything (--ultra)
+Freed: <docker system df delta>
+Removed: <n> worktrees · <n> branches · <n> containers · <n> images · <n> databases · <n> servers · <n> screenshots
+Kept (live): <track>: <why> (one line each)
+Kept (not safe): <track>: <unpushed n commits | dirty | closed unmerged>
+Good state: <shared infra up/started> · <main checkouts: on main and current | left as-is and why>
+Report only: <stashes n> · <build cache size> · <anything odd>
 ```
 
 ## Components
