@@ -15,7 +15,7 @@ No lenses of its own. Steps 5–7 reuse `code-review`, `review-fix`, and `valida
 
 ## Inputs
 
-Triggered by **`/implement <ticket-or-requirements>`**, optionally **`in <repo>`** and/or **`--worktree`** (work in a sibling git worktree with its own local stack, step 1) and/or **`--base <branch>`** (with `--worktree`, start the new branch from this branch instead of `main`, for stacked work) and/or **`--skip-ui`** (no render check, and validate drives no browser, step 5) and/or **`--no-validate`** (skip validate, step 5) and/or **`--pr`** (push and open a draft PR in step 9).
+Triggered by **`/implement <ticket-or-requirements>`**, optionally **`in <repo>`** and/or **`--worktree`** (work in a sibling git worktree with its own local stack, step 1) and/or **`--base <branch>`** (with `--worktree`, start the new branch from this branch instead of `main`, for stacked work) and/or **`--skip-ui`** (no render check, and validate drives no browser, step 5) and/or **`--no-validate`** (skip validate, step 5) and/or **`--pr`** (push and open a draft PR in step 9) or **`--turbo`** (a quick local prototype to try an idea; see **Turbo mode**, which replaces steps 2-11).
 
 - A Linear issue URL or identifier (`PROD-1234`), a JIRA ticket URL (`https://sanabenefits.atlassian.net/browse/ER-1477`) or bare ticket ID, a GitHub issue URL, or pasted freeform requirements. Or a list of any of these, worked one at a time (see **A list of issues**).
 - The target repo: explicit `in <repo>`, else inferred from the ticket, else the current working directory's repo.
@@ -32,6 +32,7 @@ Triggered by **`/implement <ticket-or-requirements>`**, optionally **`in <repo>`
 - For a Linear issue, an `agent-summary.md` attached to the issue as the point of record (step 10).
 - No push and no PR unless `--pr` was passed. With `--pr`, the branch is pushed and a draft PR is opened with a short Description + Visuals body (step 9). Otherwise the branch stays local until the human decides it's ready.
 - With `--worktree`: the worktree path, and when the repo provides a per-worktree stack, its app URL and the teardown command. The worktree and its stack are left running for the human.
+- With `--turbo`: instead of all the above, one `Prototype: ` commit, no tests, no review or validate records, and the short summary in **Turbo mode**.
 
 ## Execution
 
@@ -56,6 +57,34 @@ Given more than one issue, work them one at a time, in the order given. Each run
 - Each issue gets its own branch from `main` (with `--worktree`, its own worktree). Stack it on the previous issue's branch, as `--base` would, only when the human asks or the issue needs that one's code to build at all; say which in its summary.
 - Scope questions (steps 1 and 2) still stop the run when that issue reaches them.
 - Hold each issue's step 8 list and print them all together at the end, under one heading per issue, numbered straight through so any item can be answered by number. An answer goes to the implementer of the issue it belongs to (step 11).
+
+### Turbo mode (`--turbo`)
+
+For trying an idea, not shipping it: the fastest path to something the human can click or call. Step 1 runs as written (including `--worktree` and `--base`); everything after it is replaced by this section.
+
+- **No stops.** No scope questions. Pick the most likely reading of the idea and build it; each guess goes under **Assumptions**. Stop only when the input has nothing buildable in it.
+- **The main thread builds it in place.** No implementer, review, or validate agents. Read the repo's `CLAUDE.md`/`AGENTS.md` and copy the nearest existing pattern; skip `domain-context.py`.
+- **No tests.** Don't write them and don't run the suite. Shortcuts are allowed (hardcoded values, a missing edge case, no permission check, a stubbed external call, a local migration) as long as each one is listed under **Shortcuts**. Never touch production, real credentials, or a service that reaches real people (email, SMS, payments); stub those.
+- **One smoke check** that the core of the idea works: for a UI change, load the main page once and take one screenshot as step 5's render check does (skipped with `--skip-ui`); otherwise one HTTP call or console snippet down the main path. If it fails, fix and retry, at most twice, then report what's broken.
+- **One commit**, subject starting `Prototype: ` (`Prototype: Show claim totals on the member page`). That prefix is how a later run recognises the branch.
+- **Never pushed.** `--pr` is refused with `--turbo`, and nothing goes to Linear (no `agent-summary.md`).
+- **Closing summary**, the whole report:
+
+```
+## Prototype ready
+{1-2 sentences: what to try and where} · {app URL, or the command to run} · {screenshot path}
+
+## Assumptions
+1. {the reading picked, in user terms}
+
+## Shortcuts
+- {what was faked or skipped, one line each}
+
+Say a number to change an assumption, or run `implement <same input>` without --turbo on this branch to harden it.
+```
+
+- A numbered answer: the main thread changes it in place and adds one more `Prototype: ` commit. No review.
+- **Hardening.** `implement` without `--turbo` on a branch whose commits start `Prototype: ` resumes it (step 1) and treats the prototype as a draft: step 2 lists the behaviors it already shows and its **Shortcuts**, and the implementer writes each behavior's test, confirms it fails with that code reverted to `origin/<base>`, replaces every shortcut, and commits the real change with a normal message. Steps 5-11 then run as usual. With `--worktree`, the summary adds the worktree path, app URL, and teardown as step 8 does.
 
 ### 1. Intake
 
@@ -82,6 +111,7 @@ The main checkout is never switched, edited, or used to run this branch's tests;
 ### 2. Investigate (implementer)
 
 - Before writing anything: read the target repo's own `CLAUDE.md`/`AGENTS.md`, if present. Its testing framework, conventions, and style rules override generic defaults.
+- If the branch holds `Prototype: ` commits from a `--turbo` run, harden them as **Turbo mode** says: the prototype is a draft to cover with tests and clean up, not finished work.
 - Locate the relevant files, existing tests, and existing patterns for this kind of change.
 - **Domain knowledge.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/scripts/domain-context.py <repo> --sources <checkout or worktree> <the files you located>`. Its rules are constraints: a behavior that would break one is a scope question unless the ticket asks for the change, and then it's a decision in step 8 ("changes the recorded rule X"). Its watch-outs are risks to cover with a test. A rule marked `Stale?`, or a file with many commits since extraction, is a hint, not a fact; check the code. An open question whose answer changes what gets built is a step 2 question; up to three others that the change touches go to step 8 under **Domain questions**. Say in one line when the repo has no knowledge base.
 - Identify every distinct behavior the ticket/requirements imply. This list is what step 3 iterates over.

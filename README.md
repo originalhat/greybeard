@@ -177,7 +177,7 @@ See [`workflows/code-review/`](workflows/code-review/) for details.
 Takes a ticket or a set of requirements and turns it into working, tested, reviewed, and validated code on a branch, with one list of decisions for you at the end.
 
 ```
-implement <Linear issue | Jira ticket URL | ticket ID | GitHub issue URL | freeform requirements> [in <repo-name>] [--worktree [--base <branch>]] [--skip-ui] [--no-validate] [--pr]
+implement <Linear issue | Jira ticket URL | ticket ID | GitHub issue URL | freeform requirements> [in <repo-name>] [--worktree [--base <branch>]] [--skip-ui] [--no-validate] [--pr | --turbo]
 ```
 
 **How it works:**
@@ -190,7 +190,9 @@ implement <Linear issue | Jira ticket URL | ticket ID | GitHub issue URL | freef
 7. One list: what changed, the decisions made on your behalf, what needs you, what wasn't built
 8. For a Linear issue, attach an `agent-summary.md` to it: what was built, why, and the decisions made along the way
 
-A stacked branch (`--base`) skips validate; validate the whole stack once from its top branch with `validate --stack`. Never pushes or opens a PR unless `--pr` is passed. See [`workflows/implement/`](workflows/implement/) for details.
+A stacked branch (`--base`) skips validate; validate the whole stack once from its top branch with `validate --stack`. Never pushes or opens a PR unless `--pr` is passed.
+
+`--turbo` is for trying an idea: no questions, no tests, no review or validate, just the quickest working version, one smoke check, and one `Prototype:` commit with a list of the assumptions and shortcuts it took. It's never pushed. Run `implement` again without `--turbo` on that branch to harden it into a real change. See [`workflows/implement/`](workflows/implement/) for details.
 
 ### 🔎 Validate
 
