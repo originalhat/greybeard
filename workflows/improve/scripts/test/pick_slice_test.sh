@@ -239,6 +239,36 @@ focus_perf_without_hotspots_is_none() {
   assert_out_contains "no production hotspots recorded"
 }
 
+skips_a_file_whose_only_change_since_its_visit_was_an_improve_pr() {
+  commits 3 app/reworked.rb
+  commits 1 app/next.rb
+  publish
+  visited app/reworked.rb
+  echo improved >> app/reworked.rb
+  git add -A && git commit -q -m "Load the page's records together (#1194)"
+  publish
+  echo '{"visits":[],"candidates":{"I-1":{"id":"I-1","pr":"https://github.com/org/app/pull/1194"}}}' \
+    | jq --slurpfile s "$STATE_DIR/state.json" '.visits = $s[0].visits' > "$STATE_DIR/state.json.tmp" && mv "$STATE_DIR/state.json.tmp" "$STATE_DIR/state.json"
+  pick
+  assert_eq "$(anchor)" "app/next.rb"
+}
+
+revisits_a_file_another_pr_changed_after_an_improve_pr() {
+  commits 3 app/reworked.rb
+  commits 1 app/next.rb
+  publish
+  visited app/reworked.rb
+  echo improved >> app/reworked.rb
+  git add -A && git commit -q -m "Load the page's records together (#1194)"
+  echo feature >> app/reworked.rb
+  git add -A && git commit -q -m "Add a feature (#1200)"
+  publish
+  echo '{"visits":[],"candidates":[{"id":"I-1","pr":"https://github.com/org/app/pull/1194"}]}' \
+    | jq --slurpfile s "$STATE_DIR/state.json" '.visits = $s[0].visits' > "$STATE_DIR/state.json.tmp" && mv "$STATE_DIR/state.json.tmp" "$STATE_DIR/state.json"
+  pick
+  assert_eq "$(anchor)" "app/reworked.rb"
+}
+
 it "anchors on the file that changes most" anchors_on_the_file_that_changes_most
 it "pre-existing review findings raise a file's rank" pre_existing_review_findings_raise_a_files_rank
 it "findings recorded with a partial path still count" findings_recorded_with_a_partial_path_still_count
@@ -258,6 +288,8 @@ it "production hotspots raise a file's rank" production_hotspots_raise_a_files_r
 it "--focus perf limits anchors to hotspots" focus_perf_limits_anchors_to_hotspots
 it "--focus perf moves to the next hotspot once one is visited" focus_perf_moves_to_the_next_hotspot_once_one_is_visited
 it "--focus perf without hotspots is none" focus_perf_without_hotspots_is_none
+it "skips a file whose only change since its visit was an improve PR" skips_a_file_whose_only_change_since_its_visit_was_an_improve_pr
+it "revisits a file another PR changed after an improve PR" revisits_a_file_another_pr_changed_after_an_improve_pr
 
 echo
 echo "$passed passed, $failed failed"

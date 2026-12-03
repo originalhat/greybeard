@@ -100,6 +100,7 @@ For round `k`, in sequence, until the run's stop condition (below):
 1. **Update the brief** (`templates/ROUND-BRIEF.md`): the round number, the round base (the branch's HEAD now), the steer for this round, and every lesson so far.
 2. **Launch one subagent** with `subagent_type: general-purpose`, the brief's path, and `run_in_background: true`. It runs `pipeline/01-slice.md` through `pipeline/04-build.md` on the batch branch and returns the round report from the brief. For `improve I-n …`, the round builds that candidate and skips 01-03. For `discover`, it runs 01-03 only, and there is no branch. One line when it starts ("Round 3 of 10: scouting.", or with `--loc`, "Round 3: scouting, 412/1000 lines so far."), then end the turn. Don't poll; the subagent's completion wakes the parent.
 3. **Check the round** when it reports, before launching the next:
+   - Wait for the round agent's final completion notification first. A report can arrive before an agent that was "resumed with late messages" has finished committing.
    - `git log --oneline {round base}..HEAD` matches the commits the report lists. `scripts/scope-gate.sh` with `IMPROVE_BASE={round base}` passes. HEAD is the SHA the round's last review record covers (`code-review/scripts/last-reviewed-sha.sh`).
    - The branch still merges into the latest `origin/main`: `git fetch origin main` then `git merge-tree --write-tree origin/main HEAD`. A conflict is resolved now, while it is one round's worth (`git rebase origin/main`, then re-run that round's specs), not at the end.
    - A round that stopped partway (its report says `parked`) left its commits on a `improve-parked/{id}` ref and reset the branch to the round base. Check that the branch is back at the base.
@@ -107,6 +108,7 @@ For round `k`, in sequence, until the run's stop condition (below):
 4. **Steer the next round.** Add to the brief anything the next round should know: setup lessons (`yarn install` once in a new worktree, which stack slot is free), settled questions not to re-raise, files the branch has already changed (re-read them at HEAD, not at `origin/main`). Two variety rules, from the first CP run where 9 of 10 rounds added a small test:
    - After two `test-only` rounds in a row, the next round takes the best qualifying candidate that changes app code, if one exists. (Not with `--focus perf`, where every round is a performance round.)
    - Between candidates of equal value and confidence, the oldest goes first (04-build section 1), so new small findings don't keep jumping the queue.
+   - After two rounds of the same kind in a row (query preloads, CSS moves, test-only, refactors), steer the next round to a different kind when a qualifying candidate exists. On the 2026-12-02 hero run this one line in the steer gave 10 rounds across 7 kinds.
 5. **Questions don't stop the run.** A round's questions, flagged decisions, and defects collect in `record.md` for the finish. Stop between rounds only when the next round can't run without an answer: the branch is broken, every remaining candidate waits on the same question, or the human interjects.
 
 The run ends at the first of:

@@ -13,7 +13,7 @@
 - Candidate: {I-n, for `improve I-n` | pick per 04-build}
 - Round base: {sha}  (the batch branch's HEAD when this round starts)
 - Claimed (--hero only): `runs/{run}/claimed.txt`. Build only a candidate that changes none of these files; the gate runs with `--claimed`.
-- Steer: {e.g. "rounds 2-3 were test-only; prefer an app-code candidate" | none}
+- Steer: {e.g. "rounds 2-3 were test-only; prefer an app-code candidate" | "kinds so far: 2 query preloads, 1 test-only, 1 race fix; pick a different kind" | none}
 - Focus: {path | perf (hotspot anchors and perf candidates only) | none}
 
 ## Where
