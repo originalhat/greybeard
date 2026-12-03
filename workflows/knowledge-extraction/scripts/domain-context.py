@@ -215,13 +215,13 @@ def symbol_line(source, name):
         rf"^\s*(?:def\s+(?:self\.)?{n}{end}|{n}\s*=(?!=)|(?:export\s+)?(?:default\s+)?"
         rf"(?:const|let|var|function|class|module)\s+{n}{end}|(?:scope|enum|has_many|has_one|belongs_to)\s+:{n}{end})"
     )
-    key = re.compile(rf"(?<![\w:]){n}:\s")
-    for number, line in enumerate(source.splitlines(), 1):
-        if pattern.search(line):
-            return number
-    for number, line in enumerate(source.splitlines(), 1):
-        if key.search(line):
-            return number
+    key = re.compile(rf"(?<![\w:]){n}:(?:\s|$)")
+    mention = re.compile(rf"(?<![\w$]){n}{end}")
+    lines = source.splitlines()
+    for candidate in (pattern, key, mention):
+        for number, line in enumerate(lines, 1):
+            if candidate.search(line):
+                return number
     return None
 
 

@@ -278,6 +278,46 @@ finds_an_anchored_symbol_defined_as_a_hash_key() {
   assert_out_contains 'Symbol: `show_notice` at app/models/payment.rb:3 on origin/main'
 }
 
+finds_anchors_that_are_named_but_not_defined_in_the_file() {
+  mkdir -p db config
+  printf 'CREATE TABLE referrals (\n    CONSTRAINT referrals_valid_dates CHECK ((starts_on < ends_on))\n);\n\nCREATE UNIQUE INDEX index_referral_faxes_one_in_flight ON referral_faxes (referral_id);\n' > db/structure.sql
+  printf 'candor_lists:\n  - primary\n' > config/navigator.yml
+  printf 'class Payment\n  self.ignored_columns += ["old_id"]\n\n  after_create do\n  end\n\n  def omit_from_eob?\n  end\nend\n' > app/models/payment.rb
+  git add -A && git commit -qm "names, not definitions" && git update-ref refs/remotes/origin/main HEAD
+  cat >> "$KB/domains/claims.md" <<'EOF'
+
+### Rule: one-fax-in-flight
+**Location:** `db/structure.sql` (`index_referral_faxes_one_in_flight`), `db/structure.sql` (`referrals_valid_dates`)
+
+### Rule: candor-lists
+**Location:** `config/navigator.yml` (`candor_lists`)
+
+### Rule: payment-callbacks
+**Location:** `app/models/payment.rb` (`Payment.after_create`), `app/models/payment.rb` (`Payment.ignored_columns`)
+EOF
+  context app db/structure.sql config/navigator.yml app/models/payment.rb
+  assert_out_contains 'Symbol: `index_referral_faxes_one_in_flight` at db/structure.sql:5 on origin/main'
+  assert_out_contains 'Symbol: `referrals_valid_dates` at db/structure.sql:2 on origin/main'
+  assert_out_contains 'Symbol: `candor_lists` at config/navigator.yml:1 on origin/main'
+  assert_out_contains 'Symbol: `Payment.after_create` at app/models/payment.rb:4 on origin/main'
+  assert_out_contains 'Symbol: `Payment.ignored_columns` at app/models/payment.rb:2 on origin/main'
+  assert_out_lacks "Stale?"
+}
+
+prefers_the_definition_over_an_earlier_mention() {
+  printf 'class Payment\n  before_save :omit_from_eob?\n\n  def omit_from_eob?\n  end\nend\n' > app/models/payment.rb
+  git commit -qam "mention first" && git update-ref refs/remotes/origin/main HEAD
+  context app app/models/payment.rb
+  assert_out_contains 'Symbol: `omit_from_eob?` at app/models/payment.rb:4 on origin/main'
+}
+
+still_warns_when_only_a_longer_name_contains_the_anchor() {
+  printf 'class Claim\n  def gone_method_v2\n  end\nend\n' > domains/claims/models/claim.rb
+  git commit -qam "rename" && git update-ref refs/remotes/origin/main HEAD
+  context app domains/claims/models/claim.rb
+  assert_out_contains 'Stale? `gone_method` is not in domains/claims/models/claim.rb on origin/main'
+}
+
 says_so_when_nothing_is_recorded_for_the_files() {
   context app app/models/nothing_here.rb
   assert_out_contains "No recorded rules, questions or terms for these files."
@@ -300,6 +340,9 @@ it "warns when an anchored symbol is gone" warns_when_an_anchored_symbol_is_gone
 it "ends a rule at a top-level heading and reads extensionless files" ends_a_rule_at_a_top_level_heading_and_reads_extensionless_files
 it "reads short-format questions with paths in their text" reads_short_format_questions_with_paths_in_their_text
 it "finds an anchored symbol defined as a hash key" finds_an_anchored_symbol_defined_as_a_hash_key
+it "finds anchors that are named but not defined in the file (indexes, constraints, YAML keys, Rails macros)" finds_anchors_that_are_named_but_not_defined_in_the_file
+it "prefers the definition over an earlier mention" prefers_the_definition_over_an_earlier_mention
+it "still warns when only a longer name contains the anchor" still_warns_when_only_a_longer_name_contains_the_anchor
 it "says so when nothing is recorded for the files" says_so_when_nothing_is_recorded_for_the_files
 it "says so when the repo has no knowledge base" says_so_when_the_repo_has_no_knowledge_base
 
