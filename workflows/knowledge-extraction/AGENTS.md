@@ -8,6 +8,7 @@ A multi-agent pipeline for extracting business logic from code into a living kno
 knowledge-extraction/
 ├── AGENTS.md                  ← You are here
 ├── HARVEST.md                 ← Domain knowledge from bb threads (run by tidy)
+├── scripts/domain-context.py  ← The rules, open questions and terms for a set of files (tests in scripts/test/)
 ├── pipeline/
 │   ├── 01-crawler.md          ← Phase 1: Structural mapping
 │   ├── 02-extractor.md        ← Phase 2: Business logic extraction
@@ -124,6 +125,18 @@ Cross-repo insights should be noted in:
 - Tag each domain record with the last date it was reviewed
 - When a thread settles something the code can't show (an answer, the reason for a rule, a correction, a term), harvest it: `harvest knowledge from <thread id>…`, run by `tidy` for every track it cleans up. See `HARVEST.md`
 
+### Using the knowledge: `domain-context.py`
+
+Workflows don't load whole records. They ask for the files they touch:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/scripts/domain-context.py <repo> [--sources <checkout>] [--ref origin/main] <file>...
+```
+
+It prints the rules whose `Location` names those files (without their evidence), the open questions whose code location names them, the glossary terms used in them, how many commits touched each file since extraction, and, for each rule with a symbol anchor, where that symbol is now or `Stale?` when it's gone. Paths match exactly, by trailing part (`stedi_plan_file_generator.rb`), by directory (`domains/claims/`), or by glob. `--sources` defaults to `$GREYBEARD_DATA/sources/<repo>`; pass the worktree when working in one. It doesn't fetch.
+
+Used by: the code-review `DOMAIN-KNOWLEDGE` lens, `improve` slice scouting, `implement` step 2, and `validate`'s change map.
+
 ### Incremental Extraction (Catch-Up)
 
 Each repo's output directory contains a `.extraction-state.json` file that tracks the last extracted commit:
@@ -148,8 +161,9 @@ This will:
 1. Read `.extraction-state.json` to find the last extracted SHA
 2. Diff from that SHA to current `origin/main`
 3. Analyze only the changed files
-4. Update affected domain records
-5. Update the state file with the new SHA
+4. Update affected domain records. Write each rule's `Location` with its symbol anchor (`templates/domain-record.md`), and add anchors to the rules you touch that lack one
+5. Update the state file with the new SHA. Keep `thread_harvests` as it is; harvest owns it
+6. Commit the files this catch-up wrote, by path, in `$GREYBEARD_DATA`: `knowledge-extraction: catch up <repo> (<old sha>..<new sha>)`. Other workflows may have uncommitted output there, so never `git add -A`
 
 **Manual diff command:**
 ```bash

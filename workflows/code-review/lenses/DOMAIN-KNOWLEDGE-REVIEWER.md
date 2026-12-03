@@ -61,11 +61,13 @@ TRIAL_DAYS = 14  # See domain docs: billing/trial-period rule
 
 ## How to Evaluate
 
-1. Load `ubiquitous-language.md` for the repo
-2. Load relevant `domains/*.md` based on files changed
+1. Run `python3 ${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/scripts/domain-context.py <repo> --sources <checkout> <changed files>`. Its output is the knowledge for this diff: the rules, open questions and terms recorded for those files. Open a full record only to check a rule it names. Don't load whole records or the whole glossary.
+2. A rule marked `Stale?` points at a symbol that's gone, and a file with many commits since extraction may have outgrown its rules. Treat those rules as unverified: check the code before citing one, and say so in the finding.
 3. For each new/changed identifier, check terminology alignment
 4. For logic changes, check against documented business rules
 5. For cross-file changes, verify domain boundaries are respected
+
+Name the rule (`claims.md: paperless-eobs-skip-paper-for-opted-in-recipients`) or question (`Q-CLMS-014`) in every finding, so calibration can tell whether domain findings held up. A change that touches an open question isn't a finding by itself; mention the question when the change quietly answers it.
 
 ## False Positives to Avoid
 

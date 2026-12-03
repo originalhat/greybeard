@@ -29,4 +29,4 @@ interrogator → synthesizer) and writes domain records, ubiquitous language,
 and open questions to `$GREYBEARD_DATA/output/knowledge-extraction/{repo}/`
 (default `~/.greybeard-data/`).
 
-Output is consumed by the code-review `DOMAIN-KNOWLEDGE-REVIEWER` lens.
+Other workflows read it through `workflows/knowledge-extraction/scripts/domain-context.py <repo> <files>`: the code-review `DOMAIN-KNOWLEDGE-REVIEWER` lens, improve, implement, and validate.

@@ -17,7 +17,9 @@
 
 ### Rule: [rule-name]
 **Confidence:** `HIGH` | `MED` | `LOW`  
-**Location:** [`file/path.ts:L100-L120`](../../relative/path/to/file.ts#L100)
+**Location:** [`file/path.ts:L100-L120`](../../relative/path/to/file.ts#L100) (`methodOrConstant`)
+
+<!-- Put the method, constant, scope or class the rule lives in right after its path, in parentheses. Line numbers drift; the anchor lets domain-context.py find the rule's current line and flag it when the symbol is gone. -->
 
 **The rule:**  
 [Plain language description of what the rule enforces or decides.]
