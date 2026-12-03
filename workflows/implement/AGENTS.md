@@ -77,6 +77,7 @@ The main checkout is never switched, edited, or used to run this branch's tests;
 - Copy untracked agent instruction files that git leaves behind, `CLAUDE.local.md` today, from the main checkout into the worktree when the worktree lacks them, then read them as step 2 would.
 - If the repo has an executable `bin/worktree-setup`, run it from the worktree and keep the app URL it prints. Warnings in its output are fine; a non-zero exit stops the run with its output in the summary. If the script doesn't exist, carry on with a bare worktree and the repo's usual test conventions.
 - From here on, every step runs from the worktree path: edits, tests, commits, review, the render check, validate, and the push.
+- The sandbox keeps the main repo's `.git/worktrees/` read-only for worktrees this session didn't open, so every git command in the worktree that writes (`add`, `commit`, `stash`, `rebase`, `reset`, `checkout`, `fetch`, `push`) runs with `dangerouslyDisableSandbox: true` on the first call, alone, not chained. Pass the same to fixer and gate agents that commit. Reads (`status`, `diff`, `log`, `show`) stay in the sandbox.
 
 ### 2. Investigate (implementer)
 
