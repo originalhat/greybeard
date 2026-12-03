@@ -22,14 +22,23 @@ description: >-
   design that meets the acceptance criteria and reports the alternative as not
   built. For a Linear issue, attaches an agent-summary.md to it as the point of
   record. Never pushes or opens a PR unless `--pr` is passed, which opens a
-  draft.
+  draft. `--turbo` (or "quick prototype", "spike this idea", "hack it
+  together") builds a fast local prototype instead: no questions, no tests,
+  no review or validate, one smoke check, one `Prototype:` commit, a list of
+  assumptions and shortcuts; never pushed. Re-running without `--turbo` on
+  that branch hardens it.
 ---
 
 # Implement
 
 Ticket or requirements in; a test-first, reviewed, validated branch and one list of decisions out.
 
-**Trigger:** `implement <Linear issue | Jira ticket URL | ticket ID | GitHub issue URL | freeform requirements>`, optionally `in <repo-name>`, `--worktree` (with optional `--base <branch>` for stacked work), `--skip-ui`, `--no-validate`, `--pr`.
+**Trigger:** `implement <Linear issue | Jira ticket URL | ticket ID | GitHub issue URL | freeform requirements>`, optionally `in <repo-name>`, `--worktree` (with optional `--base <branch>` for stacked work), `--skip-ui`, `--no-validate`, `--pr`, `--turbo`.
+
+`--turbo` is a quick prototype to try an idea: after intake, the main thread
+builds it directly, with no scope questions, tests, review, or validate, checks
+the core path once, and makes one `Prototype: ` commit. It is never pushed.
+Running `implement` again without `--turbo` on that branch hardens it.
 
 **Run:** execute `${CLAUDE_PLUGIN_ROOT}/workflows/implement/AGENTS.md`.
 
