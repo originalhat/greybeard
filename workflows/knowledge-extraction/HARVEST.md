@@ -29,6 +29,7 @@ Leave out:
 
 - Given ids, or `--self`: those threads.
 - From `tidy`: the threads in `bb thread list --json` and `bb thread list --archived --json` whose `environmentPath` is the track's worktree or whose `environmentBranchName` is its branch, plus the current thread when tidy was run with no target.
+- Skip Bedrock threads (`providerId` is `acp-claude-bedrock`), even when named: they are the ones started for PHI work. Don't read their logs; say how many were skipped.
 - Skip any thread already in State with no newer events (`bb thread log <id> --format json --all`, last `createdAt` ≤ `harvested_at`).
 
 **Cheap filter.** Read the human's messages only (`bb thread log <id> --format minimal --all`, user turns). If none carry domain content (they only start the work, approve, or steer the code), record the thread as harvested with nothing taken and stop there for it. Most threads end here.
