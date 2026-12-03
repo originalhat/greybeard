@@ -100,11 +100,55 @@ refuses_to_reuse_an_existing_train_branch() {
   assert_out_contains "exit 2"
 }
 
+retries_a_merge_that_fails_without_a_conflict() {
+  round improve/r1 app/a.rb
+  round improve/r2 app/b.rb
+  local real_git; real_git="$(command -v git)"
+  mkdir -p "$WORK/bin"
+  cat > "$WORK/bin/git" <<EOF
+#!/usr/bin/env bash
+if [ "\$1" = merge ] && [ "\${*: -1}" = improve/r2 ] && [ ! -f "$WORK/failed-once" ]; then
+  touch "$WORK/failed-once"
+  echo "fatal: Unable to create index.lock: File exists" >&2
+  exit 128
+fi
+exec "$real_git" "\$@"
+EOF
+  chmod +x "$WORK/bin/git"
+  PATH="$WORK/bin:$PATH" train improve/train improve/r1 improve/r2
+  assert_out_contains "merged: improve/r1"
+  assert_out_contains "merged: improve/r2"
+  assert_out_contains "exit 0"
+}
+
+reports_a_merge_that_keeps_failing_without_a_conflict() {
+  round improve/r1 app/a.rb
+  round improve/r2 app/b.rb
+  local real_git; real_git="$(command -v git)"
+  mkdir -p "$WORK/bin"
+  cat > "$WORK/bin/git" <<EOF
+#!/usr/bin/env bash
+if [ "\$1" = merge ] && [ "\${*: -1}" = improve/r2 ]; then
+  echo "fatal: Unable to create index.lock: File exists" >&2
+  exit 128
+fi
+exec "$real_git" "\$@"
+EOF
+  chmod +x "$WORK/bin/git"
+  PATH="$WORK/bin:$PATH" train improve/train improve/r1 improve/r2
+  assert_out_contains "merged: improve/r1"
+  assert_out_contains "dropped: improve/r2 (merge failed: fatal: Unable to create index.lock: File exists)"
+  assert_out_contains "exit 0"
+  assert_eq "$(git status --porcelain)" ""
+}
+
 it "merges every round onto main" merges_every_round_onto_main
 it "drops a round that conflicts and keeps going" drops_a_round_that_conflicts_and_keeps_going
 it "fails when nothing merges" fails_when_nothing_merges
 it "refuses a dirty checkout" refuses_a_dirty_checkout
 it "refuses to reuse an existing train branch" refuses_to_reuse_an_existing_train_branch
+it "retries a merge that fails without a conflict" retries_a_merge_that_fails_without_a_conflict
+it "reports a merge that keeps failing without a conflict" reports_a_merge_that_keeps_failing_without_a_conflict
 
 echo
 echo "$passed passed, $failed failed"

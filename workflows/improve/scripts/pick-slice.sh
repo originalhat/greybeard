@@ -15,6 +15,8 @@
 #   ref <sha>
 #   reason: ...
 # or `none` and a reason line when every eligible file was visited and is unchanged since.
+# A file counts as unchanged when its only commits since the visit are squash merges of improve's own
+# PRs (a candidate's `pr` in state.json), so a slice isn't re-picked because improve just reworked it.
 set -euo pipefail
 
 repo="${1:?repo}"
@@ -70,8 +72,10 @@ if [ -d "$runs" ]; then
 fi
 
 : > "$tmp/visits"
+: > "$tmp/improve_prs"
 if [ -f "$state" ]; then
   jq -r '.visits[]? | [.path, .sha] | @tsv' "$state" > "$tmp/visits"
+  jq -r '.candidates[]? | .pr // empty | capture("/pull/(?<n>[0-9]+)") | .n' "$state" > "$tmp/improve_prs"
 fi
 
 awk -v churn_file="$tmp/churn" -v findings_file="$tmp/findings" -v hotspots_file="$tmp/hotspots" '
@@ -94,7 +98,12 @@ unchanged_since_visit() {
   sha="$(awk -F'\t' -v p="$path" '$1 == p { s = $2 } END { print s }' "$tmp/visits")"
   [ -n "$sha" ] || return 1
   git cat-file -e "$sha^{commit}" 2>/dev/null || return 1
-  [ -z "$(git log -1 --format=%H "$sha..$ref" -- "$path")" ]
+  git log --format=%s "$sha..$ref" -- "$path" \
+    | awk -v prs_file="$tmp/improve_prs" '
+        BEGIN { while ((getline n < prs_file) > 0) improve[n] = 1 }
+        { if (match($0, /\(#[0-9]+\)$/) && (substr($0, RSTART + 2, RLENGTH - 3) in improve)) next; other = 1 }
+        END { exit other }
+      '
 }
 
 anchor=""

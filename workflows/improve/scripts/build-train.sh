@@ -5,7 +5,8 @@
 #   Run from inside a clean checkout. Creates <train-branch> from origin/main and switches to it.
 #   A round that conflicts is left out and the next one is tried.
 #
-# One `merged: <branch>` or `dropped: <branch> (conflicts: <files>)` line per round, then
+# One `merged: <branch>`, `dropped: <branch> (conflicts: <files>)` or
+# `dropped: <branch> (merge failed: <error>)` line per round, then
 # `train: <sha>`. Exit 0 when at least one round merged, 1 when none did, 2 on bad input.
 set -euo pipefail
 
@@ -24,15 +25,26 @@ fi
 
 git switch -q --no-track -c "$train" origin/main
 
+merging() { git rev-parse -q --verify MERGE_HEAD > /dev/null; }
+
+try_merge() {
+  git merge -q --no-ff --no-edit -m "Train: merge $1" "$1" > /dev/null 2> "$err_file"
+}
+
+err_file="$(mktemp "${TMPDIR:-/tmp}/build-train.XXXXXX")"
+trap 'rm -f "$err_file"' EXIT
+
 merged=0
 for branch in "$@"; do
-  if git merge -q --no-ff --no-edit -m "Train: merge $branch" "$branch" > /dev/null 2>&1; then
+  if try_merge "$branch" || { ! merging && try_merge "$branch"; }; then
     echo "merged: $branch"
     merged=$((merged + 1))
-  else
+  elif merging; then
     conflicts="$(git diff --name-only --diff-filter=U | paste -sd, - | sed 's/,/, /g')"
     git merge --abort
     echo "dropped: $branch (conflicts: ${conflicts:-unknown})"
+  else
+    echo "dropped: $branch (merge failed: $(grep -m1 . "$err_file"))"
   fi
 done
 

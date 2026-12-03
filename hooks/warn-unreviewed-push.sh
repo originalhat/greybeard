@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # PreToolUse hook for Bash. Warns, never blocks, when a `git push` sends commits
 # that no code-review run record has reviewed. Only fires for repos that have a
-# $GREYBEARD_DATA/output/code-review/{repo}/ directory, and never for main.
+# $GREYBEARD_DATA/output/code-review/{repo}/ directory, and never for main or
+# an improve train branch (improve/*-train), whose rounds were each reviewed.
 # The check is workflows/code-review/scripts/last-reviewed-sha.sh.
 
 INPUT=$(cat)
@@ -24,7 +25,7 @@ repo=$(basename -s .git "$(git -C "$dir" remote get-url origin 2>/dev/null)")
 [ -n "$repo" ] || exit 0
 [ -d "${GREYBEARD_DATA:-$HOME/.greybeard-data}/output/code-review/$repo" ] || exit 0
 branch=$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null)
-case "$branch" in main|master|HEAD|"") exit 0 ;; esac
+case "$branch" in main|master|HEAD|""|improve/*-train) exit 0 ;; esac
 
 script="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/workflows/code-review/scripts/last-reviewed-sha.sh"
 check=$(cd "$dir" && bash "$script" "$repo" "$branch" 2>&1)
