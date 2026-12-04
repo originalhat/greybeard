@@ -10,7 +10,7 @@ code-review/
 ├── lenses/             # Generalized technical review criteria
 ├── context/            # Repo/team-specific review criteria
 ├── scripts/            # last-reviewed-sha.sh: is HEAD reviewed? review-scope.sh: full, scoped, or none? review-precision.py: did kept findings change anything? open-findings.py: which are still undecided on a branch? golden.py: the backtest's cases, worktrees and scores
-└── templates/          # Canonical output format, the run record, the calibration ledger, the backtest grader
+└── templates/          # Canonical output format, the run record, the calibration ledger, the backtest agent briefs and grader
 ```
 
 ## Inputs
@@ -117,7 +117,7 @@ Before changing the review itself (a lens, a context file, a pipeline step, a mo
 `review --backtest [--label <label>] [--lens <LENS>] [--cases <id,id>] [--baseline <label>]`
 
 1. **Select and record the version.** `scripts/golden.py cases [--lens LENS] [--ids …]`. The label defaults to `{YYYY-MM-DD}-{what changed}`. Write `golden/runs/{label}/RUN.md`: the greybeard commit (`git rev-parse HEAD`, and whether the tree is dirty), what differs from the baseline, the lenses and overlays, and the models per step. A result is only comparable to another when this says what produced it.
-2. **Run each case**, two at a time. `scripts/golden.py prepare {id}` (a standalone command: it may fetch) prints a worktree path pinned at the case's head and its base. In that worktree run steps 4b–8b and 11 as written, with these differences:
+2. **Run each case**, two at a time. `scripts/golden.py prepare {id}` (a standalone command: it may fetch) prints a worktree path pinned at the case's head and its base. In that worktree run steps 4b–8b and 11 as written: lens and context agents per `templates/BACKTEST-LENS-AGENT.md`, then one frontier-model agent per `templates/BACKTEST-FACT-CHECK.md` for steps 7–8b and 11. The differences from a normal review:
    - The diff is `git diff {base}...HEAD`.
    - No PR context (step 4). The PR description and thread can describe the fix. Commit messages in `{base}..HEAD` stand in for the author's claims.
    - The case's expected finding, locations, and lens never reach a lens, context, fact-check or falsify agent. Only the grader sees them.
