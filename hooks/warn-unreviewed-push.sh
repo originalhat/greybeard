@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # PreToolUse hook for Bash. Warns, never blocks, when a `git push` sends commits
-# that no code-review run record has reviewed. Only fires for repos that have a
+# that no code-review run record has reviewed, or when the branch has kept review
+# findings nobody fixed or decided (open-findings.py). Only fires for repos that have a
 # $GREYBEARD_DATA/output/code-review/{repo}/ directory, and never for main or
 # an improve train branch (improve/*-train), whose rounds were each reviewed.
 # The check is workflows/code-review/scripts/last-reviewed-sha.sh.
@@ -27,10 +28,27 @@ repo=$(basename -s .git "$(git -C "$dir" remote get-url origin 2>/dev/null)")
 branch=$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null)
 case "$branch" in main|master|HEAD|""|improve/*-train) exit 0 ;; esac
 
-script="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/workflows/code-review/scripts/last-reviewed-sha.sh"
-check=$(cd "$dir" && bash "$script" "$repo" "$branch" 2>&1)
+scripts="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/workflows/code-review/scripts"
+check=$(cd "$dir" && bash "$scripts/last-reviewed-sha.sh" "$repo" "$branch" 2>&1)
 rc=$?
-[ "$rc" -eq 0 ] && exit 0
+open=$(cd "$dir" && python3 "$scripts/open-findings.py" "$repo" "$branch" 2>/dev/null)
+open_rc=$?
+[ "$rc" -eq 0 ] && [ "$open_rc" -ne 1 ] && exit 0
+
+open_msg=""
+[ "$open_rc" -eq 1 ] && open_msg="⚠️ OPEN REVIEW FINDINGS: $repo $branch
+$open"
+
+if [ "$rc" -eq 0 ]; then
+  jq -n --arg msg "$open_msg" '{
+    systemMessage: $msg,
+    hookSpecificOutput: {
+      hookEventName: "PreToolUse",
+      additionalContext: ("WARNING, not a block: this branch has kept review findings nobody fixed or decided. Tell the user in your next reply, in one line at the top, how many are open and what they are, before anything else.\n\n" + $msg)
+    }
+  }'
+  exit 0
+fi
 
 range="origin/main..HEAD"
 git -C "$dir" rev-parse --verify -q '@{u}' >/dev/null && range='@{u}..HEAD'
@@ -50,6 +68,9 @@ Being pushed ($range, ${stat:-no diff stat}):
 $commits
 $reviewed
 Run \`review --fix\` on this branch before pushing, or push knowingly."
+[ -n "$open_msg" ] && msg="$msg
+
+$open_msg"
 
 jq -n --arg msg "$msg" '{
   systemMessage: $msg,
