@@ -20,6 +20,7 @@ $GREYBEARD_DATA/
     ├── code-review/{repo}/fix-runs/  # review-fix audit records (one per run)
     ├── code-review/{repo}/runs/      # plain review run records (one per review, including review-fix rounds)
     ├── code-review/{repo}/calibration.md  # human review threads vs. run records, one entry per merged PR
+    ├── code-review/golden/           # backtest: cases.json (approved golden set), candidates.md, BASELINE, runs/{label}/ (records, grades, RESULTS.md)
     ├── on-call/                      # Runbooks (per repo, by domain) and PHI-free audit logs
     ├── validate/{repo}/{run}/        # Validation runs: report, record, screenshots
     └── retro/                        # Retro state, reports, designs, changelog (default; override with $RETRO_HOME → a private repo)
@@ -55,7 +56,7 @@ greybeard/
 │   ├── code-review/             # Technical code review pipeline
 │   │   ├── lenses/              # General technical criteria
 │   │   ├── context/             # Team/repo-specific criteria (gotchas, nits, reviewer priors)
-│   │   ├── scripts/             # last-reviewed-sha.sh: pre-push check; review-scope.sh: full, scoped, or no re-review; review-precision.py: kept findings acted on or not, per lens; open-findings.py: kept findings on a branch nobody fixed or decided (tests in scripts/test/)
+│   │   ├── scripts/             # last-reviewed-sha.sh: pre-push check; review-scope.sh: full, scoped, or no re-review; review-precision.py: kept findings acted on or not, per lens; open-findings.py: kept findings on a branch nobody fixed or decided; golden.py: the backtest's cases, worktrees and scores (tests in scripts/test/)
 │   │   └── templates/           # Report format, run record, calibration ledger
 │   ├── review-fix/              # Loop-based auto-fix on top of code review
 │   │   ├── pipeline/            # 3-phase triage → fix → gate loop
@@ -110,6 +111,7 @@ The leading word routes the request to a workflow. Match on it directly.
 | `review --fix` | Code Review — Auto-Fix | `code-review` (`--fix`) | `review --fix` (current branch) |
 | `review --interactive` | Code Review — Interactive | `code-review` (`--interactive`) | `review --interactive` |
 | `review --calibrate` | Code Review — Calibrate | `code-review` (`--calibrate`) | `review --calibrate https://github.com/origami-medical/care_platform/pull/980` |
+| `review --backtest` | Code Review — Backtest | `code-review` (`--backtest`) | `review --backtest --lens TRIGGER-COVERAGE` |
 | `implement` | Implement | `implement` | `implement https://sanabenefits.atlassian.net/browse/ER-1477` |
 | `implement --turbo` | Implement — Prototype | `implement` (`--turbo`) | `implement "show claim totals on the member page" in care_platform --turbo` |
 | `validate` | Validate | `validate` | `validate ER-1477` |
@@ -136,6 +138,9 @@ Runs the review, prints the report, then walks failures one by one — drafting 
 
 ### Code Review — Calibrate
 After a PR with human review merges, compares every human review thread against the branch's run records and buckets it: caught, found late, misjudged, never raised, not a miss. Flags pushes that had no review between the last record and the push. Appends to `$GREYBEARD_DATA/output/code-review/{repo}/calibration.md` and prints proposals (a lens rule, a `REVIEWER-PRIORS` entry) when the ledger shows the same gap on two or more PRs. Never edits lenses itself. `review --calibrate <PR URL>`. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/code-review/AGENTS.md`.
+
+### Code Review — Backtest
+An offline eval of the review itself. Replays the pipeline on a golden set of past PRs whose bugs are known (calibration misses, reverts, fix commits, on-call tickets), each pinned at the commit a reviewer saw, with no PR description and nothing about the expected finding reaching the review. A Sonnet grader marks each case caught, demoted, dropped, or missed and names the lens that raised it; `scripts/golden.py score` compares the run with the accepted baseline in `golden/BASELINE` and lists regressions. Run it before changing a lens, context file, pipeline step, or model tier. `review --backtest [--label <label>] [--lens <LENS>] [--cases <id,…>] [--baseline <label>]`. Cases, runs and results live in `$GREYBEARD_DATA/output/code-review/golden/`. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/code-review/AGENTS.md`.
 
 ### Implement
 Takes a ticket or a set of requirements and turns it into working, tested, reviewed, and validated code on a branch. An implementer subagent writes the code and makes every later fix, while review and validate run in agents separate from it; a list of tickets is worked one at a time, each with its own agents. Test-first (red then green, testing behavior not implementation); then a code review and then `validate` run on that commit, with no fixes in between; one fix pass applies the safe review fixes, fixes validate's bugs test-first, and takes the agent's own recommendation on judgment calls; a scoped `review --fix` covers only those fixes and `validate --check-only` re-checks. Asks mid-run only what changes what gets built; everything else lands in one closing list of decisions the human answers by number. `implement <Linear issue | Jira ticket URL | ticket ID | GitHub issue URL | freeform requirements>`, optionally `in <repo>`, `--worktree [--base <branch>]`, `--skip-ui`, `--no-validate`, `--pr`, `--turbo`. `--turbo` is a quick local prototype to try an idea: no questions, tests, review, or validate, one smoke check, one `Prototype: ` commit listing its assumptions and shortcuts, never pushed; re-running without `--turbo` on that branch hardens it. A stacked branch (`--base`) skips validate; the stack is validated once with `validate --stack`. Picks the smallest design that meets the criteria and reports the alternative as not built; render-checks UI changes with one screenshot per page. For a Linear issue, branches from its `gitBranchName` and attaches a PHI-free `agent-summary.md` to the issue as the point of record (what was built, why, the human's steers). Never pushes or opens a PR unless `--pr` is passed, which opens a draft whose title carries no ticket ID. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/implement/AGENTS.md`.

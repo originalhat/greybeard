@@ -18,7 +18,11 @@ description: >-
   miss on this PR", "compare the review to the human comments") after a PR
   with human review has merged to bucket every human review thread as caught,
   found late, misjudged, or never raised against the run records and append
-  to the repo's calibration ledger.
+  to the repo's calibration ledger. Pass `--backtest` (or "backtest the
+  review", "run the golden set", "eval the review", "did this lens change make
+  it worse") to replay the review on past PRs with known bugs and score how
+  many it catches against the accepted baseline; `--lens LENS` replays one
+  lens.
 ---
 
 # Code Review
