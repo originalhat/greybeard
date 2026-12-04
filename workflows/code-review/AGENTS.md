@@ -121,7 +121,7 @@ Before changing the review itself (a lens, a context file, a pipeline step, a mo
    - The diff is `git diff {base}...HEAD`.
    - No PR context (step 4). The PR description and thread can describe the fix. Commit messages in `{base}..HEAD` stand in for the author's claims.
    - The case's expected finding, locations, and lens never reach a lens, context, fact-check or falsify agent. Only the grader sees them.
-   - Lens and context agents write their findings to `golden/runs/{label}/{id}.lens-{LENS}.md` and hand back one line; the fact-check agent reads those files. Twenty cases' findings never pass through the main thread.
+   - Lens and context agents write their findings to `golden/runs/{label}/{id}.lens-{LENS}.md` with the Write tool, never a shell redirect, and hand back one line; the fact-check agent reads those files. Twenty cases' findings never pass through the main thread. In the pilot, one agent's stray `cat >` truncated a file another agent owned.
    - `--lens LENS` runs only that lens in step 5 and skips step 6; steps 8 and 8b run as usual. This is the cheap check for a one-lens edit.
    - Step 8b makes no Datadog counts and writes no console snippet; a data question stays `pending console check`. Step 9 (cross-repo) is skipped: the other repos are at today's `main`, not the case's date. No report (step 10).
    - Step 11 writes the record to `golden/runs/{label}/{id}.md`, with `**Branch:** golden/{id}`, never to `{repo}/runs/`, so the precision and open-findings scripts and the push hook never read it.
