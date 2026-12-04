@@ -9,7 +9,7 @@ code-review/
 ├── AGENTS.md           # You are here
 ├── lenses/             # Generalized technical review criteria
 ├── context/            # Repo/team-specific review criteria
-├── scripts/            # last-reviewed-sha.sh: is HEAD reviewed? review-scope.sh: full, scoped, or none?
+├── scripts/            # last-reviewed-sha.sh: is HEAD reviewed? review-scope.sh: full, scoped, or none? review-precision.py: did kept findings change anything?
 └── templates/          # Canonical output format, the run record, the calibration ledger
 ```
 
@@ -101,6 +101,10 @@ Run after a PR that had human review has merged, or once every reviewer has fini
 5. **Append the entry** to `calibration.md` per the template. Create the file if it does not exist. PHI-free: paraphrase threads, no identifiers.
 6. **Read the whole ledger, then propose.** Any lens, context file, or cause (`sequencing`, `judgment`) that appears as `never raised` or `misjudged` in two or more PRs becomes one proposal: the file to change and the one rule to add, in one sentence each. A reviewer who asks for the same shape on two or more PRs becomes a proposed entry in `context/REVIEWER-PRIORS.md`. Print the proposals under `## Proposals`. **Do not edit lenses or context files in this mode**; that is the human's call, or `retro`'s.
 7. **Print** the entry and the proposals. Nothing else.
+
+### Precision: did kept findings change anything?
+
+Calibration measures what the pipeline missed. `scripts/review-precision.py {repo} --objects-from ~/workspace/{repo}` measures the other side: for every kept finding on a merged PR, did a commit the PR added after the review touch the finding's files (`changed`), or did it merge as reviewed (`unchanged`)? It prints the split per lens and a sample of unchanged findings to read; `--tsv` gives one row per finding, `--since` narrows the window. `--objects-from` reads the reviewed commits that were amended before the push, which exist only in the checkout they were made in. Unchanged is not the same as wrong. In a hand audit of 24 care_platform findings, changed ones had been fixed 14 times in 16, and of the 7 unchanged ones not fixed, at most 2 looked like false positives. The rest were product calls, ask-user findings nobody answered, falsifiers never run, or findings never posted to the author. A lens whose unchanged share stays high across PRs is the one to read first.
 
 ## Execution
 

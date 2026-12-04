@@ -55,7 +55,7 @@ greybeard/
 │   ├── code-review/             # Technical code review pipeline
 │   │   ├── lenses/              # General technical criteria
 │   │   ├── context/             # Team/repo-specific criteria (gotchas, nits, reviewer priors)
-│   │   ├── scripts/             # last-reviewed-sha.sh: pre-push check; review-scope.sh: full, scoped, or no re-review (tests in scripts/test/)
+│   │   ├── scripts/             # last-reviewed-sha.sh: pre-push check; review-scope.sh: full, scoped, or no re-review; review-precision.py: kept findings acted on or not, per lens (tests in scripts/test/)
 │   │   └── templates/           # Report format, run record, calibration ledger
 │   ├── review-fix/              # Loop-based auto-fix on top of code review
 │   │   ├── pipeline/            # 3-phase triage → fix → gate loop
