@@ -46,7 +46,7 @@ greybeard/
 ├── .claude-plugin/plugin.json   # Plugin manifest
 ├── hooks/hooks.json             # SessionStart hook: creates $GREYBEARD_DATA dirs
 ├── hooks/sync-skills-if-changed.sh  # Stop hook (user settings): re-runs skills/sync-local.sh when a SKILL.md changed
-├── hooks/warn-unreviewed-push.sh    # PreToolUse hook (user settings): warns, never blocks, on a git push with no run record for HEAD
+├── hooks/warn-unreviewed-push.sh    # PreToolUse hook (user settings): warns, never blocks, on a git push with no run record for HEAD or with open review findings (tests in hooks/test/)
 ├── agents/                      # Custom subagents (canonical Claude Code frontmatter)
 │   └── sync-local.sh            # Generates ~/.claude/agents + ~/.pi/agent/agents copies
 ├── skills/                      # One skill per workflow — auto-activates on its trigger words
@@ -55,7 +55,7 @@ greybeard/
 │   ├── code-review/             # Technical code review pipeline
 │   │   ├── lenses/              # General technical criteria
 │   │   ├── context/             # Team/repo-specific criteria (gotchas, nits, reviewer priors)
-│   │   ├── scripts/             # last-reviewed-sha.sh: pre-push check; review-scope.sh: full, scoped, or no re-review; review-precision.py: kept findings acted on or not, per lens (tests in scripts/test/)
+│   │   ├── scripts/             # last-reviewed-sha.sh: pre-push check; review-scope.sh: full, scoped, or no re-review; review-precision.py: kept findings acted on or not, per lens; open-findings.py: kept findings on a branch nobody fixed or decided (tests in scripts/test/)
 │   │   └── templates/           # Report format, run record, calibration ledger
 │   ├── review-fix/              # Loop-based auto-fix on top of code review
 │   │   ├── pipeline/            # 3-phase triage → fix → gate loop

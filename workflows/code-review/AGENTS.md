@@ -9,7 +9,7 @@ code-review/
 ├── AGENTS.md           # You are here
 ├── lenses/             # Generalized technical review criteria
 ├── context/            # Repo/team-specific review criteria
-├── scripts/            # last-reviewed-sha.sh: is HEAD reviewed? review-scope.sh: full, scoped, or none? review-precision.py: did kept findings change anything?
+├── scripts/            # last-reviewed-sha.sh: is HEAD reviewed? review-scope.sh: full, scoped, or none? review-precision.py: did kept findings change anything? open-findings.py: which are still undecided on a branch?
 └── templates/          # Canonical output format, the run record, the calibration ledger
 ```
 
@@ -105,6 +105,10 @@ Run after a PR that had human review has merged, or once every reviewer has fini
 ### Precision: did kept findings change anything?
 
 Calibration measures what the pipeline missed. `scripts/review-precision.py {repo} --objects-from ~/workspace/{repo}` measures the other side: for every kept finding on a merged PR, did a commit the PR added after the review touch the finding's files (`changed`), or did it merge as reviewed (`unchanged`)? It prints the split per lens and a sample of unchanged findings to read; `--tsv` gives one row per finding, `--since` narrows the window. `--objects-from` reads the reviewed commits that were amended before the push, which exist only in the checkout they were made in. Unchanged is not the same as wrong. In a hand audit of 24 care_platform findings, changed ones had been fixed 14 times in 16, and of the 7 unchanged ones not fixed, at most 2 looked like false positives. The rest were product calls, ask-user findings nobody answered, falsifiers never run, or findings never posted to the author. A lens whose unchanged share stays high across PRs is the one to read first.
+
+### Open findings: what nobody fixed or decided
+
+`scripts/open-findings.py {repo} {branch}`, run from the branch's checkout, lists the kept findings in the branch's run records that are still open: no commit since the review touched their files, no `## Decisions` line names them, interactive review neither posted nor dropped them, and no later round dropped them. Each comes with why it is open: `no decision recorded`, `data check never run` (a falsifier still `pending console check`), `product decision pending`, or `not posted to the author`. The push hook (`hooks/warn-unreviewed-push.sh`) runs it and warns, never blocks. Whoever settles a kept finding without fixing it appends the decision line to the record that raised it (`templates/REVIEW-RUN-RECORD.md`). In the precision audit, 5 of the 7 unfixed findings were handed off and never settled.
 
 ## Execution
 
