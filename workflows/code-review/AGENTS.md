@@ -9,8 +9,8 @@ code-review/
 ├── AGENTS.md           # You are here
 ├── lenses/             # Generalized technical review criteria
 ├── context/            # Repo/team-specific review criteria
-├── scripts/            # last-reviewed-sha.sh: is HEAD reviewed? review-scope.sh: full, scoped, or none? review-precision.py: did kept findings change anything? open-findings.py: which are still undecided on a branch?
-└── templates/          # Canonical output format, the run record, the calibration ledger
+├── scripts/            # last-reviewed-sha.sh: is HEAD reviewed? review-scope.sh: full, scoped, or none? review-precision.py: did kept findings change anything? open-findings.py: which are still undecided on a branch? golden.py: the backtest's cases, worktrees and scores
+└── templates/          # Canonical output format, the run record, the calibration ledger, the backtest grader
 ```
 
 ## Inputs
@@ -32,7 +32,7 @@ A run record at `$GREYBEARD_DATA/output/code-review/{repo}/runs/{date}-{pr{n} | 
 
 ## Modes
 
-Plain `review` runs steps 1–11 below: the report, then the run record. `--fix` and `--interactive` change what happens after step 4 or after step 11; neither changes the evaluation itself. `--calibrate` runs no evaluation at all: it measures a finished review against the humans who reviewed the same PR.
+Plain `review` runs steps 1–11 below: the report, then the run record. `--fix` and `--interactive` change what happens after step 4 or after step 11; neither changes the evaluation itself. `--calibrate` runs no evaluation at all: it measures a finished review against the humans who reviewed the same PR. `--backtest` runs steps 4b–8b and 11 on past PRs whose bugs are known, and grades whether the review raises them.
 
 ### `--fix` (auto-fix)
 
@@ -109,6 +109,32 @@ Calibration measures what the pipeline missed. `scripts/review-precision.py {rep
 ### Open findings: what nobody fixed or decided
 
 `scripts/open-findings.py {repo} {branch}`, run from the branch's checkout, lists the kept findings in the branch's run records that are still open: no commit since the review touched their files, no `## Decisions` line names them, interactive review neither posted nor dropped them, and no later round dropped them. Each comes with why it is open: `no decision recorded`, `data check never run` (a falsifier still `pending console check`), `product decision pending`, or `not posted to the author`. The push hook (`hooks/warn-unreviewed-push.sh`) runs it and warns, never blocks. Whoever settles a kept finding without fixing it appends the decision line to the record that raised it (`templates/REVIEW-RUN-RECORD.md`). In the precision audit, 5 of the 7 unfixed findings were handed off and never settled.
+
+### `--backtest` (offline eval against known bugs)
+
+Before changing the review itself (a lens, a context file, a pipeline step, a model tier) or to test an idea (a second bug-finding pass, a different model for logic), replay the pipeline on the golden set and compare with the accepted baseline. The golden set is `$GREYBEARD_DATA/output/code-review/golden/cases.json`: past PRs where a real defect merged, each pinned at the commit a reviewer saw, with the finding that should have been raised and the lens that should own it. `golden/candidates.md` records how each was chosen. Cases come from calibration misses, reverts, fix commits and on-call tickets; add one the same way, with the human's approval.
+
+`review --backtest [--label <label>] [--lens <LENS>] [--cases <id,id>] [--baseline <label>]`
+
+1. **Select and record the version.** `scripts/golden.py cases [--lens LENS] [--ids …]`. The label defaults to `{YYYY-MM-DD}-{what changed}`. Write `golden/runs/{label}/RUN.md`: the greybeard commit (`git rev-parse HEAD`, and whether the tree is dirty), what differs from the baseline, the lenses and overlays, and the models per step. A result is only comparable to another when this says what produced it.
+2. **Run each case**, two at a time. `scripts/golden.py prepare {id}` (a standalone command: it may fetch) prints a worktree path pinned at the case's head and its base. In that worktree run steps 4b–8b and 11 as written, with these differences:
+   - The diff is `git diff {base}...HEAD`.
+   - No PR context (step 4). The PR description and thread can describe the fix. Commit messages in `{base}..HEAD` stand in for the author's claims.
+   - The case's expected finding, locations, and lens never reach a lens, context, fact-check or falsify agent. Only the grader sees them.
+   - Lens and context agents write their findings to `golden/runs/{label}/{id}.lens-{LENS}.md` and hand back one line; the fact-check agent reads those files. Twenty cases' findings never pass through the main thread.
+   - `--lens LENS` runs only that lens in step 5 and skips step 6; steps 8 and 8b run as usual. This is the cheap check for a one-lens edit.
+   - Step 8b makes no Datadog counts and writes no console snippet; a data question stays `pending console check`. Step 9 (cross-repo) is skipped: the other repos are at today's `main`, not the case's date. No report (step 10).
+   - Step 11 writes the record to `golden/runs/{label}/{id}.md`, with `**Branch:** golden/{id}`, never to `{repo}/runs/`, so the precision and open-findings scripts and the push hook never read it.
+   - `scripts/golden.py cleanup {id}` when the record is written.
+3. **Grade.** One Sonnet agent per case, per `templates/BACKTEST-GRADE.md`, given the case's JSON and its record path. It writes `{id}.grade.json`: `caught`, `demoted`, `dropped`, or `missed`, the lens that raised it, and the kept-finding count.
+4. **Score.** `scripts/golden.py score {label} [--baseline <label>]` writes and prints `RESULTS.md`; the baseline defaults to the label in `golden/BASELINE`. Print it. A regression is a case that was `caught` and no longer is. A change to the review ships with no regressions, or with each one named to the human and accepted. The human decides when a run becomes the new baseline; then write its label to `golden/BASELINE`.
+
+What a backtest cannot tell you:
+- **Noise.** It counts misses well and false alarms poorly. After a change ships, compare `review-precision.py` per lens before and after it.
+- **Chance.** The same case can flip between runs. Before calling a single flip a regression, rerun that case (`--cases {id} --label {label}-r2`).
+- **Hindsight.** Lenses, context and extracted knowledge written after an incident may contain its answer (CAL-1's thread created `TRIGGER-COVERAGE`). Catching such a case shows the review still catches it, not that it would have then.
+
+Cost: a full run costs about as many tokens as one review per case. A `--lens` run costs one lens plus fact-check per case that lens owns.
 
 ## Execution
 
