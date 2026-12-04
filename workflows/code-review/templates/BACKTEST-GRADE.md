@@ -31,7 +31,7 @@ Write exactly one line of JSON to `{golden}/runs/{label}/{id}.grade.json`:
 
 - `raised_by`: the lens column of the best matching row, or `null` when missed.
 - `row`: the best matching row's number, lens, and outcome, or `null`.
-- `kept`: how many rows in the record are `kept`, `promoted`, or `kept (…)` other than `kept (nit)`. A rough measure of noise.
+- `kept`: the failed count from the record's `## Tally` line (`❌ N failed`). A rough measure of noise. Not a count of rows: several lens rows that raised the same finding share one number, and nits can be recorded as `kept`.
 - `note`: for `missed`, name the closest row and why it is not the same defect. PHI-free, like the record.
 
 Hand back one line: the case id and verdict.
