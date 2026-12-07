@@ -44,7 +44,7 @@ if [ "$rc" -eq 0 ]; then
     systemMessage: $msg,
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
-      additionalContext: ("WARNING, not a block: this branch has kept review findings nobody fixed or decided. Tell the user in your next reply, in one line at the top, how many are open and what they are, before anything else.\n\n" + $msg)
+      additionalContext: ("WARNING, not a block: this branch has kept review findings or nits nobody fixed or decided. Tell the user in your next reply, in one line at the top, how many are open and what they are, before anything else.\n\n" + $msg)
     }
   }'
   exit 0

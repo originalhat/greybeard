@@ -36,6 +36,11 @@ class Finding:
         return outcome.startswith("kept (") and outcome != "kept (nit)"
 
     @property
+    def nit(self):
+        outcome = self.outcome.strip().lower()
+        return outcome.startswith("demoted to nit") or outcome == "kept (nit)"
+
+    @property
     def reported(self):
         """Numbered in the report; a PR-RISK verdict or a side note carries `–`."""
         return self.number[:1].isdigit()

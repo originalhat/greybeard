@@ -15,7 +15,8 @@ Ask of every added method, constant, column, payload key, prop, state variable, 
 3. **Is it for a feature this PR does not ship?** A column, enum value, option or branch reserved for later is a cut. Add it with the feature.
 4. **Does the codebase already do it?** An existing helper, scope, alias, component or service that covers it is a cut-and-reuse. Name it with `file:line`.
 5. **Does it touch lines the PR is not about?** Reformatting, renames, reordering or refactors of untouched code are a cut. Git blame is a deliverable.
-6. **Does a guard name its failure?** A guard, retry, lock, fallback, nil check or edge-case branch must name the failure it prevents, how likely it is, and what the code costs. When the diff, PR body and threads do not, ask: "What breaks without this, and how often?" A named, likely failure keeps the code. A speculative one is a cut.
+6. **Does what is left still fit its kind?** When the diff removes part of a class, the rest still has to be what its framework says it is. A worker with no `perform` that nothing enqueues, a job only called from a console, a controller with no routed action, a mailer that never delivers, a concern included nowhere: move it to the kind it now is (usually a plain service) or delete it. A comment explaining why the shell is fine is not the fix.
+7. **Does a guard name its failure?** A guard, retry, lock, fallback, nil check or edge-case branch must name the failure it prevents, how likely it is, and what the code costs. When the diff, PR body and threads do not, ask: "What breaks without this, and how often?" A named, likely failure keeps the code. A speculative one is a cut.
 
 ## Common Cuts
 
@@ -24,6 +25,8 @@ Ask of every added method, constant, column, payload key, prop, state variable, 
 - An index no query filters, joins or orders on
 - Payload keys, permitted params or props the client stopped reading after a UI change
 - State, handlers, constants and styles left behind when a feature or section is removed
+- Type fields that stay on an interface after the last code that sets or reads them is removed
+- A framework class (worker, job, controller, mailer) whose role went away with the removed code
 - A special case the codebase already handles with a default, alias or helper
 - The same rule written twice (a threshold, a key match, a formatter) where one definition fits
 - A service, module or presenter with one call site and no second use in sight
@@ -48,7 +51,7 @@ Ask of every added method, constant, column, payload key, prop, state variable, 
 
 ## Severity
 
-A cut is a nit: extra code costs review time, not correctness. It rises above a nit when the cuts together exceed 10% of the added non-test lines, or when a cut is a stored column or payload field (it becomes a contract the moment it ships). A cut that depends on intent only the author knows (a reader outside the repo, a planned follow-up) is phrased as a question.
+A cut is a nit: extra code costs review time, not correctness. It rises above a nit when the cuts together exceed 10% of the added non-test lines, or when a cut is a stored column or payload field (it becomes a contract the moment it ships), or when it is a leftover shell from gate question 6 (the next reader asks why it still exists, and nothing in the code answers). A cut that depends on intent only the author knows (a reader outside the repo, a planned follow-up) is phrased as a question.
 
 ## False Positives to Avoid
 
