@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Which kept review findings on this branch has nobody acted on or decided?
+"""Which kept review findings and nits on this branch has nobody acted on or decided?
 
 Usage: open-findings.py <repo> <branch> [--head SHA]
   Run from inside the branch's checkout. --head defaults to HEAD.
 
 Reads every run record for the branch in $GREYBEARD_DATA/output/code-review/<repo>/runs/.
-A kept finding is open until one of these happens:
+A kept finding or nit is open until one of these happens:
   - a commit after the review touches one of its files
   - a line under `## Decisions` in its record names it (`- #N accepted — why`)
   - interactive review posted it, or the user dropped it there
@@ -28,6 +28,8 @@ def reason(finding):
         return "data check never run"
     if pending == "decision":
         return "product decision pending"
+    if finding.nit:
+        return "nit, no decision recorded"
     if finding.run.mode.startswith("interactive"):
         return "not posted to the author"
     return "no decision recorded"
@@ -39,7 +41,7 @@ def open_findings(runs, repo, head):
         for row in run.rows:
             if row.dropped:
                 latest.pop(row.key, None)
-            elif row.kept and row.reported:
+            elif (row.kept or row.nit) and row.reported:
                 if row.number in run.decisions | run.posted | run.user_dropped:
                     decided.add(row.key)
                 else:
@@ -72,7 +74,7 @@ def main():
     print(f"{len(found)} open {noun} on {args.repo} {args.branch}:")
     for f in found:
         print(f"- #{f.number} {f.lens} `{f.location}` — {f.summary} — {reason(f)} (runs/{f.run.path.name})")
-    print("Fix it, or add `- #N accepted | not a bug | follow-up <ticket> — why` under `## Decisions` in that record.")
+    print("Fix it, or add `- #N accepted | not a bug | left | follow-up <ticket> — why` under `## Decisions` in that record.")
     return 1
 
 

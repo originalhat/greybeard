@@ -92,17 +92,43 @@ skips_a_finding_with_a_recorded_decision() {
   assert_out_contains "No open findings"
 }
 
-only_kept_failures_count() {
+dropped_and_pre_existing_findings_do_not_count() {
   record 2026-11-01-feature.md feature plain \
-    '| 1 | LENS-NIT | a nit | app/models/other.rb:5 | demoted to nit | x |' \
     '| – | LENS-DROPPED | dropped | app/models/other.rb:6 | dropped (8) | x |' \
     '| – | LENS-OLD | old | app/models/other.rb:7 | pre-existing | x |' \
     '| 2 | LENS-ASK | ask | app/models/other.rb:8 | kept (ask-user) | x |'
   check
   assert_out_contains "LENS-ASK"
-  assert_out_lacks "LENS-NIT"
   assert_out_lacks "LENS-DROPPED"
   assert_out_lacks "LENS-OLD"
+}
+
+lists_an_undecided_nit_as_a_nit() {
+  record 2026-11-01-feature.md feature plain \
+    '| 1 | LENS-NIT | worker has no perform | app/models/other.rb:5 | demoted to nit | x |' \
+    '| 2 | LENS-KEPT-NIT | stray blank line | app/models/other.rb:9 | kept (nit) | x |'
+  check
+  assert_out_contains "2 open findings"
+  assert_out_contains "LENS-NIT"
+  assert_out_contains "LENS-KEPT-NIT"
+  assert_out_contains "nit, no decision recorded"
+  assert_out_contains "exit 1"
+}
+
+a_nit_left_with_a_decision_is_not_listed() {
+  EXTRA='\n## Decisions\n\n- #1 left by agent — names the queue, not the flag\n'
+  record 2026-11-01-feature.md feature plain \
+    '| 1 | LENS-NIT | rename the query key | app/models/other.rb:5 | demoted to nit | x |'
+  check
+  assert_out_contains "No open findings"
+}
+
+a_nit_whose_file_a_later_commit_touched_is_not_listed() {
+  record 2026-11-01-feature.md feature plain \
+    '| 1 | LENS-NIT | stale comment | app/models/other.rb:5 | demoted to nit | x |'
+  change app/models/other.rb
+  check
+  assert_out_contains "No open findings"
 }
 
 names_a_data_check_that_never_ran() {
@@ -192,7 +218,10 @@ skips_kept_rows_without_a_finding_number() {
 it "lists a kept finding with no decision and no later change" lists_a_kept_finding_with_no_decision_and_no_later_change
 it "skips a finding whose file a later commit touched" skips_a_finding_whose_file_a_later_commit_touched
 it "skips a finding with a recorded decision" skips_a_finding_with_a_recorded_decision
-it "only kept failures count" only_kept_failures_count
+it "dropped and pre-existing findings do not count" dropped_and_pre_existing_findings_do_not_count
+it "lists an undecided nit as a nit" lists_an_undecided_nit_as_a_nit
+it "a nit left with a decision is not listed" a_nit_left_with_a_decision_is_not_listed
+it "a nit whose file a later commit touched is not listed" a_nit_whose_file_a_later_commit_touched_is_not_listed
 it "names a data check that never ran" names_a_data_check_that_never_ran
 it "a data check with a result is not pending" a_data_check_with_a_result_is_not_pending
 it "names an interactive finding that was never posted" names_an_interactive_finding_that_was_never_posted

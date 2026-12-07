@@ -65,11 +65,12 @@ For each finding that survived step 8, the fact that would have made it false an
 - #3 reclassified pre-existing after author reply — {what the recovery path was}
 
 ## Decisions
-{Appended whenever a kept finding is settled without a fix: the human answers it, or implement takes its own recommendation.}
+{Appended whenever a kept finding is settled without a fix (the human answers it, or implement takes its own recommendation) and whenever a nit is left unfixed.}
 
 - #2 accepted by human — {why, one line}
 - #4 not a bug by agent — {what makes it safe}
 - #5 follow-up PROD-123 by human — {what the ticket covers}
+- #7 left by agent — {why the nit is not worth the change}
 ```
 
 ## Notes
@@ -77,7 +78,7 @@ For each finding that survived step 8, the fact that would have made it false an
 - **One file per run, never rewritten.** A second review of the same branch on the same day gets a `-2` suffix. The git history of the branch between runs is part of the record.
 - **Every raised finding is listed, not just the survivors.** The dropped and demoted rows are the reason this file exists. A retro on a missed finding starts by checking whether a lens saw it and what step 8 or 8b did with it.
 - **PHI-free.** No member identifiers, no test-data values, no PR description text. Findings are described the way the report describes them.
-- **A kept finding stays open until something closes it.** A later commit touching its files, a `## Decisions` line, an interactive post or user drop, or a later round dropping it. `scripts/open-findings.py` lists the rest and the push hook warns about them. A decision is one line: `- #N {accepted | not a bug | follow-up <ticket>} by {human | agent} — why`. Append it to the record that raised the finding; it is the one exception to never rewriting a record.
+- **A kept finding or nit stays open until something closes it.** A later commit touching its files, a `## Decisions` line, an interactive post or user drop, or a later round dropping it. `scripts/open-findings.py` lists the rest and the push hook warns about them. A decision is one line: `- #N {accepted | not a bug | left | follow-up <ticket>} by {human | agent} — why`; `left` is for a nit. Append it to the record that raised the finding; it is the one exception to never rewriting a record.
 - **`deferred` is not in the vocabulary.** A finding the author should decide on is `kept`; it reaches the report (or `review-fix` triage as `ask-user`). Anything else is one of the drops, with the fact that killed it.
 - **A cost-based `Why` is a formula.** Name N and write the cost in it (`N + N² vendor calls per launch, N = roster size`). A phrase like "one-time cost per item" cannot be checked and has hidden a quadratic fan-out before.
 - **Written on every invocation**, including each round inside `review-fix` and the review inside `implement`. The fix-run record points at these files; it does not replace them.
