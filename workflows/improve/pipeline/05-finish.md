@@ -107,3 +107,4 @@ Say ok to keep all of it, a number to change one, file to file every proposed re
 - Stop any stack the run started, and revert temporary edits it made in the worktree (a stack slot, `.pnp.cjs`, a `yarn install` lockfile change). Never touch the human's other worktrees or stacks.
 - With `--worktree`: keep the worktree while the PR is a draft the human may want to try; give its path and the cleanup commands (`git worktree remove <path>`, `git branch -D <branch>` after merge). Remove `improve-parked/*` refs the human didn't ask to keep only after they've seen the report.
 - Delete scratch files, finish `record.md`, and remove the lock.
+- Commit the knowledge base and run record to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "improve: {repo} run {YYYY-MM-DD}-{n}" output/improve/{repo}`.

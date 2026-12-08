@@ -65,14 +65,13 @@ The parent, not the subagent:
 
 ### 5. Commit
 
-`$GREYBEARD_DATA` is the private data repo (root `CLAUDE.md`, "Public and private"). Commit only the files this harvest edited, by path, so another workflow's uncommitted output stays out of it, then push:
+`$GREYBEARD_DATA` is the private data repo (root `CLAUDE.md`, "Public and private"). Commit only the files this harvest edited, by path, so another workflow's uncommitted output stays out of it, and push:
 
 ```bash
-git -C "$GREYBEARD_DATA" add -- <paths> && git -C "$GREYBEARD_DATA" commit -m "knowledge-extraction: harvest <repo> from thread <id>[, <id>…]" -- <paths>
-git -C "$GREYBEARD_DATA" push
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "knowledge-extraction: harvest <repo> from thread <id>[, <id>…]" <paths>
 ```
 
-One commit per harvest, so `git -C "$GREYBEARD_DATA" revert <sha>` undoes it. If `$GREYBEARD_DATA` isn't a git repo, leave the edits uncommitted and say so; if the push fails, leave the commit local and say so.
+One commit per harvest, so `git -C "$GREYBEARD_DATA" revert <sha>` undoes it. Relay the script's last line when it says it skipped or the push failed.
 
 ## State
 

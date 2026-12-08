@@ -98,6 +98,8 @@ When running incrementally:
 5. Update the "Change Log" with what changed and when
 6. Update `.design-state.json`
 
+On every run, full or catch-up, finish by committing to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "design-audit: {repo} at {short sha}" output/design-audit/{repo}`.
+
 ## Rules
 
 - **The spec must be standalone.** A developer should be able to read it without the inventory or findings and understand the design system.

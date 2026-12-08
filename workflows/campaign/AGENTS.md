@@ -105,6 +105,8 @@ Reads `.campaign-state.json` and `campaign-plan.md` to display current progress.
 
 3. **Coordinate** (one Opus agent): Run `pipeline/03-coordinator.md`. Reads strategy + inventory, groups TODO items into logical batches, prioritizes them, writes `campaign-plan.md` and `.campaign-state.json`.
 
+4. **Commit** the campaign's records to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "campaign: plan {campaign-name} in {repo}" output/campaigns/{repo}/{campaign-name}`.
+
 ### campaign continue
 
 4. **Execute** (one Sonnet agent per item in batch, parallel): Run `pipeline/04-executor.md` against the next batch from `campaign-plan.md`. Each agent applies the recipe from `campaign-strategy.md` to its assigned item, commits the change.
@@ -114,6 +116,8 @@ Reads `.campaign-state.json` and `campaign-plan.md` to display current progress.
 6. **Review** (one Opus agent): Run `pipeline/06-reviewer.md`. Runs the full Greybeard code review against the batch branch diff. Auto-fixes unambiguous issues. Produces `batch-{N}-review.md` — a summary of findings, fixes applied, and anything requiring human judgment. This is the handoff to the human reviewer.
 
 7. **Re-coordinate** (one Opus agent): Re-run `pipeline/03-coordinator.md` to incorporate verified results, update the plan, and prepare the next batch.
+
+8. **Commit** the campaign's records, and `_learnings.md` if it changed, to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "campaign: {campaign-name} batch {N} in {repo}" output/campaigns/{repo}`.
 
 ## Execution Modes
 

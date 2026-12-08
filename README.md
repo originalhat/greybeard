@@ -82,6 +82,7 @@ greybeard/
 ├── workflows/        # Each workflow's README, agent instructions, lenses, pipeline, templates
 ├── agents/           # Custom subagents
 ├── hooks/            # Session and push hooks
+├── scripts/          # Shared helpers, such as committing output to the data repo
 └── sources/          # Notes on how the target repos relate
 ```
 

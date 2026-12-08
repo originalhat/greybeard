@@ -62,6 +62,8 @@ If nothing was auto-fixed across any round, state that in one line instead of an
 
 Write `$GREYBEARD_DATA/output/code-review/{repo}/fix-runs/{branch}-{timestamp}.md` per `${CLAUDE_PLUGIN_ROOT}/workflows/review-fix/templates/FIX-RUN-RECORD.md` — every round's counts, commits created, the scope (`full`, or `<sha>..HEAD` with the scope check's reason), the final status (`clean`, `capped`, `parked`, or `stopped`), and, per round, the path of the `runs/` record that round's review wrote. A round with no `runs/` record did not run the pipeline; say so rather than leaving the line out.
 
+Commit it to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "review-fix: {repo} {branch}" output/code-review/{repo}/fix-runs/<record>`.
+
 ---
 
 ## Rules
