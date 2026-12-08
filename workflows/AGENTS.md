@@ -25,6 +25,7 @@ Each workflow directory should contain:
 
 ```
 {workflow-name}/
+├── README.md           # For humans: what it does, how to run it, how it works, where output goes
 ├── AGENTS.md           # Workflow instructions and execution steps
 ├── {components}/       # Workflow-specific modules, phases, or lenses (if applicable)
 └── templates/          # Output format templates (if applicable)
@@ -44,10 +45,10 @@ Every workflow AGENTS.md should include:
 ## Adding a New Workflow
 
 1. Create a new directory under `${CLAUDE_PLUGIN_ROOT}/workflows/`
-2. Add an `AGENTS.md` with the sections above
+2. Add an `AGENTS.md` with the sections above, and a `README.md` for humans (value, usage, how it works, output; link to `AGENTS.md` for the rest)
 3. Organize components into logical subdirectories
 4. Add a matching `skills/<workflow-name>/SKILL.md` entry point (YAML frontmatter `name` + a `description` carrying the trigger words; body points at the workflow `AGENTS.md`)
-5. Update the root `CLAUDE.md` routing table to list the new workflow
+5. Update the root `CLAUDE.md` routing table to list the new workflow, and add a row to the workflow table in the root `README.md`
 
 ## Shared Resources
 
