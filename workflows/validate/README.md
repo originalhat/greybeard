@@ -35,6 +35,6 @@ The report ranks bugs by user impact with repro steps, lists questions for the a
 - [`lenses/`](lenses/): where to look and what to try (inputs, counts and position, CRUD, states, timing, following the data, the ecosystem, roles, navigation, small screens)
 - [`context/`](context/): per-app launch steps, logins, seed data, and known quirks
 
-Never touches production, never modifies code, never commits. Runs land in `$GREYBEARD_DATA/output/validate/{repo}/{run}/`.
+Never touches production, never modifies code, never commits to the repo under test. Runs land in `$GREYBEARD_DATA/output/validate/{repo}/{run}/`.
 
 Full agent instructions: [`AGENTS.md`](AGENTS.md).

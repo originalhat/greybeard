@@ -20,7 +20,7 @@ description: >-
   non-production environment; `--stack <top-branch>` validates a stack of
   branches once and tags each bug with the branch that introduced it
   ("validate the stack"). Never touches production, never modifies code,
-  never commits.
+  never commits to the repo under test.
 ---
 
 # Validate

@@ -40,7 +40,7 @@ Triggered by **`validate <ticket | PR | branch>`**: a Jira ticket URL or ID, a G
 
 - A report per `templates/VALIDATION-REPORT.md`, printed at the end: the check results, then bugs ranked by user impact, then questions for the author, then what was and was not covered.
 - A run directory at `$GREYBEARD_DATA/output/validate/{repo}/{YYYY-MM-DD}-{pr{n} | branch}/` with `report.md`, `record.md` per `templates/VALIDATION-RUN-RECORD.md`, and `screens/`.
-- Never modifies code, never commits.
+- Never modifies code and never commits to the repo under test. Its own run directory is committed to the private data repo (step 9).
 
 ## Execution
 
@@ -77,7 +77,7 @@ These steps are **strictly sequential**.
    - **7a. Session:** a fresh subagent runs the top charters.
    - **7b. Debrief:** follow up on bugs and leads, then reorder the backlog.
 8. **Confirm** (`pipeline/02-exploratory.md`). Replay every finding cleanly and decide its scope.
-9. **Report and record.** Write the report per `templates/VALIDATION-REPORT.md` and print it. Write the run record per `templates/VALIDATION-RUN-RECORD.md`. Write the record even when nothing was found. A clean run with its coverage listed is useful information.
+9. **Report and record.** Write the report per `templates/VALIDATION-REPORT.md` and print it. Write the run record per `templates/VALIDATION-RUN-RECORD.md`. Write the record even when nothing was found. A clean run with its coverage listed is useful information. Commit the run directory to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "validate: {repo} {run}" output/validate/{repo}/{run}` (screenshots and scratch files are gitignored).
 
 ### Stacks (`--stack`)
 

@@ -73,6 +73,8 @@ After writing the report, update `$GREYBEARD_DATA/output/security-testing/{repo}
 }
 ```
 
+Then commit the report and state to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "security-testing: {repo} at {short sha}" output/security-testing/{repo}`.
+
 ## Catch-Up Mode
 
 When running in catch-up mode (incremental scan after code changes):
