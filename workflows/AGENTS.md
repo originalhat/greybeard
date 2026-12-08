@@ -56,3 +56,5 @@ All workflows can access:
 - `$GREYBEARD_DATA/sources/` — Cloned repositories for domain knowledge (default `~/.greybeard-data/`; override with `$GREYBEARD_DATA`)
 - `$GREYBEARD_DATA/output/` — Workflow output (per-workflow, per-repo)
 - `${CLAUDE_PLUGIN_ROOT}/sketches/` — Draft ideas (read-only reference)
+
+This repo is public; `$GREYBEARD_DATA` is a private git repo. Anything specific to a team or repo (output, private lenses and context, runbooks) goes in `$GREYBEARD_DATA`, committed by path and pushed. See "Public and private" in the root `CLAUDE.md`.

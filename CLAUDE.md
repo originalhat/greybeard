@@ -26,7 +26,20 @@ $GREYBEARD_DATA/
     └── retro/                        # Retro state, reports, designs, changelog (default; override with $RETRO_HOME → a private repo)
 ```
 
-`$GREYBEARD_DATA` is a local git repo (no remote). Its `.gitignore` tracks only `output/` and `overlays/`, and leaves out `sources/`, screenshots and recordings, and validate's scratch files. Workflows that write durable knowledge there commit their own files by path (knowledge harvest does), so history shows what changed and `git revert` undoes it.
+### Public and private
+
+Two repos, split by who may read them:
+
+| Repo | Visibility | Holds |
+|------|------------|-------|
+| `greybeard` (this repo, `originalhat/greybeard`) | **Public** | Generic workflow machinery: pipelines, general lenses, templates, scripts, skills. Nothing that names a team's internals |
+| `$GREYBEARD_DATA` (`originalhat/greybeard-data`) | **Private** | Everything learned about specific repos and teams: workflow output, private review overlays, runbooks, retro reports |
+
+Before writing anything to this repo, ask whether it would be fine on a public GitHub page. Internal ticket text, quotes from internal threads, who owns what, a team's own review rules, customer or vendor specifics, and proprietary code all go in `$GREYBEARD_DATA` instead (team review rules in `overlays/code-review/`). A general lesson learned from private data can come here once it's rewritten without the specifics.
+
+`$GREYBEARD_DATA` is a git repo whose `origin` is the private `greybeard-data` repo. Its `.gitignore` tracks only `output/` and `overlays/`, and leaves out `sources/` (cloned proprietary code), screenshots and recordings, and validate's scratch files. Private doesn't relax the PHI/PII rule: everything committed there stays PHI-free.
+
+Workflows that write durable knowledge there commit their own files by path, never `git add -A` (other runs may have uncommitted output), so history shows what changed and `git revert` undoes it. Then push: `git -C "$GREYBEARD_DATA" push`. Commit and push straight to `main`; no branches or PRs. If the push is rejected because `origin` moved, leave the commit local and say so rather than stashing or rebasing over another run's uncommitted files. If `$GREYBEARD_DATA` isn't a git repo or has no `origin`, commit what you can and say what was skipped.
 
 Set up the data directory (one-time):
 ```bash

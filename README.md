@@ -69,7 +69,7 @@ Then ask Claude to run a workflow. The leading word (`review`, `implement`, `val
 
 ## Data directory
 
-Cloned repos and workflow output live outside the plugin at `$GREYBEARD_DATA/` (default `~/.greybeard-data/`), so reinstalling never wipes proprietary source or accumulated knowledge. It is created on the first session after install. The full layout is in [`CLAUDE.md`](CLAUDE.md#data-directory).
+Cloned repos and workflow output live outside the plugin at `$GREYBEARD_DATA/` (default `~/.greybeard-data/`), so reinstalling never wipes proprietary source or accumulated knowledge. It is created on the first session after install. Make it a git repo with a private remote to back it up and keep its history; this repo stays public and generic, and everything specific to your team lives there. The full layout and the public/private split are in [`CLAUDE.md`](CLAUDE.md#data-directory).
 
 Team-specific review rules that shouldn't live in a public repo go in `$GREYBEARD_DATA/overlays/code-review/`. See [Code Review](workflows/code-review/#make-it-yours).
 

@@ -163,7 +163,7 @@ This will:
 3. Analyze only the changed files
 4. Update affected domain records. Write each rule's `Location` with its symbol anchor (`templates/domain-record.md`), and add anchors to the rules you touch that lack one
 5. Update the state file with the new SHA. Keep `thread_harvests` as it is; harvest owns it
-6. Commit the files this catch-up wrote, by path, in `$GREYBEARD_DATA`: `knowledge-extraction: catch up <repo> (<old sha>..<new sha>)`. Other workflows may have uncommitted output there, so never `git add -A`
+6. Commit the files this catch-up wrote, by path, in `$GREYBEARD_DATA`: `knowledge-extraction: catch up <repo> (<old sha>..<new sha>)`. Other workflows may have uncommitted output there, so never `git add -A`. Then `git -C "$GREYBEARD_DATA" push` (root `CLAUDE.md`, "Public and private")
 
 **Manual diff command:**
 ```bash
