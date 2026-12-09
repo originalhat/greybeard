@@ -19,6 +19,8 @@ tidy --ultra [--dry-run] [--yes]
 
 Before removing anything, it copies the worktree's gitignored notes into the main checkout and [harvests](../knowledge-extraction/HARVEST.md) domain knowledge from the track's threads into the knowledge-extraction records.
 
+It also sweeps the Claude Code memory notes the track left. It deletes ticket progress, since the work has shipped. Repo gotchas go out as a small draft PR to the repo's agent docs, stacked on the track's PR if that's still open, otherwise based on `main`. Domain facts go into the harvest, team policy into the private overlays, and workflow lessons into greybeard. Personal notes stay.
+
 ## What it keeps
 
 A safety gate keeps anything unrecoverable or still in use: a dirty worktree, a branch whose content isn't on `origin` (squash-aware), or an image another worktree still runs. It never stashes or resets, and never deletes remote branches.
