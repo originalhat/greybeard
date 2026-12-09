@@ -12,6 +12,7 @@ A browser is the default for anything with a UI. It is not required. An API is e
 validate/
 ├── AGENTS.md                    # You are here
 ├── PERSONA.md                   # Who the tester is, how they observe, and how they decide something is wrong
+├── BROWSER.md                   # Driving bb's browser: headless for agent work, the BB panel for the hand-off
 ├── pipeline/
 │   ├── 01-acceptance-check.md   # Check: each stated criterion, plus the core flow, done for real
 │   └── 02-exploratory.md        # Explore: charter → session/debrief loop → confirm
@@ -34,7 +35,7 @@ Triggered by **`validate <ticket | PR | branch>`**: a Jira ticket URL or ID, a G
 - `--stack <top-branch>`: validate a stack of branches, or a batch of tickets built on top of each other, once, from its top branch. See **Stacks** below.
 - **Called from `implement`.** Implement runs this as step 5 of its own pipeline, and again as `--check-only` after its fixes. It passes the app it already launched, and on the re-check, extra criteria: each fixed bug's repro, with the fixed behavior as the expected result. Check them like any other criterion.
 - `--rounds N`: the exploration round cap (default 4). `--exploratory` is still accepted; exploration is now the default.
-- Tools: the `playwright` MCP for UIs; `curl` for HTTP APIs; the repo's local console or runner for jobs and model behavior; a project launch skill (e.g. `run`) or the repo's conventions to start the app; the GitHub MCP for PRs; the `atlassian` MCP for Jira tickets.
+- Tools: `bb browser-automation` for UIs, per `BROWSER.md`; `curl` for HTTP APIs; the repo's local console or runner for jobs and model behavior; a project launch skill (e.g. `run`) or the repo's conventions to start the app; the GitHub MCP for PRs; the `atlassian` MCP for Jira tickets.
 
 ## Outputs
 
@@ -56,7 +57,7 @@ These steps are **strictly sequential**.
 
 1. **Intake.** Resolve the input to the change, the intent, and a numbered list of checkable criteria. A ticket's acceptance criteria come first. A PR description's claims come next. When neither states checkable behavior, write the core flow as the one criterion: who uses this, and what done looks like for them. Ask only if even that can't be inferred. Read the diff, the repo docs, and `context/APPS.md` for this repo. With `--stack`, number the criteria across the whole stack, grouped under each ticket.
 2. **Pick the interfaces.** For each surface the change touches, choose how a user, or a caller, meets it:
-   - **UI:** the browser, through the `playwright` MCP.
+   - **UI:** the browser, through `bb browser-automation` in headless mode (`BROWSER.md`). Every check and session agent gets `BROWSER.md`.
    - **HTTP API:** `curl` against the local server, with the same auth a real client uses.
    - **Background job, scheduled task, model rule:** trigger it the way production does when you can (enqueue it, call the entry point from the local console or runner). Then observe the result where a user or operator would see it.
    - **Email, SMS, notifications:** the local mail preview or delivery log, never a real send.
@@ -77,7 +78,7 @@ These steps are **strictly sequential**.
    - **7a. Session:** a fresh subagent runs the top charters.
    - **7b. Debrief:** follow up on bugs and leads, then reorder the backlog.
 8. **Confirm** (`pipeline/02-exploratory.md`). Replay every finding cleanly and decide its scope.
-9. **Report and record.** Write the report per `templates/VALIDATION-REPORT.md` and print it. Write the run record per `templates/VALIDATION-RUN-RECORD.md`. Write the record even when nothing was found. A clean run with its coverage listed is useful information. Commit the run directory to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "validate: {repo} {run}" output/validate/{repo}/{run}` (screenshots and scratch files are gitignored).
+9. **Report and record.** Write the report per `templates/VALIDATION-REPORT.md` and print it. Write the run record per `templates/VALIDATION-RUN-RECORD.md`. Write the record even when nothing was found. A clean run with its coverage listed is useful information. When run by hand on a UI change, open the change's core page in the BB panel for the human (`BROWSER.md`, Hand-off); when `implement` called it, implement does that instead. Commit the run directory to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "validate: {repo} {run}" output/validate/{repo}/{run}` (screenshots and scratch files are gitignored).
 
 ### Stacks (`--stack`)
 

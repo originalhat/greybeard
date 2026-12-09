@@ -143,11 +143,11 @@ Both look at the step 4 commit, the **evaluated SHA**, and nothing commits betwe
 Run them one after the other, in this order:
 
 1. **Review.** Run the `review` pipeline (`${CLAUDE_PLUGIN_ROOT}/workflows/code-review/AGENTS.md`) as a plain review that only reports, not `--fix`. Its run record marks the evaluated SHA as reviewed.
-2. **Render check**, unless `--skip-ui` or the diff touches no view, template, component, or stylesheet. A smoke check, not validation: one Sonnet subagent loads each changed page once and takes one screenshot per page.
+2. **Render check**, unless `--skip-ui` or the diff touches no view, template, component, or stylesheet. A smoke check, not validation: one Sonnet subagent loads each changed page once and takes one screenshot per page, in a headless `bb browser-automation` session per `${CLAUDE_PLUGIN_ROOT}/workflows/validate/BROWSER.md`.
    - Launch the app. With `--worktree` and a per-worktree stack, use the app URL from step 1 (it's already running). Otherwise check for a project-specific launch skill first (e.g. `run`), else start it per the target repo's conventions.
    - With `--worktree`: if the branch changed the stack's build or env config (`client/start.mjs`, `.env`, `docker-compose.yml`), restart the worktree's asset watcher from the worktree (`docker compose restart care_assets`, or `docker compose up -d` for compose changes) and wait for the rebuilt bundle before loading pages, or the screenshot shows the old build.
    - Sign in with the repo's local dev login (care_platform: `POST /api/sessions` with a seed user's `{email}`).
-   - Prefix screenshot filenames with the branch slug, copy them to thread storage, and delete the originals from the browser tool's own output folder (the Playwright MCP writes to `<main checkout>/.playwright-mcp/`).
+   - Prefix screenshot filenames with the branch slug and write them to thread storage (`p.screenshot({path, fullPage: true})`), never into the checkout.
    - No clicking through flows. Look at each screenshot next to the nearest existing page of the same kind (a list next to the queue list, a form next to an existing form) and report anything visibly off: spacing, row styling, icons, alignment, a component that did not render.
 3. **Validate**, unless skipped (below). Run `${CLAUDE_PLUGIN_ROOT}/workflows/validate/AGENTS.md` against the branch with the ticket's criteria, using the app the render check launched. It writes its own report and run record. With `--skip-ui`, tell it not to drive a browser; it still uses HTTP and the local console.
 
@@ -209,6 +209,7 @@ Say ok to keep all of it, a number to change one, or pr to push and open a draft
 
 - Number decisions, needs and domain questions in one run, so any of them can be answered by number. Leave **Domain questions** out when there are none.
 - A kept review failure is never offered as "want a follow-up?". Step 6 either fixed it, listed it under **Decisions I made**, or put it under **Needs you** with what fixing it takes.
+- For a UI change, open its core page in the BB panel before printing the list (`${CLAUDE_PLUGIN_ROOT}/workflows/validate/BROWSER.md`, Hand-off), and say which page it's on. Skip with `--skip-ui`.
 - With `--worktree`: add the worktree path, the app URL, and how to clean up (`bin/worktree-teardown` from the worktree, then `git worktree remove <path>`, plus `git branch -D <branch>` once the branch is merged or abandoned). Don't tear it down; the human uses it to try the change.
 - With `--base` (stacked): add one line, `Validate the stack once its last branch is built: validate --stack <top-branch> in <repo>`.
 
