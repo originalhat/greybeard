@@ -14,7 +14,10 @@ description: >-
   `--keep-branch` and `--keep-data` narrow it. Before removing anything it
   harvests the track's threads for domain knowledge (answered questions,
   reasons behind rules, corrections, terms) into the knowledge-extraction
-  records, committed in the data repo. `--ultra` (also "tidy
+  records, committed in the data repo, and sweeps the Claude Code memory notes
+  the track left: ticket progress is deleted, repo gotchas go out as a draft
+  agent-docs PR (stacked on the track's PR while it's open), and domain facts,
+  team policy and workflow lessons go where they belong. `--ultra` (also "tidy
   everything", "reset my local setup", "clean up all the cruft") resets the
   whole machine: every stale worktree, branch, per-worktree stack, image,
   database, dev server and screenshot across repos. It keeps anything a live

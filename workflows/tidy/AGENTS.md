@@ -21,7 +21,8 @@ The **suffix** names the track's resources: the ticket number (`2387`), or the w
 - The resources removed, and those kept with the reason for each.
 - Gitignored notes from the worktree (`claude_notes/`) copied into the main checkout's `claude_notes/` before the worktree goes.
 - Domain knowledge from the track's threads (answered questions, the reasons behind rules, corrections, terms) written into the knowledge-extraction records and committed in `$GREYBEARD_DATA`.
-- No commits or pushes in the repo being tidied, and no remote branch deletion. GitHub deletes merged branches itself; ask before touching a remote.
+- The track's Claude Code memory notes sorted out (step 3c): repo gotchas in a draft docs PR, domain facts with the harvest, team policy in the overlays, workflow lessons in the plugin's workflows, and the rest deleted or kept.
+- No commits to the track's branch and no remote branch deletion. The only push to the repo being tidied is the new docs branch from step 3c. GitHub deletes merged branches itself; ask before touching any other remote.
 
 ## Execution
 
@@ -59,6 +60,7 @@ Find everything the track created. Prefer evidence (mounts, env, names) over gue
 | Dev servers | processes whose command line includes the worktree path (`ps -axo pid,command`), e.g. `webpack serve --port 44` |
 | Notes | `<worktree>/claude_notes/*` (gitignored, so lost with the worktree) |
 | Threads | `bb thread list --json` (and `--archived`) entries whose `environmentPath` is the worktree or `environmentBranchName` is the branch, plus this thread when tidy ran with no target. Input to the harvest below |
+| Memory notes | `scripts/track-memory.sh --checkout <main> --ticket <ID> --branch <branch> --since <earliest thread createdAt>`: one line per note with why it matched (`ticket`, `branch`, `changed`). Input to step 3c |
 | Screenshots | `<main>/.playwright-mcp/` and `<main>/*.png` named with the branch slug. Copies already in thread storage stay |
 
 Shared infrastructure is never removed: `origami_postgres`, `origami_redis`, `care_postgres`, `care_redis`, the main checkout's `origami_app` / `care_app`, and other tracks' containers. Seed data the track wrote into shared dev databases (for example CP's dev DB) is reported, not deleted.
@@ -67,11 +69,32 @@ Shared infrastructure is never removed: `origami_postgres`, `origami_redis`, `ca
 
 Run steps 1–3 of `${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/HARVEST.md` on the track's threads: pick, read, check. That yields the candidates without writing anything. It reads the worktree's `claude_notes/` and `agent-summary.md`, so it runs before anything is removed. It finds nothing for most tracks, and says so in one line.
 
+### 3c. Sweep memory
+
+Claude Code writes what it learns during a track to memory (`~/.claude/projects/<encoded path>/memory/`), and nothing removes it: ticket progress outlives the ticket, and repo gotchas stay on one machine instead of reaching the team. Read each note step 3 found. A note matched only as `changed` belongs to this track only if it is about this work; leave notes about other tracks alone. Sort each one:
+
+| Kind | Example | Goes to |
+|---|---|---|
+| **Ticket state** | progress, PR numbers, flag status for this track | deleted: step 2 showed the work merged or abandoned. A follow-up still owed (a flag flip, a re-run, a cleanup) is listed under **Kept** with the note |
+| **Repo gotcha** | a command, test or CI quirk, how the local stack behaves | the docs PR below |
+| **Domain fact** | a business rule, vendor behavior, the reason behind a rule | a harvest candidate (3b), in the same commit |
+| **Workflow lesson** | how a greybeard workflow should behave | an edit to the plugin's workflow files, generalized: the repo is public, so no team, repo, ticket or vendor names |
+| **Team policy** | ownership, data classification, a vendor agreement, an accepted risk | `$GREYBEARD_DATA/overlays/`, the file that covers it |
+| **Personal** | the user's own setup, access or preferences | kept |
+| **Already recorded, or untrue** | the target already says it, or `origin/main` shows otherwise | deleted |
+
+**Docs PR.** Repo gotchas go out as their own small draft PR, so they reach every teammate's agent next to the work they came from:
+- Base: the track's branch if its PR is still open, so the docs PR stacks on it (GitHub retargets it to `main` when that PR merges); otherwise `origin/main`.
+- Branch `<track branch>-agent-docs`, in a temporary worktree at `<main>-agent-docs` that step 5 removes after the push. Never commit to the track's own branch.
+- Check each gotcha against the base before writing it, and drop what is no longer true. Put it in the most specific existing agent doc (`AGENTS.md`, or `CLAUDE.md` where the repo uses that), in its existing section and voice, inside any size limit the repo sets. If the repo has no agent doc, add a root `AGENTS.md` and a `CLAUDE.md` containing `@AGENTS.md`.
+- No personal emails, IDs, credentials, people's names or machine paths. Point at seeds or docs for logins.
+- Title says what changes, with no ticket ID. The body follows the user's PR description rules.
+
 ### 4. Plan
 
-Print one list: what will be removed, what will be kept (with the failed check or the reason), and the harvest candidates, numbered. With `--dry-run`, stop here.
+Print one list: what will be removed, what will be kept (with the failed check or the reason), the harvest candidates, and the memory sweep (each note: its kind and where it goes), numbered. With `--dry-run`, stop here.
 
-The `tidy` request is the go-ahead for everything that passed step 2, and for the harvest: it goes in as its own commit in `$GREYBEARD_DATA`, so a wrong entry is one `git revert` away. Ask once, before removing anything, only when an item failed a check and the user might still want it gone: an unpushed branch, a dirty worktree, a closed-unmerged PR.
+The `tidy` request is the go-ahead for everything that passed step 2, for the harvest, and for the memory sweep: each lands as its own commit or draft PR, so a wrong entry is one `git revert` or one closed PR away. Ask once, before removing anything, only when an item failed a check and the user might still want it gone: an unpushed branch, a dirty worktree, a closed-unmerged PR.
 
 ### 5. Remove
 
@@ -79,13 +102,18 @@ Copy first, delete last:
 
 1. Copy `<worktree>/claude_notes/*` to `<main>/claude_notes/`, without overwriting files that differ.
 2. Apply and commit the harvest candidates (HARVEST.md steps 4–5), leaving out any the user struck when tidy asked.
-3. Stop the track's dev servers (`kill <pid>`; tell the user this runs outside the sandbox).
-4. Stack: run `bin/worktree-teardown` from the worktree when it exists. Otherwise `docker rm -f <containers>`, then `docker volume rm` / `docker network rm` for the track's own.
-5. Databases: `dropdb -U postgres --if-exists <name>` inside the shared Postgres container, then re-query to confirm none are left.
-6. Images that passed the unused check: `docker rmi <image>`. If Docker reports a conflict, keep the image and name the container using it.
-7. Worktree: `git -C <main> worktree remove <path>`. Use `--force` only after step 2 passed, because the untracked files left are gitignored ones already copied. Then `git -C <main> worktree prune`.
-8. Branch: `git -C <main> branch -D <branch>`, unless `--keep-branch` was passed.
-9. Screenshots in the main checkout named for this branch.
+3. Land the memory sweep, leaving out any notes the user struck:
+   - Repo gotchas: commit in the docs worktree, push `<track branch>-agent-docs`, `gh pr create --draft --base <base>`, then `git worktree remove` the docs worktree (sandbox off).
+   - Team policy: commit with `scripts/commit-data.sh "tidy: <track> policy from memory" <overlay paths>`.
+   - Workflow lessons: when `${CLAUDE_PLUGIN_ROOT}` is a git checkout, commit them there; push only if the user's instructions say greybeard pushes. Otherwise list them in the report and keep the note.
+   - Then delete every note that landed or was sorted for deletion. The Bash sandbox blocks writes under `~/.claude/projects`, so `rm` runs outside it. Remove each deleted note's line from that folder's `MEMORY.md` with the Edit tool.
+4. Stop the track's dev servers (`kill <pid>`; tell the user this runs outside the sandbox).
+5. Stack: run `bin/worktree-teardown` from the worktree when it exists. Otherwise `docker rm -f <containers>`, then `docker volume rm` / `docker network rm` for the track's own.
+6. Databases: `dropdb -U postgres --if-exists <name>` inside the shared Postgres container, then re-query to confirm none are left.
+7. Images that passed the unused check: `docker rmi <image>`. If Docker reports a conflict, keep the image and name the container using it.
+8. Worktree: `git -C <main> worktree remove <path>`. Use `--force` only after step 2 passed, because the untracked files left are gitignored ones already copied. Then `git -C <main> worktree prune`.
+9. Branch: `git -C <main> branch -D <branch>`, unless `--keep-branch` was passed.
+10. Screenshots in the main checkout named for this branch.
 
 ### 6. Report
 
@@ -95,6 +123,7 @@ Removed: worktree <path> · branch <name> · containers <n> · databases <n> · 
 Kept: <resource>: <why> (one line each, or "Nothing")
 Notes saved: <files copied to claude_notes/>
 Knowledge: <HARVEST.md report line per repo, with the commit> (or "Nothing domain-level")
+Memory: <n> notes · deleted <n> · docs PR <url> (<n> gotchas) · policy <commit> · workflow <commit | proposals> · kept <n>: <why> (or "No notes for this track")
 Left alone: <shared or other-track resources the user might expect gone, and why>
 ```
 
@@ -161,13 +190,16 @@ Kept (not safe): <track>: <unpushed n commits | dirty | closed unmerged>
 Good state: <shared infra up/started> · <main checkouts: on main and current | left as-is and why>
 Report only: <stashes n> · <build cache size> · <anything odd>
 Not harvested: <n> threads of removed tracks never harvested: <ids> (run `harvest knowledge from <ids>`)
+Memory not swept: <n> notes name removed tracks: <ticket: n, …> (run `tidy <ticket>` for one, or sort them by hand)
 ```
 
-Ultra doesn't harvest: reading every stale track's threads is slow and mostly finds nothing. It lists the removed tracks' threads that aren't in any repo's `thread_harvests`, so they can be harvested on purpose.
+Ultra doesn't harvest or sweep memory: reading every stale track's threads is slow and mostly finds nothing, and a docs PR per track is noise. It lists the removed tracks' threads that aren't in any repo's `thread_harvests`, and counts each removed track's memory notes with `scripts/track-memory.sh`, so either can be done on purpose.
 
 ## Components
 
-Single-file workflow: no lenses, pipeline stages, or templates.
+| Path | Contents |
+|------|----------|
+| `scripts/track-memory.sh` | Lists a track's memory notes and why each matched (tests in `scripts/test/`) |
 
 ## Notes
 
