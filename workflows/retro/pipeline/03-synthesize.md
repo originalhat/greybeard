@@ -41,6 +41,7 @@ For every pattern that will become a suggestion, open the top two evidence threa
 
 - the event happened as described, in the agent's turn or the user's, as claimed
 - a claimed stall is a real turn boundary, not a steer
+- the agent caused it: friction that came from the user's own action (they switched the branch, they cleaned up by hand) gets no guard rule, though a structural fix may still apply
 - a claimed tool breakage was not a sandbox artifact (if the log shows it working after a sandbox-off retry, it is sandbox friction)
 - the user's words are quoted, short, and exact
 
