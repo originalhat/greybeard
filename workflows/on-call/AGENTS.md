@@ -44,9 +44,10 @@ Runbook domain folders loosely mirror the knowledge-extraction domains (`account
 
 ## Inputs
 
-- A JIRA ticket URL (e.g. `https://sanabenefits.atlassian.net/browse/ER-1477`), a bare ER ticket ID, or a free-text problem description. The **`triage`** shorthand starts one.
+- A JIRA ticket URL (e.g. `https://<your-org>.atlassian.net/browse/ER-1477`), a bare ER ticket ID, or a free-text problem description. The **`triage`** shorthand starts one.
 - Read access to `$GREYBEARD_DATA/sources/{repo}/` (pull latest before investigating).
-- The `atlassian` MCP (JIRA, `sanabenefits.atlassian.net`, project key `ER`). **Setup required** — see below.
+- `$GREYBEARD_DATA/overlays/trackers.md`: the team's Jira cloud, on-call project key, and Linear team and project IDs. Public greybeard never names them.
+- The `atlassian` MCP (JIRA, with the cloud and project key from `trackers.md`). **Setup required** — see below.
 - Optional: `rollbar` MCP for error-item investigation.
 - The `Linear` MCP for logging surfaced bugs to the **On-call bugs** project.
 
@@ -107,4 +108,4 @@ Run `pipeline/05-sync.md`. End-of-shift: copy the canonical runbooks for the rep
 
 ## Setup: JIRA MCP for greybeard
 
-This workflow needs the `atlassian` MCP available in the greybeard session the same way it is in `origami_claims` (cloud `sanabenefits.atlassian.net`, project key `ER`, ADF response format). It is **not yet configured here** — wire it up before running `triage`/`publish` against real tickets. Until then, `triage` can run on a pasted ticket description.
+This workflow needs the `atlassian` MCP available in the greybeard session the same way it is in the app repos (the cloud and project key in `trackers.md`, ADF response format). It is **not yet configured here** — wire it up before running `triage`/`publish` against real tickets. Until then, `triage` can run on a pasted ticket description.
