@@ -6,7 +6,7 @@ You are helping an on-call engineer triage and solve an engineering request tick
 
 A JIRA ER ticket ID (e.g. `ER-1477`), or a free-text problem description. Optionally a target repo (`origami_claims`, `care_platform`, `sana_mobile`); if unspecified, infer it from the ticket.
 
-Fetch JIRA tickets with `mcp__atlassian__getJiraIssue` using `cloudId: "sanabenefits.atlassian.net"`, `responseContentFormat: "adf"`, and `"fields": ["attachment", "comment"]`. The Eng Requests project key is `ER`. Use ADF format to avoid inline image errors. If the fetch fails or the input already contains a description, proceed with what's available.
+Fetch JIRA tickets with `mcp__atlassian__getJiraIssue` using the Jira cloud from `$GREYBEARD_DATA/overlays/trackers.md` as `cloudId`, `responseContentFormat: "adf"`, and `"fields": ["attachment", "comment"]`. The on-call project key is in the same file (`ER` in the examples here). Use ADF format to avoid inline image errors. If the fetch fails or the input already contains a description, proceed with what's available.
 
 For relevant attachments (CSVs, spreadsheets, logs), download with:
 
@@ -41,7 +41,7 @@ Then check the runbook INDEX for a matching scenario. **If there is an exact mat
   - `git -C "${GREYBEARD_DATA:-$HOME/.greybeard-data}/sources/{repo}" log --oneline --since="2 weeks ago" -- <paths>`
   - Merged PRs for the keywords: the GitHub MCP PR-list or issue-search tool (fallback: `gh pr list --state merged --search "<keywords>" --limit 5` from the repo clone)
   - If relevant, read the diff; note whether the fix is deployed or only on `main`.
-- **Search similar past tickets** with `mcp__atlassian__searchJiraIssuesUsingJql` (`cloudId: "sanabenefits.atlassian.net"`). Build JQL from summary terms, e.g. `project = ER AND status = Done AND summary ~ "extend plan" ORDER BY created DESC`. Read the resolution (usually in the comments) of the top 2–3. If a match carries an `ER-*.md` attachment, download and read it.
+- **Search similar past tickets** with `mcp__atlassian__searchJiraIssuesUsingJql` (same `cloudId`). Build JQL from summary terms, e.g. `project = ER AND status = Done AND summary ~ "extend plan" ORDER BY created DESC`. Read the resolution (usually in the comments) of the top 2–3. If a match carries an `ER-*.md` attachment, download and read it.
 - **Identify escalation contacts:**
   - Git expertise: `git -C "${GREYBEARD_DATA:-$HOME/.greybeard-data}/sources/{repo}" log --since="6 months ago" --format='%an' -- <paths> | sort | uniq -c | sort -rn | head -5`.
   - Past handlers: the `assignee` of similar resolved ER tickets.

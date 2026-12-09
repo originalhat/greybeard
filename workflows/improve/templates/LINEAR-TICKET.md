@@ -4,15 +4,16 @@ What the finish files (`pipeline/05-finish.md` section 4): one Linear issue per 
 
 ## Where
 
+The team, projects and labels are in `$GREYBEARD_DATA/overlays/trackers.md` (**Improve defects** and **Improve refactors** rows). If that file is missing, ask the human where to file before creating anything.
+
 | | Defect | Refactor |
 |---|--------|----------|
-| Team | PROD | PROD |
-| Project | Improvement defects (`https://linear.app/sana-health/project/improve-defects-765492b0cb80`, P-PROD-93) | none (team backlog) |
+| Project | the improve defects project | none unless the overlay names one (team backlog) |
 | Labels | the repo's label only; the project already says where it came from | `improve-workflow`, `tech debt` + the repo's label |
 | Priority | by user impact (below) | Low, unless it unblocks a defect fix |
 
-- **The repo's label:** care_platform → `care-platform`, origami_claims → `origami-claims`. Other repos: none.
-- **No `Bug` or `improve-workflow` label** on defects: the project already says both. Never file improve defects in **On-call defects**; that project is for on-call triage.
+- **The repo's label:** as the overlay maps it; none for a repo it doesn't list.
+- **No `Bug` or `improve-workflow` label** on defects: the project already says both. Never file improve defects in the on-call project; that one is for on-call triage.
 - The project's default status, no assignee, no relations (blocks / blocked-by). When two tickets share an underlying problem, mention the other ID in the description instead.
 - **Defect priority:** High when users lose data or a message, or a clinical workflow silently fails; Medium when users see a wrong or missing result with a workaround; Low for rough edges, wording, and accessibility gaps with an alternative path.
 

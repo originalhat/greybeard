@@ -11,6 +11,7 @@ $GREYBEARD_DATA/
 ├── sources/                          # Cloned repositories
 │   └── {repo}/
 ├── overlays/code-review/            # Private team lenses/ and context/ the review also runs; README.md says where they came from
+├── overlays/trackers.md             # The team's Jira cloud and project key, Linear team and project IDs, labels
 └── output/                           # Workflow output
     ├── knowledge-extraction/{repo}/  # Domain records, language, questions
     ├── security-testing/{repo}/      # Scan results, security reports
@@ -35,7 +36,7 @@ Two repos, split by who may read them:
 | `greybeard` (this repo, `originalhat/greybeard`) | **Public** | Generic workflow machinery: pipelines, general lenses, templates, scripts, skills. Nothing that names a team's internals |
 | `$GREYBEARD_DATA` (`originalhat/greybeard-data`) | **Private** | Everything learned about specific repos and teams: workflow output, private review overlays, runbooks, retro reports |
 
-Before writing anything to this repo, ask whether it would be fine on a public GitHub page. Internal ticket text, quotes from internal threads, who owns what, a team's own review rules, customer or vendor specifics, and proprietary code all go in `$GREYBEARD_DATA` instead (team review rules in `overlays/code-review/`). A general lesson learned from private data can come here once it's rewritten without the specifics.
+Before writing anything to this repo, ask whether it would be fine on a public GitHub page. Internal ticket text, quotes from internal threads, who owns what, a team's own review rules, tracker workspaces and IDs, customer or vendor specifics, and proprietary code all go in `$GREYBEARD_DATA` instead (team review rules in `overlays/code-review/`). A general lesson learned from private data can come here once it's rewritten without the specifics.
 
 `$GREYBEARD_DATA` is a git repo whose `origin` is the private `greybeard-data` repo. Its `.gitignore` tracks only `output/` and `overlays/`, and leaves out `sources/` (cloned proprietary code), screenshots and recordings, and validate's scratch files. Private doesn't relax the PHI/PII rule: everything committed there stays PHI-free.
 
@@ -126,11 +127,11 @@ The leading word routes the request to a workflow. Match on it directly.
 | `review --interactive` | Code Review — Interactive | `code-review` (`--interactive`) | `review --interactive` |
 | `review --calibrate` | Code Review — Calibrate | `code-review` (`--calibrate`) | `review --calibrate https://github.com/origami-medical/care_platform/pull/980` |
 | `review --backtest` | Code Review — Backtest | `code-review` (`--backtest`) | `review --backtest --lens TRIGGER-COVERAGE` |
-| `implement` | Implement | `implement` | `implement https://sanabenefits.atlassian.net/browse/ER-1477` |
+| `implement` | Implement | `implement` | `implement https://<your-org>.atlassian.net/browse/ER-1477` |
 | `implement --turbo` | Implement — Prototype | `implement` (`--turbo`) | `implement "show claim totals on the member page" in care_platform --turbo` |
 | `validate` | Validate | `validate` | `validate ER-1477` |
 | `validate --check-only` | Validate — Check Only | `validate` (`--check-only`) | `validate ER-1477 --check-only` |
-| `triage` | On-Call | `on-call` | `triage https://sanabenefits.atlassian.net/browse/ER-1477` |
+| `triage` | On-Call | `on-call` | `triage https://<your-org>.atlassian.net/browse/ER-1477` |
 | `extract knowledge from` | Knowledge Extraction | `knowledge-extraction` | `extract knowledge from care_platform`, `harvest knowledge from thr_abc123` |
 | `pen test` | Security Testing | `security-testing` | `pen test origami_claims` |
 | `design audit` | Design Audit | `design-audit` | `design audit care_platform` |

@@ -4,7 +4,7 @@ Publish the results of a concluded triage back to the live JIRA ticket. Run this
 
 ## Input
 
-Ticket ID (e.g. `ER-1477`). The Eng Requests project key is `ER`.
+Ticket ID (e.g. `ER-1477`). The Jira cloud, REST base, and on-call project key are in `$GREYBEARD_DATA/overlays/trackers.md`.
 
 ## Steps
 
@@ -26,7 +26,7 @@ Ask the engineer to confirm the comment text and the file list. Proceed only on 
 
 ### Phase 2c — Publish (only after confirmation)
 
-- **Post the comment** with `mcp__atlassian__addCommentToJiraIssue` using `cloudId: "sanabenefits.atlassian.net"` and `contentFormat: "markdown"`.
+- **Post the comment** with `mcp__atlassian__addCommentToJiraIssue` using the Jira cloud from `trackers.md` as `cloudId` and `contentFormat: "markdown"`.
 - **Attach each approved file.** The Atlassian MCP has no attachment tool — upload via REST with the same credentials used to download attachments:
 
   ```bash
@@ -34,7 +34,7 @@ Ask the engineer to confirm the comment text and the file list. Proceed only on 
     -u "$ATLASSIAN_EMAIL:$ATLASSIAN_API_TOKEN" \
     -H "X-Atlassian-Token: no-check" \
     -F "file=@/tmp/<filename>" \
-    "https://sanabenefits.atlassian.net/rest/api/3/issue/<TICKET-ID>/attachments"
+    "<REST base from trackers.md>/issue/<TICKET-ID>/attachments"
   ```
 
   - The `X-Atlassian-Token: no-check` header is required or JIRA rejects the upload as suspected XSRF.

@@ -17,7 +17,7 @@ No lenses of its own. Steps 5–7 reuse `code-review`, `review-fix`, and `valida
 
 Triggered by **`/implement <ticket-or-requirements>`**, optionally **`in <repo>`** and/or **`--worktree`** (work in a sibling git worktree with its own local stack, step 1) and/or **`--base <branch>`** (with `--worktree`, start the new branch from this branch instead of `main`, for stacked work) and/or **`--skip-ui`** (no render check, and validate drives no browser, step 5) and/or **`--no-validate`** (skip validate, step 5) and/or **`--pr`** (push and open a draft PR in step 9) or **`--turbo`** (a quick local prototype to try an idea; see **Turbo mode**, which replaces steps 2-11).
 
-- A Linear issue URL or identifier (`PROD-1234`), a JIRA ticket URL (`https://sanabenefits.atlassian.net/browse/ER-1477`) or bare ticket ID, a GitHub issue URL, or pasted freeform requirements. Or a list of any of these, worked one at a time (see **A list of issues**).
+- A Linear issue URL or identifier (`PROD-1234`), a JIRA ticket URL (`https://<your-org>.atlassian.net/browse/ER-1477`) or bare ticket ID, a GitHub issue URL, or pasted freeform requirements. Or a list of any of these, worked one at a time (see **A list of issues**).
 - The target repo: explicit `in <repo>`, else inferred from the ticket, else the current working directory's repo.
 - The `Linear` MCP for Linear issues, the `atlassian` MCP for JIRA tickets, `gh` for GitHub issues. None is needed for freeform requirements.
 

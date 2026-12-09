@@ -1,7 +1,7 @@
 # {TICKET-ID} — {one-line generalized summary}
 
 > Resolved: {YYYY-MM-DD} · Repo(s): {repo} · Domain: {domain} · Type: {ops change | investigation | bug}
-> Ticket: https://sanabenefits.atlassian.net/browse/{TICKET-ID}
+> Ticket: {ticket URL, per the pattern in `$GREYBEARD_DATA/overlays/trackers.md`}
 
 **PHI-free.** Describe the shape of the problem, not the identifiers. The ticket link above is the pointer to the real data (JIRA has the BAA). No member/dependent names, subscriber IDs, customer group numbers, UUIDs, emails, or DOBs below.
 

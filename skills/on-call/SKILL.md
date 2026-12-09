@@ -28,5 +28,5 @@ Runbooks and audit logs — the source of truth — live in
 PHI/PII-free; the JIRA ticket ID is the pointer to real identifiers.
 
 **Setup:** the `atlassian` (JIRA) MCP is declared in the plugin's `.mcp.json`.
-Wire it up (cloud `sanabenefits.atlassian.net`, project key `ER`) before running
+Wire it up (cloud and project key from `$GREYBEARD_DATA/overlays/trackers.md`) before running
 against real tickets. Until then, `triage` works on a pasted description.
