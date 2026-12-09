@@ -49,15 +49,17 @@ Capture each page at three standard viewports:
 
 ### 3. Capture
 
-Use Playwright headless browser for each page at each viewport:
+Open one headless `bb browser-automation` session (`${CLAUDE_PLUGIN_ROOT}/workflows/validate/BROWSER.md`) and, for each page at each viewport:
 
 ```
 1. Set viewport dimensions
 2. Navigate to the page
 3. Wait for network idle + DOM stable
-4. Capture full-page screenshot
+4. Capture full-page screenshot: p.screenshot({path, fullPage: true})
 5. Save as: {page-name}-{viewport}.png
 ```
+
+Close the session when every page is captured.
 
 **Naming convention:** Lowercase, hyphens, descriptive. Examples:
 - `home-desktop.png`

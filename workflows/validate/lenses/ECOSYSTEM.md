@@ -11,7 +11,7 @@ The change calls an outside service or another internal app, enqueues or depends
 ## Moves
 
 - **Map it.** From the change map's ecosystem, list each connection: what goes out, what comes back, and where a failure would surface.
-- **What if it fails?** Make a dependency the change uses return an error or time out. In the browser, route the request through `browser_run_code_unsafe`. Locally, stub it or point it at a bad host. Then do the action. Can the user see what happened, retry, and keep their input?
+- **What if it fails?** Make a dependency the change uses return an error or time out. In the browser, intercept the request (`BROWSER.md`, Common moves). Locally, stub it or point it at a bad host. Then do the action. Can the user see what happened, retry, and keep their input?
 - **What if it is slow?** Delay it past the app's timeout. Does the app wait forever, give up clearly, or act twice?
 - **What if it sends something unexpected?** An empty response, a missing field, an unknown status, a duplicate webhook, or webhooks out of order.
 - **What if the job never runs, or runs late?** Check what the user sees in the meantime, and after it catches up.

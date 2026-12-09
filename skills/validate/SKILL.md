@@ -43,8 +43,8 @@ the lenses its charters name from
 `${CLAUDE_PLUGIN_ROOT}/workflows/validate/lenses/`.
 
 Target repos live under `$GREYBEARD_DATA/sources/{repo}/` (default
-`~/.greybeard-data/`). Needs the `playwright` MCP for UI changes, the GitHub
-MCP for PRs, and the `atlassian` MCP for Jira tickets.
+`~/.greybeard-data/`). Drives the browser with `bb browser-automation` (`${CLAUDE_PLUGIN_ROOT}/workflows/validate/BROWSER.md`) for UI changes, and needs the GitHub
+MCP for PRs and the `atlassian` MCP for Jira tickets.
 
 `implement` runs it itself for a branch built on `main`. Run it by hand for
 a stack (`--stack`, once its last branch is built), for a branch built some

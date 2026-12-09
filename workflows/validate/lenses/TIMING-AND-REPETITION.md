@@ -14,7 +14,7 @@ The change adds an action that writes data or triggers a side effect (a save, a 
 - **Back and resubmit:** submit, go back, and submit again.
 - **Retry:** run the job, or replay the request, a second time with the same input. Retried work should not duplicate its effects.
 - **Act while waiting:** click a second control while the first request is in flight, navigate away mid-save, or close the modal mid-save.
-- **Slow responses:** delay the change's requests (`browser_run_code_unsafe` can route a request with a delay). Watch what the user sees, and whether controls stay clickable.
+- **Slow responses:** delay the change's requests (intercept the request and continue it after a delay, per `BROWSER.md`). Watch what the user sees, and whether controls stay clickable.
 - **Faster than the screen:** type and act faster than the UI updates, the way a power user does. Edit a field and save before validation finishes.
 - **Rapid repeats:** flip a toggle several times fast, then reload and see which state stuck. Hit an endpoint repeatedly and see how limits are reported.
 - **Two actors:** edit the same record in two tabs or as two users, and save both. Delete it in one and edit it in the other.

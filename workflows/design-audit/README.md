@@ -10,7 +10,7 @@ catch up design for <repo-name>
 ## How it works
 
 1. **Inventory** every design metric in the source: colors, typography, spacing, layout, components
-2. **Screenshot** pages at mobile, tablet, and desktop widths via Playwright
+2. **Screenshot** pages at mobile, tablet, and desktop widths in bb's headless browser
 3. **Analyze** the inventory and screenshots against the design lenses (color, typography, spacing, layout, components)
 4. **Synthesize** the design spec
 

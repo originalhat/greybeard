@@ -118,6 +118,6 @@ Visual analysis uses Claude vision API calls. Approximate cost for a full audit:
 
 ## Notes
 
-- Playwright is required for Phase 2 (visual capture). Install: `npm i -D playwright @playwright/test`
+- Phase 2 (visual capture) drives bb's headless browser per `${CLAUDE_PLUGIN_ROOT}/workflows/validate/BROWSER.md`. No Playwright install.
 - The design-spec.md should be treated as a living document — re-audit after major UI changes
 - Lenses here are audit-specific. The code-review lens (`DESIGN-CONSISTENCY-REVIEWER`) is separate and lives in `${CLAUDE_PLUGIN_ROOT}/workflows/code-review/lenses/`
