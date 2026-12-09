@@ -58,6 +58,8 @@ If the invocation includes `--interactive` (or `—interactive` with an em dash,
 
 If the report has a `## Data check`, walk the findings that do not depend on it first. Before you draft one that does, ask for the snippet output, then drop or re-rank on it.
 
+Fetch the PR's review threads before the first draft and again before each post (GitHub MCP PR-comments tool), because bots and other reviewers post while the review runs. Skip a finding an existing thread already raises, or narrow the draft to the part nobody raised, and name that thread so the user sees why.
+
 For each failure, in order:
 
 1. **Draft** a PR review comment in the user's voice (voice rules below). Do not post yet.
@@ -142,6 +144,7 @@ Cost: a full run costs about as many tokens as one review per case. A `--lens` r
 
 - **Steps 5–6 (Evaluation):** Fast, economical mid-tier model (currently Sonnet) — pattern matching against lenses and context, fast and parallelizable
 - **Steps 8, 8b, 9 (Fact-Check, Falsify, Cross-Repo):** Most capable available frontier model — requires judgment, cross-referencing, and contextual reasoning
+- A lens whose findings are weak is fixed in the lens, not by raising its model tier.
 
 ### Steps
 
@@ -149,7 +152,7 @@ These steps are **strictly sequential** — do not start a step until all prior 
 
 1. **Fetch Latest**: One Bash call with nothing chained or piped, and `dangerouslyDisableSandbox: true` (network git cannot run in the sandbox): `git -C $GREYBEARD_DATA/sources/{repo} fetch origin main {branch}`. Reviewing a checkout of your own (`--fix`, implement, or the user's cwd), the same standalone fetch runs there.
 2. **Setup**: Review a PR or someone else's branch in its own worktree: `bash ${CLAUDE_PLUGIN_ROOT}/workflows/code-review/scripts/pr-worktree.sh add {repo} {branch} [{pr}]` (leave out `{pr}` for a branch with no PR). It prints the path; run every later step there and give that path to every agent. Never `checkout` or `reset` in the shared `$GREYBEARD_DATA/sources/{repo}` clone. Other reviews read it at the same time, and on 11-16 one review found another thread switching it mid-run. `--fix`, implement, and the user's own checkout keep the checkout their docs name.
-3. **Diff**: Use three-dot diff (`git diff origin/main...HEAD`) to see only branch changes, excluding unrelated changes merged to main after the branch was created
+3. **Diff**: Use three-dot diff (`git diff origin/main...HEAD`) to see only branch changes, excluding unrelated changes merged to main after the branch was created. A stacked branch whose parent has squash-merged diffs as if it still held the parent's commits until it is moved with `git rebase --onto origin/main <old parent tip>`; on a branch you can't rebase, diff `<old parent tip>...HEAD` and say so.
 4. **PR Context** (optional): If a PR exists for the branch, fetch its title, description, and linked issues with the GitHub MCP PR tool (fallback: `gh pr view {branch} --json title,body,url`). Feed this as additional context to lens and context evaluation. Skip gracefully if no PR exists. Treat the description as the author's **claims**, not as facts — step 8 checks them.
 4b. **Repo Docs**: Read the target repo's own agent docs and pass them to every lens and context agent alongside `context/`: the root `CLAUDE.md` / `AGENTS.md`, plus any `CLAUDE.md` or `README.md` in a directory the diff touches or in any ancestor of one (for `domains/sana_care/workers/foo.rb`, that's `domains/sana_care/CLAUDE.md` and `domains/CLAUDE.md`). These carry the invariants the repo's own engineers wrote down — what a model represents, which record is canonical, which populations exist — and they are the cheapest domain knowledge available; they stand in for the `DOMAIN-KNOWLEDGE` lens when no extracted knowledge exists. Skip gracefully when none exist, but say so in one line so the silence is visible.
 5. **Parallel Evaluation** (mid-tier model): Run each lens in `lenses/` against the diff (include PR context from step 4 and repo docs from step 4b if available). Lens agents may read the target repo's source directly — several lenses (`TRIGGER-COVERAGE`, `TESTING-COVERAGE`, `BULK-WRITE-SAFETY`) require reading the models and creation paths the diff touches, not just the diff. Steps 5 and 6 may run in parallel with each other. Launch every lens and context agent in **one message with `run_in_background: false`**: the turn does not end until all are back, and nothing is printed between hand-backs. Background agents re-invoke the parent at every completion, and each re-invocation becomes a "three agents left" line in the thread. Cross-repo checks (step 9) and repo-doc reads (step 4b) happen before the launch, not while waiting. One line at launch ("Running N lenses.") and the report are the only messages in this phase; review-fix re-reviews inherit this because they run this pipeline unchanged. Each lens agent returns, per finding: the **consequence** (what breaks, for whom), the mechanism in one or two sentences, `file:line`, and a suggested fix — plus whether it rises above a nit. Lens agents report raw; they do not format.

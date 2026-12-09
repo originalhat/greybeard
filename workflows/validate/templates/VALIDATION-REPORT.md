@@ -28,7 +28,7 @@ Validate · {repo} {#pr or branch} · {ticket-id | "PR description" | "freeform"
 Repro:
 1. {step from a clean start}
 2. {step}
-↳ {severity} · {LENS} · {oracle} · {introduced | introduced in <branch> | unconfirmed} · `{screens/NN.png}`
+↳ {severity} · {LENS} · {oracle} · {introduced | introduced in <branch> | unconfirmed} · [screens/NN.png]({absolute path})
 
 ## 🤔 Questions
 
@@ -64,7 +64,8 @@ Not covered: {charters left in the backlog, lenses skipped and why}
 - Repro steps start from a clean start (a fresh page load or a fresh request) and name the role and the data they need.
 - Questions use the user's voice: concise, about user impact, and ending in a question mark. One sentence by default.
 - No em dashes. No metaphors. Short active sentences.
-- Hold console output, network details, and screenshots in context for follow-ups. Don't print them.
+- Hold console output and network details in context for follow-ups. Don't print them.
+- Link each screenshot the reader should open on its own, as a clickable link by absolute path, never a folder or a glob.
 
 ## Worked example
 
@@ -89,7 +90,7 @@ Repro:
 1. Log in as the coordinator seed user and open any visit.
 2. Type a note and double-click Save.
 3. Reload the timeline.
-↳ moderate · TIMING-AND-REPETITION · Never and Always · introduced · `screens/03.png`
+↳ moderate · TIMING-AND-REPETITION · Never and Always · introduced · [screens/03.png](/…/screens/03.png)
 
 **5. A note with an apostrophe shows as &#39; on the member summary**
 The note looks right on the timeline. The summary card shows the raw
@@ -97,7 +98,7 @@ HTML entity, so "member's" reads as "member&#39;s".
 Repro:
 1. Add a note containing "member's plan".
 2. Open the member summary.
-↳ minor · FOLLOW-THE-DATA · Consistency within the app · introduced · `screens/05.png`
+↳ minor · FOLLOW-THE-DATA · Consistency within the app · introduced · [screens/05.png](/…/screens/05.png)
 
 ## 🤔 Questions
 
