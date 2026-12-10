@@ -1,26 +1,19 @@
 ---
 name: validate
 description: >-
-  General-purpose QA of a change against running software, as a creative
-  human tester would do it: check that it does what it claims, then explore
-  at and around it to find what nobody specified. Use when the user says
-  "validate <ticket>", "validate this branch", "qa this", "QA this PR",
-  "check acceptance criteria", "browser test this", "exploratory test", "bug
-  bash", "try to break this", "poke at it", or "find edge cases". Takes a
-  Jira ticket URL/ID, a GitHub issue URL, a GitHub PR URL, a branch `in
-  <repo>`, or freeform requirements. Drives a browser for UI changes, and
-  uses HTTP calls or a local console for APIs, jobs, and model rules. Checks
-  each stated criterion, then loops through bounded exploratory sessions
-  (inputs, counts and position, entities and CRUD, states and transitions,
-  timing, following the data, the ecosystem, roles, navigation, small
-  screens), following up on bugs and leads between rounds. It replays every
-  finding before reporting it, and reports bugs with repro steps ranked by
-  user impact, questions for the author, and coverage. `--check-only` skips
+  QA a change against running software the way a creative human tester would:
+  check it does what it claims, then explore around it for what nobody
+  specified. Use when the user says "validate <ticket>", "validate this
+  branch", "qa this", "QA this PR", "check acceptance criteria", "browser test
+  this", "exploratory test", "bug bash", "try to break this", "poke at it", or
+  "find edge cases". Takes a Jira ticket, GitHub issue or PR URL, a branch `in
+  <repo>`, or freeform requirements. Uses a browser for UI changes and HTTP or
+  a local console for APIs, jobs and model rules; replays every finding and
+  reports bugs with repro steps ranked by user impact. `--check-only` skips
   exploration; `--rounds N` (default 4); `--url <base-url>` for a
-  non-production environment; `--stack <top-branch>` validates a stack of
-  branches once and tags each bug with the branch that introduced it
-  ("validate the stack"). Never touches production, never modifies code,
-  never commits to the repo under test.
+  non-production environment; `--stack <top-branch>` ("validate the stack")
+  validates a stack once and tags each bug with its branch. Never touches
+  production, modifies code, or commits.
 ---
 
 > Greybeard root: `${CLAUDE_PLUGIN_ROOT}`. Read `${GREYBEARD_ROOT}` in the workflow files as this path, and follow `${CLAUDE_PLUGIN_ROOT}/workflows/RUNTIME.md` for model tiers, subagents and tool names.

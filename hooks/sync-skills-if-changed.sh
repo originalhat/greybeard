@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stop hook: regenerate the ~/.bb/skills and ~/.claude/skills copies when any
+# Stop hook: regenerate the ~/.bb/skills copies when any
 # skills/*/SKILL.md is newer than the last sync, and the ~/.claude/agents copies
 # when any agents/*.md is newer than its copy. Hooks run outside the Bash
 # sandbox, which is what lets this write to those directories.

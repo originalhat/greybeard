@@ -64,10 +64,10 @@ For a local clone you're developing against, add it by path instead:
 The workflows work with any agent that reads `SKILL.md` files. Clone this repo and run:
 
 ```bash
-bash skills/sync-local.sh --bb-only
+bash skills/sync-local.sh
 ```
 
-That writes each skill, with this checkout's path filled in, to `~/.bb/skills` (bb hands those to every agent it runs) and `~/.agents/skills` (the shared folder other agents read). Drop `--bb-only` to also write `~/.claude/skills` when you use Claude Code without the plugin. Re-run it after pulling. [`workflows/RUNTIME.md`](workflows/RUNTIME.md) explains how model tiers, subagents and tool names map onto your agent.
+That writes each skill, with this checkout's path filled in, to `~/.bb/skills`. bb hands those to every agent it runs and offers each one as a slash command (`/implement`), whichever model the thread uses. Outside bb, point your agent's skills setting at that folder, or pass `--claude` to also write `~/.claude/skills` for the claude CLI without the plugin. Inside bb, don't: bb lists a skill only once, and a second copy outside its folder can hide the slash command from other models. Re-run it after pulling. [`workflows/RUNTIME.md`](workflows/RUNTIME.md) explains how model tiers, subagents and tool names map onto your agent.
 
 Clone the repos you want to work on into the data directory:
 

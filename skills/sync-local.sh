@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 # Generate machine-local copies of every skills/*/SKILL.md for tools that
 # can't resolve plugin variables or follow symlinks:
-#   ~/.bb/skills/<name>/SKILL.md      bb, for every provider it runs (Claude Code, Codex, Pi); rejects symlinks
-#   ~/.agents/skills/<name>/SKILL.md  the shared folder other agents read outside bb (Pi, newer Codex)
-#   ~/.claude/skills/<name>/SKILL.md  Claude Code without the plugin installed
+#   ~/.bb/skills/<name>/SKILL.md      always: bb offers these as slash commands to
+#                                     every provider it runs (Claude Code, Codex, Pi)
+#   ~/.claude/skills/<name>/SKILL.md  only with --claude, for the claude CLI outside
+#                                     bb when the plugin isn't installed
+# Only bb's own folder reaches every provider. bb lists a skill once when the same
+# copy sits in several folders, and a copy in ~/.claude/skills or ~/.agents/skills
+# is scoped to the providers that read that folder, so a duplicate there can hide
+# the slash command from the others (Codex, or Claude).
 # ${CLAUDE_PLUGIN_ROOT} becomes this checkout; $GREYBEARD_DATA becomes its
 # resolved value. Copies previously written here and no longer sourced are
-# removed. Re-run after any change under skills/. If the plugin is installed
-# via /plugin, skip the ~/.claude/skills target: pass --bb-only.
+# removed. Re-run after any change under skills/. --bb-only is accepted and is
+# the default.
 set -euo pipefail
 
 SKILLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,8 +20,8 @@ REPO_ROOT="$(dirname "$SKILLS_DIR")"
 DATA_DIR="${GREYBEARD_DATA:-$HOME/.greybeard-data}"
 MANIFEST=".sync-local-manifest"
 
-targets=("$HOME/.bb/skills" "$HOME/.agents/skills")
-[ "${1:-}" = "--bb-only" ] || targets+=("$HOME/.claude/skills")
+targets=("$HOME/.bb/skills")
+[ "${1:-}" = "--claude" ] && targets+=("$HOME/.claude/skills")
 
 for target in "${targets[@]}"; do
   mkdir -p "$target"

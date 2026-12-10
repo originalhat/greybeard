@@ -3,26 +3,18 @@ name: code-review
 description: >-
   Review code changes against technical lenses and team-specific context. Use
   when the user says "review", "review this PR", "code review", "run the
-  lenses", or gives a GitHub PR URL / branch + repo to review. Evaluates the
-  diff against security, performance, React, TypeScript, data, and architecture
-  lenses, fact-checks findings in the repo, and reports an impact-first
-  pass/fail tally with numbered failures, one-line nits, and a pre-existing
-  section. Also covers cross-repo breaking-change analysis at integration
-  points. Pass `--fix` (or "fix this branch", "auto-fix mode", "review and
-  fix") to additionally classify findings, auto-apply the safe ones, commit
-  them, and loop re-reviews until clean — routes to the review-fix workflow.
-  Pass `--interactive` (or "interactive review", "walk through findings",
-  "draft comments one by one") to print the report then walk failures 1-by-1,
-  drafting a PR comment in the user's voice and posting to GitHub on approval.
-  Pass `--calibrate <PR URL>` (or "calibrate the review", "what did the review
-  miss on this PR", "compare the review to the human comments") after a PR
-  with human review has merged to bucket every human review thread as caught,
-  found late, misjudged, or never raised against the run records and append
-  to the repo's calibration ledger. Pass `--backtest` (or "backtest the
-  review", "run the golden set", "eval the review", "did this lens change make
-  it worse") to replay the review on past PRs with known bugs and score how
-  many it catches against the accepted baseline; `--lens LENS` replays one
-  lens.
+  lenses", or gives a GitHub PR URL or a branch and repo. Fact-checks
+  findings, checks cross-repo breaking changes, and reports an impact-first
+  pass/fail tally with numbered failures, nits and pre-existing issues.
+  `--fix` ("fix this branch", "auto-fix mode", "review and fix") auto-applies
+  safe fixes and re-reviews until clean, via review-fix. `--interactive`
+  ("interactive review", "walk through findings", "draft comments one by one")
+  drafts PR comments one at a time and posts on approval. `--calibrate <PR
+  URL>` ("calibrate the review", "what did the review miss on this PR")
+  compares a merged PR's human review threads with the run records.
+  `--backtest` ("backtest the review", "run the golden set", "eval the
+  review", "did this lens change make it worse") replays past PRs with known
+  bugs and scores catches; `--lens LENS` replays one lens.
 ---
 
 > Greybeard root: `${CLAUDE_PLUGIN_ROOT}`. Read `${GREYBEARD_ROOT}` in the workflow files as this path, and follow `${CLAUDE_PLUGIN_ROOT}/workflows/RUNTIME.md` for model tiers, subagents and tool names.
