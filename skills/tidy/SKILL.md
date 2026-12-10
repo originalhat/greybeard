@@ -1,28 +1,19 @@
 ---
 name: tidy
 description: >-
-  Clean up what an implementation track left on this machine once its work is
-  merged or abandoned: the git worktree and local branch, the worktree's Docker
-  containers, images, volumes and per-worktree databases, dev servers started
-  for it, and stray screenshots, after copying its gitignored notes. Use when
-  the user says "tidy", "/tidy", "tidy PROD-2387", "clean up locally", "tear
-  down the worktree", "clean up after this ticket", or "remove the stack for
-  <branch>". Checks first that the worktree is clean and the branch's content
-  is merged (squash-aware) or pushed, keeps anything still used by another
-  worktree (shared images, shared Postgres and Redis), never stashes or resets,
-  and never deletes remote branches. `--dry-run` lists without removing;
-  `--keep-branch` and `--keep-data` narrow it. Before removing anything it
-  harvests the track's threads for domain knowledge (answered questions,
-  reasons behind rules, corrections, terms) into the knowledge-extraction
-  records, committed in the data repo, and sweeps the Claude Code memory notes
-  the track left: ticket progress is deleted, repo gotchas go out as a draft
-  agent-docs PR (stacked on the track's PR while it's open), and domain facts,
-  team policy and workflow lessons go where they belong. `--ultra` (also "tidy
-  everything", "reset my local setup", "clean up all the cruft") resets the
-  whole machine: every stale worktree, branch, per-worktree stack, image,
-  database, dev server and screenshot across repos. It keeps anything a live
-  thread is using, asks once before removing (`--yes` skips), and brings the
-  shared Postgres and Redis and up-to-date main checkouts back to a good state.
+  Clean up what an implementation track left on this machine once it's merged
+  or abandoned: worktree, local branch, Docker containers, images, volumes,
+  per-worktree databases, dev servers and stray screenshots. Use when the user
+  says "tidy", "/tidy", "tidy PROD-2387", "clean up locally", "tear down the
+  worktree", "clean up after this ticket", or "remove the stack for <branch>".
+  Checks first that nothing unrecoverable or still in use goes; never stashes,
+  resets or deletes remote branches. Before removing anything it copies
+  gitignored notes, harvests the track's threads into the domain records, and
+  sorts the track's memory notes (repo gotchas go out as a draft agent-docs
+  PR). `--dry-run`, `--keep-branch`, `--keep-data`. `--ultra` ("tidy
+  everything", "reset my local setup", "clean up all the cruft") does every
+  track on the machine, keeps what live threads use, asks once (`--yes`
+  skips), and restores shared Postgres, Redis and main checkouts.
 ---
 
 > Greybeard root: `${CLAUDE_PLUGIN_ROOT}`. Read `${GREYBEARD_ROOT}` in the workflow files as this path, and follow `${CLAUDE_PLUGIN_ROOT}/workflows/RUNTIME.md` for model tiers, subagents and tool names.
