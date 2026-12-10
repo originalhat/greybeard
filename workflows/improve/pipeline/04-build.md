@@ -1,6 +1,6 @@
 # Step 4: Build
 
-**Who:** the round's subagent, running `${CLAUDE_PLUGIN_ROOT}/workflows/implement/AGENTS.md` for one candidate on the batch branch
+**Who:** the round's subagent, running `${GREYBEARD_ROOT}/workflows/implement/AGENTS.md` for one candidate on the batch branch
 **Input:** the brief (branch, checkout path, round base SHA, steer), `state.json`, or an explicit `I-n`
 **Output:** this round's commits on the batch branch, a review run record, a gate result, the candidate's updated status, and the round report
 
@@ -32,7 +32,7 @@ When the candidate is `flagged` and its locations include a view, template, comp
 
 ## 4. Run implement
 
-Run `${CLAUDE_PLUGIN_ROOT}/workflows/implement/AGENTS.md` on the batch branch. Its step 1 sees a feature branch and continues on it. The input is freeform requirements built from the candidate:
+Run `${GREYBEARD_ROOT}/workflows/implement/AGENTS.md` on the batch branch. Its step 1 sees a feature branch and continues on it. The input is freeform requirements built from the candidate:
 
 ```
 {title}
@@ -62,7 +62,7 @@ Scope: only what the change above needs. Anything else noticed goes in the round
 From the checkout:
 
 ```bash
-IMPROVE_BASE={round base} ${CLAUDE_PLUGIN_ROOT}/workflows/improve/scripts/scope-gate.sh
+IMPROVE_BASE={round base} ${GREYBEARD_ROOT}/workflows/improve/scripts/scope-gate.sh
 ```
 
 - **`pass`:** the round is done.

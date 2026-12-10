@@ -59,13 +59,23 @@ For a local clone you're developing against, add it by path instead:
 /plugin install greybeard@greybeard
 ```
 
+### Other agents (Codex, Pi, bb)
+
+The workflows work with any agent that reads `SKILL.md` files. Clone this repo and run:
+
+```bash
+bash skills/sync-local.sh --bb-only
+```
+
+That writes each skill, with this checkout's path filled in, to `~/.bb/skills` (bb hands those to every agent it runs) and `~/.agents/skills` (the shared folder other agents read). Drop `--bb-only` to also write `~/.claude/skills` when you use Claude Code without the plugin. Re-run it after pulling. [`workflows/RUNTIME.md`](workflows/RUNTIME.md) explains how model tiers, subagents and tool names map onto your agent.
+
 Clone the repos you want to work on into the data directory:
 
 ```bash
 git clone https://github.com/your-org/your-repo.git "${GREYBEARD_DATA:-$HOME/.greybeard-data}/sources/your-repo"
 ```
 
-Then ask Claude to run a workflow. The leading word (`review`, `implement`, `validate`, `triage`, …) routes the request.
+Then ask your agent to run a workflow. The leading word (`review`, `implement`, `validate`, `triage`, …) routes the request.
 
 ## Data directory
 

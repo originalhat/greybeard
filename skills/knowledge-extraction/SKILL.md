@@ -13,6 +13,8 @@ description: >-
   into the domain records and commits it; `tidy` runs this for each track.
 ---
 
+> Greybeard root: `${CLAUDE_PLUGIN_ROOT}`. Read `${GREYBEARD_ROOT}` in the workflow files as this path, and follow `${CLAUDE_PLUGIN_ROOT}/workflows/RUNTIME.md` for model tiers, subagents and tool names.
+
 # Knowledge Extraction
 
 Multi-phase pipeline that turns a codebase into a structured, living knowledge

@@ -1,6 +1,6 @@
 # Step 3: Record
 
-**Who:** the round's subagent (frontier model). Starts only after every scout has returned.
+**Who:** the round's subagent (top tier). Starts only after every scout has returned.
 **Input:** the scouts' blocks, step 1's evidence, `state.json`, `map.md`, `patterns.md`
 **Output:** an updated `state.json`, `map.md`, `patterns.md`, and one slice record in `slices/`
 

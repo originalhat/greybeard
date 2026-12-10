@@ -1,7 +1,7 @@
 # Design Findings: {repo}
 
 - **Date:** {date}
-- **Agent:** Analyzer (Opus)
+- **Agent:** Analyzer (top tier)
 - **Repo SHA:** {sha}
 - **Lenses applied:** COLOR, TYPOGRAPHY, SPACING, LAYOUT, COMPONENTS
 - **Screenshots analyzed:** {N or "None — static analysis only"}

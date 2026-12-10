@@ -10,6 +10,8 @@ description: >-
   PHI-free audit trail. Needs the atlassian (JIRA) MCP.
 ---
 
+> Greybeard root: `${CLAUDE_PLUGIN_ROOT}`. Read `${GREYBEARD_ROOT}` in the workflow files as this path, and follow `${CLAUDE_PLUGIN_ROOT}/workflows/RUNTIME.md` for model tiers, subagents and tool names.
+
 # On-Call
 
 Triage on-call tickets and turn resolutions into durable runbooks + a PHI-free

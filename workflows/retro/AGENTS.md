@@ -65,8 +65,8 @@ Phases are sequential. Read each pipeline file when you reach it.
 
 ### Model tiers
 
-- Summaries (phase 2): the `retro-summarizer` agent (`agents/retro-summarizer.md`), Sonnet at high effort with read-only tools, one subagent per thread, all launched in one message in the foreground.
-- Synthesis, evidence verification, and apply (phases 3 and 5): the most capable model available. These need judgment.
+- Summaries (phase 2): the `retro-summarizer` agent (`agents/retro-summarizer.md`), mid tier at high effort with read-only tools, one subagent per thread, all started together in the foreground.
+- Synthesis, evidence verification, and apply (phases 3 and 5): the top tier. These need judgment.
 
 ## Principles
 
@@ -97,5 +97,5 @@ The five phases above, one file each.
 
 - The workflow's own threads carry `[retro]` in their first message. Exclude them from the window; include everything else, including the thread that created the automation.
 - `bb thread log --format minimal --limit N` silently drops the oldest turns of a long thread. Always use `--all`. For timings use `--format json --all`, which carries `createdAt` per event.
-- Use absolute paths in Bash. `cd` inside a compound command can trip shell hooks in some environments.
-- Editing the user's Claude settings, hooks, or skills directories may be refused by the auto-mode permission classifier as self-modification. When that happens, print the exact change for the user to paste and record the suggestion as `handed-off`; the next run's phase 1 verifies it and marks it `accepted`.
+- Use absolute paths in shell commands. `cd` inside a compound command can trip shell hooks in some environments.
+- In Claude Code, editing the user's Claude settings, hooks, or skills directories may be refused by the auto-mode permission classifier as self-modification. When that happens, print the exact change for the user to paste and record the suggestion as `handed-off`; the next run's phase 1 verifies it and marks it `accepted`.

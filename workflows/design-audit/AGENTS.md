@@ -1,6 +1,6 @@
 # Design Audit Workflow
 
-A whole-repo design consistency assessment that inventories visual tokens, captures screenshots, analyzes patterns via Claude vision, and synthesizes a living design specification.
+A whole-repo design consistency assessment that inventories visual tokens, captures screenshots, analyzes patterns with the model's vision, and synthesizes a living design specification.
 
 ## Directory Structure
 
@@ -51,10 +51,10 @@ The `design-spec.md` is the canonical artifact. The code-review `DESIGN-CONSISTE
 
 | Phase | Agent | Purpose | Input | Output |
 |-------|-------|---------|-------|--------|
-| 1 | Sonnet | Inventorier | Source code | `inventory.md` |
-| 2 | Sonnet | Screenshotter | Running app or URL | `screenshots/` |
-| 3 | Opus | Analyzer | Inventory + screenshots + lenses | `findings.md` |
-| 4 | Opus | Synthesizer | Inventory + findings | `design-spec.md` |
+| 1 | mid tier | Inventorier | Source code | `inventory.md` |
+| 2 | mid tier | Screenshotter | Running app or URL | `screenshots/` |
+| 3 | top tier | Analyzer | Inventory + screenshots + lenses | `findings.md` |
+| 4 | top tier | Synthesizer | Inventory + findings | `design-spec.md` |
 
 **Phases 1 and 2 run in parallel** — static extraction and visual capture are independent. Phase 3 requires both. Phase 4 requires Phase 3.
 
@@ -91,7 +91,7 @@ If the app cannot be started or no deployed URL exists:
 
 ### Pipeline (`pipeline/`)
 
-Four sequential phases (1+2 parallelizable). Each file specifies role, model, inputs, outputs, process, and rules. See individual phase files for details.
+Four sequential phases (1+2 parallelizable). Each file specifies role, model tier, inputs, outputs, process, and rules. See individual phase files for details.
 
 ### Lenses (`lenses/`)
 
@@ -111,13 +111,13 @@ Output format specifications for each artifact. The Synthesizer and Analyzer fol
 
 ## Cost
 
-Visual analysis uses Claude vision API calls. Approximate cost for a full audit:
+Visual analysis sends screenshots to the model as images. Approximate cost for a full audit with Claude:
 - 20 pages x 3 viewports = 60 screenshots
 - ~$0.15–0.30 total for vision analysis
 - Static-only mode has no additional cost beyond standard token usage
 
 ## Notes
 
-- Phase 2 (visual capture) drives bb's headless browser per `${CLAUDE_PLUGIN_ROOT}/workflows/validate/BROWSER.md`. No Playwright install.
+- Phase 2 (visual capture) drives bb's headless browser per `${GREYBEARD_ROOT}/workflows/validate/BROWSER.md`. No Playwright install.
 - The design-spec.md should be treated as a living document — re-audit after major UI changes
-- Lenses here are audit-specific. The code-review lens (`DESIGN-CONSISTENCY-REVIEWER`) is separate and lives in `${CLAUDE_PLUGIN_ROOT}/workflows/code-review/lenses/`
+- Lenses here are audit-specific. The code-review lens (`DESIGN-CONSISTENCY-REVIEWER`) is separate and lives in `${GREYBEARD_ROOT}/workflows/code-review/lenses/`

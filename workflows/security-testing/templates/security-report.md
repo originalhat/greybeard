@@ -2,7 +2,7 @@
 
 **Last updated:** {date}
 **Initial scan:** {date of first full scan}
-**Agents:** Segmenter (Sonnet) → Scanners (Sonnet × {N} segments) → Consolidator (Opus)
+**Agents:** Segmenter (mid tier) → Scanners (mid tier × {N} segments) → Consolidator (top tier)
 **Scope:** Full repository scan / Catch-up ({from_sha}..{to_sha})
 **Segments scanned:** {N}
 **Lenses applied:** {N} of 17

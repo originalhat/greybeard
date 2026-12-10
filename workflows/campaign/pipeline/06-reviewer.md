@@ -1,7 +1,7 @@
 # Phase 6: Reviewer Agent
 
 **Role:** First-Pass Code Reviewer  
-**Model:** Opus  
+**Model tier:** top  
 **Input:** Batch branch diff + verifier results + `campaign-strategy.md`  
 **Output:** Review findings incorporated into the batch, summary for human reviewer
 
@@ -27,7 +27,7 @@ Run the standard Greybeard code review against the batch branch:
 review campaign/{name}/batch-{N} in {repo}
 ```
 
-This evaluates the batch diff against all applicable lenses in `${CLAUDE_PLUGIN_ROOT}/workflows/code-review/lenses/` and the repo-specific context in `${CLAUDE_PLUGIN_ROOT}/workflows/code-review/context/`.
+This evaluates the batch diff against all applicable lenses in `${GREYBEARD_ROOT}/workflows/code-review/lenses/` and the repo-specific context in `${GREYBEARD_ROOT}/workflows/code-review/context/`.
 
 Read the full review output before proceeding.
 

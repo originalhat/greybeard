@@ -1,7 +1,7 @@
 # Phase 5: Verifier Agent
 
 **Role:** Done Criteria Checker  
-**Model:** Sonnet (one agent per completed item, parallel)  
+**Model tier:** mid (one agent per completed item, parallel)  
 **Input:** Assigned item's commit + `campaign-strategy.md`  
 **Output:** Verification result per item, used to update `.campaign-state.json`
 

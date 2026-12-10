@@ -1,7 +1,7 @@
 # Phase 3: Consolidator
 
 **Role:** Security Analyst and Report Author
-**Model:** Opus
+**Model tier:** top
 **Input:** All scan outputs from `$GREYBEARD_DATA/output/security-testing/{repo}/scans/` + access to actual repo under `$GREYBEARD_DATA/sources/{repo}/`
 **Output:** `$GREYBEARD_DATA/output/security-testing/{repo}/security-report.md` + `$GREYBEARD_DATA/output/security-testing/{repo}/.scan-state.json`
 
@@ -73,7 +73,7 @@ After writing the report, update `$GREYBEARD_DATA/output/security-testing/{repo}
 }
 ```
 
-Then commit the report and state to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "security-testing: {repo} at {short sha}" output/security-testing/{repo}`.
+Then commit the report and state to the private data repo: `bash ${GREYBEARD_ROOT}/scripts/commit-data.sh "security-testing: {repo} at {short sha}" output/security-testing/{repo}`.
 
 ## Catch-Up Mode
 

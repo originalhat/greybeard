@@ -88,36 +88,36 @@ Reads `.campaign-state.json` and `campaign-plan.md` to display current progress.
 
 ## Model Tiers
 
-- **Phase 1 (Planner):** Opus — requires judgment to interpret ambiguous goals and design a durable recipe
-- **Phase 2 (Inventorier):** Sonnet — pattern matching and status assessment, runs in parallel
-- **Phase 3 (Coordinator):** Opus — batching strategy requires understanding dependencies and priorities
-- **Phase 4 (Executor):** Sonnet — applies a well-defined recipe, runs in parallel within each batch
-- **Phase 5 (Verifier):** Sonnet — checks done criteria mechanically, runs in parallel
-- **Phase 6 (Reviewer):** Opus — first-pass code review, applies all applicable lenses, auto-fixes unambiguous issues
+- **Phase 1 (Planner):** top tier — requires judgment to interpret ambiguous goals and design a durable recipe
+- **Phase 2 (Inventorier):** mid tier — pattern matching and status assessment, runs in parallel
+- **Phase 3 (Coordinator):** top tier — batching strategy requires understanding dependencies and priorities
+- **Phase 4 (Executor):** mid tier — applies a well-defined recipe, runs in parallel within each batch
+- **Phase 5 (Verifier):** mid tier — checks done criteria mechanically, runs in parallel
+- **Phase 6 (Reviewer):** top tier — first-pass code review, applies all applicable lenses, auto-fixes unambiguous issues
 
 ## Steps
 
 ### campaign plan
 
-1. **Plan** (one Opus agent): Run `pipeline/01-planner.md`. Interprets the goal, defines "done" criteria per item, writes the recipe, sets execution mode (autonomous vs. guided), catalogs known edge cases. Produces `campaign-strategy.md`.
+1. **Plan** (one top-tier agent): Run `pipeline/01-planner.md`. Interprets the goal, defines "done" criteria per item, writes the recipe, sets execution mode (autonomous vs. guided), catalogs known edge cases. Produces `campaign-strategy.md`.
 
-2. **Inventory** (one Sonnet agent per segment, parallel): Segment the repo by the scope defined in `campaign-strategy.md`. Run `pipeline/02-inventorier.md` per segment. Each agent enumerates in-scope items, assesses their current status (DONE / TODO / BLOCKED), and estimates effort. Produces per-segment outputs merged into `campaign-inventory.md`.
+2. **Inventory** (one mid-tier agent per segment, parallel): Segment the repo by the scope defined in `campaign-strategy.md`. Run `pipeline/02-inventorier.md` per segment. Each agent enumerates in-scope items, assesses their current status (DONE / TODO / BLOCKED), and estimates effort. Produces per-segment outputs merged into `campaign-inventory.md`.
 
-3. **Coordinate** (one Opus agent): Run `pipeline/03-coordinator.md`. Reads strategy + inventory, groups TODO items into logical batches, prioritizes them, writes `campaign-plan.md` and `.campaign-state.json`.
+3. **Coordinate** (one top-tier agent): Run `pipeline/03-coordinator.md`. Reads strategy + inventory, groups TODO items into logical batches, prioritizes them, writes `campaign-plan.md` and `.campaign-state.json`.
 
-4. **Commit** the campaign's records to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "campaign: plan {campaign-name} in {repo}" output/campaigns/{repo}/{campaign-name}`.
+4. **Commit** the campaign's records to the private data repo: `bash ${GREYBEARD_ROOT}/scripts/commit-data.sh "campaign: plan {campaign-name} in {repo}" output/campaigns/{repo}/{campaign-name}`.
 
 ### campaign continue
 
-4. **Execute** (one Sonnet agent per item in batch, parallel): Run `pipeline/04-executor.md` against the next batch from `campaign-plan.md`. Each agent applies the recipe from `campaign-strategy.md` to its assigned item, commits the change.
+4. **Execute** (one mid-tier agent per item in batch, parallel): Run `pipeline/04-executor.md` against the next batch from `campaign-plan.md`. Each agent applies the recipe from `campaign-strategy.md` to its assigned item, commits the change.
 
-5. **Verify** (one Sonnet agent per completed item, parallel): Run `pipeline/05-verifier.md`. Each agent re-reads the changed file and checks it against the done criteria. Marks DONE, NEEDS-REVIEW, or REVERTED (with reason). Updates `.campaign-state.json`.
+5. **Verify** (one mid-tier agent per completed item, parallel): Run `pipeline/05-verifier.md`. Each agent re-reads the changed file and checks it against the done criteria. Marks DONE, NEEDS-REVIEW, or REVERTED (with reason). Updates `.campaign-state.json`.
 
-6. **Review** (one Opus agent): Run `pipeline/06-reviewer.md`. Runs the full Greybeard code review against the batch branch diff. Auto-fixes unambiguous issues. Produces `batch-{N}-review.md` — a summary of findings, fixes applied, and anything requiring human judgment. This is the handoff to the human reviewer.
+6. **Review** (one top-tier agent): Run `pipeline/06-reviewer.md`. Runs the full Greybeard code review against the batch branch diff. Auto-fixes unambiguous issues. Produces `batch-{N}-review.md` — a summary of findings, fixes applied, and anything requiring human judgment. This is the handoff to the human reviewer.
 
-7. **Re-coordinate** (one Opus agent): Re-run `pipeline/03-coordinator.md` to incorporate verified results, update the plan, and prepare the next batch.
+7. **Re-coordinate** (one top-tier agent): Re-run `pipeline/03-coordinator.md` to incorporate verified results, update the plan, and prepare the next batch.
 
-8. **Commit** the campaign's records, and `_learnings.md` if it changed, to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "campaign: {campaign-name} batch {N} in {repo}" output/campaigns/{repo}`.
+8. **Commit** the campaign's records, and `_learnings.md` if it changed, to the private data repo: `bash ${GREYBEARD_ROOT}/scripts/commit-data.sh "campaign: {campaign-name} batch {N} in {repo}" output/campaigns/{repo}`.
 
 ## Execution Modes
 
@@ -139,7 +139,7 @@ Run `extract knowledge from <repo-name>` before planning a DDD campaign if knowl
 
 The Planner draws on two layers of accumulated experience:
 
-- **Archetype gotchas** in `${CLAUDE_PLUGIN_ROOT}/workflows/campaign/context/` — generic patterns and pitfalls for common campaign shapes (e.g., `DOMAIN-REFACTOR-GOTCHAS.md`). Public, version-controlled in this repo, no codebase-specific identifiers. See `${CLAUDE_PLUGIN_ROOT}/workflows/campaign/context/AGENTS.md`.
+- **Archetype gotchas** in `${GREYBEARD_ROOT}/workflows/campaign/context/` — generic patterns and pitfalls for common campaign shapes (e.g., `DOMAIN-REFACTOR-GOTCHAS.md`). Public, version-controlled in this repo, no codebase-specific identifiers. See `${GREYBEARD_ROOT}/workflows/campaign/context/AGENTS.md`.
 - **Repo learnings** at `$GREYBEARD_DATA/output/campaigns/{repo}/_learnings.md` — accumulated repo-specific notes (file paths, class names, table specifics, codebase conventions). Lives in the private data dir, not this public repo.
 
 After a campaign finishes, contribute back:

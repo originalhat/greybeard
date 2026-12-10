@@ -15,6 +15,8 @@ description: >-
   the bb CLI.
 ---
 
+> Greybeard root: `${CLAUDE_PLUGIN_ROOT}`. Read `${GREYBEARD_ROOT}` in the workflow files as this path, and follow `${CLAUDE_PLUGIN_ROOT}/workflows/RUNTIME.md` for model tiers, subagents and tool names.
+
 # Retro
 
 A retrospective over recent agent threads that turns recurring friction into

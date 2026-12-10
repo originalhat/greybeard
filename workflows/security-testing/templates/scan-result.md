@@ -1,7 +1,7 @@
 # Scan Result: {segment-name}
 
 **Date:** {date}
-**Agent:** Scanner (Sonnet)
+**Agent:** Scanner (mid tier)
 **Segment:** {segment-name}
 **Files scanned:** {N}
 **Lenses applied:** {comma-separated list}

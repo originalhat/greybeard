@@ -1,7 +1,7 @@
 # Phase 2: Scanner
 
 **Role:** Vulnerability Hunter
-**Model:** Sonnet (one agent per segment, run in parallel)
+**Model tier:** mid (one agent per segment, run in parallel)
 **Input:** One segment from the segment manifest + applicable lenses from `lenses/`
 **Output:** `$GREYBEARD_DATA/output/security-testing/{repo}/scans/scan-{segment-name}.md`
 

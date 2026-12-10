@@ -27,6 +27,8 @@ description: >-
   never merges.
 ---
 
+> Greybeard root: `${CLAUDE_PLUGIN_ROOT}`. Read `${GREYBEARD_ROOT}` in the workflow files as this path, and follow `${CLAUDE_PLUGIN_ROOT}/workflows/RUNTIME.md` for model tiers, subagents and tool names.
+
 # Improve
 
 N rounds on one branch: scout a slice, record what it taught, build the best thing in the backlog. Then validate once, file the defects, and open one draft PR.
@@ -37,7 +39,7 @@ N rounds on one branch: scout a slice, record what it taught, build the best thi
 
 That file pulls production hotspots from Datadog APM (`pipeline/00-hotspots.md`,
 `scripts/map-hotspots.sh`), makes the batch branch, then runs each round in a subagent through
-`pipeline/01-slice.md` to `04-build.md` (`scripts/pick-slice.sh`, Sonnet
+`pipeline/01-slice.md` to `04-build.md` (`scripts/pick-slice.sh`, mid-tier
 scouts applying `${CLAUDE_PLUGIN_ROOT}/workflows/code-review/lenses/` to the
 existing code, the knowledge base in `$GREYBEARD_DATA/output/improve/{repo}/`,
 `implement` with a review of only that round, `scripts/scope-gate.sh`). The

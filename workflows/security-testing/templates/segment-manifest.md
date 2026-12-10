@@ -1,7 +1,7 @@
 # Segment Manifest: {repo}
 
 **Date:** {date}
-**Agent:** Segmenter (Sonnet)
+**Agent:** Segmenter (mid tier)
 **Repo:** `$GREYBEARD_DATA/sources/{repo}/`
 **Total files:** {N}
 **Total segments:** {N}

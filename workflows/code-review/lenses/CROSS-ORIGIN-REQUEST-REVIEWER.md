@@ -2,7 +2,7 @@
 
 Detect mismatches between client-side cross-origin requests and server-side CORS/cookie configuration.
 
-**Model tier: Haiku** - Pattern matching on config files and fetch options; no complex reasoning required.
+**Model tier: fast** - Pattern matching on config files and fetch options; no complex reasoning required.
 
 ## What to Flag
 

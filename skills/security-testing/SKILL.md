@@ -9,6 +9,8 @@ description: >-
   incremental catch-up from the last scanned SHA.
 ---
 
+> Greybeard root: `${CLAUDE_PLUGIN_ROOT}`. Read `${GREYBEARD_ROOT}` in the workflow files as this path, and follow `${CLAUDE_PLUGIN_ROOT}/workflows/RUNTIME.md` for model tiers, subagents and tool names.
+
 # Security Testing
 
 Whole-repo security assessment: segment → scan → consolidate → rank.

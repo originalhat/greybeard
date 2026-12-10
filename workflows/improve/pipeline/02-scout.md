@@ -1,6 +1,6 @@
 # Step 2: Scout
 
-**Who:** one Sonnet agent per lens group from step 1, launched together in one message with `run_in_background: false`
+**Who:** one mid-tier agent per lens group from step 1, started together in parallel and in the foreground (RUNTIME.md, Subagents)
 **Input:** per agent: the slice files at the ref, its lens files, the discovery preamble below, the evidence from step 1 for its lenses, the repo docs, `map.md`, the pattern names from `patterns.md`
 **Output:** per agent: one block in the format at the bottom, returned raw (the round formats nothing until step 3)
 

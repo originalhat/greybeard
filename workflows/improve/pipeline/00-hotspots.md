@@ -48,7 +48,7 @@ Then, from the checkout:
 
 ```bash
 printf '%s\n' "<the returned rows>" > "$TMPDIR/apm-rows.tsv"
-${CLAUDE_PLUGIN_ROOT}/workflows/improve/scripts/map-hotspots.sh < "$TMPDIR/apm-rows.tsv" > $GREYBEARD_DATA/output/improve/{repo}/hotspots.tsv
+${GREYBEARD_ROOT}/workflows/improve/scripts/map-hotspots.sh < "$TMPDIR/apm-rows.tsv" > $GREYBEARD_DATA/output/improve/{repo}/hotspots.tsv
 ```
 
 `map-hotspots.sh` maps each resource to its controller or job file at `origin/main` and lists the ones it can't map on stderr. Framework classes (`rails::healthcontroller`, `activestorage::analyzejob`) are expected there. Record in `record.md` the date, the service, and the top three lines.

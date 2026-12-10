@@ -1,7 +1,7 @@
 # Phase 2: Screenshotter
 
 - **Role:** Visual Capture Agent
-- **Model:** Sonnet
+- **Model tier:** mid
 - **Input:** Running dev server or deployed URL for `$GREYBEARD_DATA/sources/{repo}/`
 - **Output:** Screenshots in `$GREYBEARD_DATA/output/design-audit/{repo}/screenshots/` + manifest
 
@@ -49,7 +49,7 @@ Capture each page at three standard viewports:
 
 ### 3. Capture
 
-Open one headless `bb browser-automation` session (`${CLAUDE_PLUGIN_ROOT}/workflows/validate/BROWSER.md`) and, for each page at each viewport:
+Open one headless `bb browser-automation` session (`${GREYBEARD_ROOT}/workflows/validate/BROWSER.md`) and, for each page at each viewport:
 
 ```
 1. Set viewport dimensions

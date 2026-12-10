@@ -130,7 +130,7 @@ Cross-repo insights should be noted in:
 Workflows don't load whole records. They ask for the files they touch:
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/scripts/domain-context.py <repo> [--sources <checkout>] [--ref origin/main] <file>...
+python3 ${GREYBEARD_ROOT}/workflows/knowledge-extraction/scripts/domain-context.py <repo> [--sources <checkout>] [--ref origin/main] <file>...
 ```
 
 It prints the rules whose `Location` names those files (without their evidence), the open questions whose code location names them, the glossary terms used in them, how many commits touched each file since extraction, and, for each rule with a symbol anchor, where that symbol is now or `Stale?` when it's gone. Paths match exactly, by trailing part (`stedi_plan_file_generator.rb`), by directory (`domains/claims/`), or by glob. `--sources` defaults to `$GREYBEARD_DATA/sources/<repo>`; pass the worktree when working in one. It doesn't fetch.
@@ -163,7 +163,7 @@ This will:
 3. Analyze only the changed files
 4. Update affected domain records. Write each rule's `Location` with its symbol anchor (`templates/domain-record.md`), and add anchors to the rules you touch that lack one
 5. Update the state file with the new SHA. Keep `thread_harvests` as it is; harvest owns it
-6. Commit and push the files this catch-up wrote, by path: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "knowledge-extraction: catch up <repo> (<old sha>..<new sha>)" <paths>`. Other workflows may have uncommitted output there, so never `git add -A`
+6. Commit and push the files this catch-up wrote, by path: `bash ${GREYBEARD_ROOT}/scripts/commit-data.sh "knowledge-extraction: catch up <repo> (<old sha>..<new sha>)" <paths>`. Other workflows may have uncommitted output there, so never `git add -A`
 
 **Manual diff command:**
 ```bash
@@ -177,4 +177,4 @@ git diff <last_sha>..origin/main --stat
 ## Related
 
 - **sources/AGENTS.md**: Describes repo relationships and cross-repo considerations
-- **${CLAUDE_PLUGIN_ROOT}/workflows/code-review/**: Uses extracted knowledge for contextual code review
+- **${GREYBEARD_ROOT}/workflows/code-review/**: Uses extracted knowledge for contextual code review

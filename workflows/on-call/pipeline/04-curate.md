@@ -36,7 +36,7 @@ If referenced code changed, re-read it and reconcile the runbook against current
 
 - Regenerate `runbooks/{repo}/INDEX.md` so every scenario has a current row (symptom keywords → path, domain, `last_verified`, related tickets).
 - Reconcile `.oncall-state.json` with what's actually on disk — no orphan entries, no missing files.
-- Commit to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "on-call: curate {repo}" output/on-call`.
+- Commit to the private data repo: `bash ${GREYBEARD_ROOT}/scripts/commit-data.sh "on-call: curate {repo}" output/on-call`.
 
 ### Phase 4d — Report
 

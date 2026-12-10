@@ -1,7 +1,7 @@
 # Phase 4: Executor Agent
 
 **Role:** Change Maker  
-**Model:** Sonnet (one agent per item in the batch, parallel)  
+**Model tier:** mid (one agent per item in the batch, parallel)  
 **Input:** Assigned item + `campaign-strategy.md` + batch branch  
 **Output:** Code changes committed to `campaign/{name}/batch-{N}` in the source repo
 

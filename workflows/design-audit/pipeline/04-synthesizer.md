@@ -1,7 +1,7 @@
 # Phase 4: Synthesizer
 
 - **Role:** Design Spec Author
-- **Model:** Opus
+- **Model tier:** top
 - **Input:** `$GREYBEARD_DATA/output/design-audit/{repo}/inventory.md` + `$GREYBEARD_DATA/output/design-audit/{repo}/findings.md` + `$GREYBEARD_DATA/sources/{repo}/`
 - **Output:** `$GREYBEARD_DATA/output/design-audit/{repo}/design-spec.md` + `$GREYBEARD_DATA/output/design-audit/{repo}/.design-state.json`
 
@@ -98,7 +98,7 @@ When running incrementally:
 5. Update the "Change Log" with what changed and when
 6. Update `.design-state.json`
 
-On every run, full or catch-up, finish by committing to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "design-audit: {repo} at {short sha}" output/design-audit/{repo}`.
+On every run, full or catch-up, finish by committing to the private data repo: `bash ${GREYBEARD_ROOT}/scripts/commit-data.sh "design-audit: {repo} at {short sha}" output/design-audit/{repo}`.
 
 ## Rules
 

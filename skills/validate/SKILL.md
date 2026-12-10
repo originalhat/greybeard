@@ -23,6 +23,8 @@ description: >-
   never commits to the repo under test.
 ---
 
+> Greybeard root: `${CLAUDE_PLUGIN_ROOT}`. Read `${GREYBEARD_ROOT}` in the workflow files as this path, and follow `${CLAUDE_PLUGIN_ROOT}/workflows/RUNTIME.md` for model tiers, subagents and tool names.
+
 # Validate
 
 A ticket, PR, or branch in; running software used like a curious human

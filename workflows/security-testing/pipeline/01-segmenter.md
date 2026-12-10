@@ -1,7 +1,7 @@
 # Phase 1: Segmenter
 
 **Role:** Repo Structure Analyst and Work Partitioner
-**Model:** Sonnet
+**Model tier:** mid
 **Input:** A target repo under `$GREYBEARD_DATA/sources/{repo}/`
 **Output:** `$GREYBEARD_DATA/output/security-testing/{repo}/segment-manifest.md`
 

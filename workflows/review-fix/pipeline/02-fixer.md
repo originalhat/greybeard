@@ -1,7 +1,7 @@
 # Phase 2: Fixer Agent
 
 **Role:** Fix Applier
-**Model:** Sonnet (one agent, one pass over every `auto-fix` finding from this round together)
+**Model:** mid tier (one agent, one pass over every `auto-fix` finding from this round together)
 **Input:** The round's `auto-fix` findings, the branch
 **Output:** One commit on the branch containing every fix from this round
 

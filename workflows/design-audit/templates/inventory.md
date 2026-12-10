@@ -1,7 +1,7 @@
 # Design Inventory: {repo}
 
 - **Date:** {date}
-- **Agent:** Inventorier (Sonnet)
+- **Agent:** Inventorier (mid tier)
 - **Repo SHA:** {sha}
 - **Framework:** {framework}
 - **CSS Approach:** {css_approach} (e.g., CSS Modules, Tailwind, styled-components, SCSS)

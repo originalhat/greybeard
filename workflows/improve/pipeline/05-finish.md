@@ -14,7 +14,7 @@ For `discover`, and when no round built anything, skip to section 6; its report 
 
 Skip with `--no-validate`, or when every round was `test-only`. Say which in the report.
 
-Otherwise run `${CLAUDE_PLUGIN_ROOT}/workflows/validate/AGENTS.md` once against the batch branch (`<branch> in <repo>`), with freeform criteria built from the `app-code` rounds' **Behavior to validate** lines:
+Otherwise run `${GREYBEARD_ROOT}/workflows/validate/AGENTS.md` once against the batch branch (`<branch> in <repo>`), with freeform criteria built from the `app-code` rounds' **Behavior to validate** lines:
 
 ```
 Each change below should behave exactly as on main, unless it is marked flagged.
@@ -55,12 +55,12 @@ Then write each filed ticket ID into `state.json` (`ticket`, and create a candid
 
 ## 5. PR, only with `--pr`
 
-1. **Reviewed HEAD.** `code-review/scripts/last-reviewed-sha.sh {repo} {branch}`. Exit 0: push. Otherwise run `review --fix --since {last reviewed SHA}` first. The push is its own Bash call, after the check.
+1. **Reviewed HEAD.** `code-review/scripts/last-reviewed-sha.sh {repo} {branch}`. Exit 0: push. Otherwise run `review --fix --since {last reviewed SHA}` first. The push is its own shell command, after the check.
 2. Push the branch and open **one draft PR** against `main` (GitHub MCP, `draft: true`; fallback `gh pr create --draft`). Title: what the batch changes for the people who work in this code, e.g. `Tighten care request and referral tests, and share scheduled-message errors`.
 3. Body, in the global PR format:
    - **Description:** 1-2 short paragraphs on what gets safer or easier, from the point of view of whoever benefits (users for a `flagged` change, the engineers who work in this code otherwise). No round-by-round list, no file walkthrough.
    - **Visuals:** the before/after screenshots of any `flagged` UI change. When nothing in the batch is visible, the heading becomes `### Checks`: a short list of what ran beyond CI (each round's review, before/after screenshot comparisons, validate's result and what it couldn't cover, and for performance rounds the measured before → after with the production p95 it targets). Leave out specs, lint, and types; CI already shows those.
-   - No Claude attribution line.
+   - No agent or model attribution line.
 4. Print the URL. Never mark it ready for review, and never merge.
 
 Without `--pr`, the report's last line offers `pr`, which runs this section.
@@ -107,4 +107,4 @@ Say ok to keep all of it, a number to change one, file to file every proposed re
 - Stop any stack the run started, and revert temporary edits it made in the worktree (a stack slot, `.pnp.cjs`, a `yarn install` lockfile change). Never touch the human's other worktrees or stacks.
 - With `--worktree`: keep the worktree while the PR is a draft the human may want to try; give its path and the cleanup commands (`git worktree remove <path>`, `git branch -D <branch>` after merge). Remove `improve-parked/*` refs the human didn't ask to keep only after they've seen the report.
 - Delete scratch files, finish `record.md`, and remove the lock.
-- Commit the knowledge base and run record to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "improve: {repo} run {YYYY-MM-DD}-{n}" output/improve/{repo}`.
+- Commit the knowledge base and run record to the private data repo: `bash ${GREYBEARD_ROOT}/scripts/commit-data.sh "improve: {repo} run {YYYY-MM-DD}-{n}" output/improve/{repo}`.

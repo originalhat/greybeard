@@ -9,7 +9,7 @@
 From the checkout:
 
 ```bash
-${CLAUDE_PLUGIN_ROOT}/workflows/improve/scripts/pick-slice.sh {repo} [--focus <path> | --focus perf]
+${GREYBEARD_ROOT}/workflows/improve/scripts/pick-slice.sh {repo} [--focus <path> | --focus perf]
 ```
 
 It reads `origin/main` only, never the working tree, so the checkout can be on any branch and dirty. The anchor is the eligible file with the highest score. The score is commits in the last 6 months, plus 2 × its `pre-existing` findings in the repo's code-review run records, plus its weight in `hotspots.tsv` (20 for the file behind the most production time, down to 1; `pipeline/00-hotspots.md`). With `--focus perf`, only hotspot files can be anchors. Test files, generated files, migrations, config, and dependency manifests are never anchors. Files visited at a ref they haven't changed since are skipped. The `with` files are the ones that most often change in the same commit as the anchor, usually its spec and a close collaborator.
@@ -24,17 +24,17 @@ These are deterministic and cheap. They run before any agent and become the scou
 
 - **Production hotspots.** The `hotspots.tsv` line for each slice file: its endpoints or jobs with p95 and hits over 7 days. For a client slice, also any hotspot endpoint the slice calls (find the API path in the component and match it to its controller). This is `apm` evidence: it says the code is slow in production, though not yet why.
 
-- **Review records.** `grep -h '| pre-existing |' $GREYBEARD_DATA/output/code-review/{repo}/runs/*.md`, keeping the rows whose `file:line` names a slice file (full path or a trailing part of it). Each is a finding an Opus fact-check already confirmed and nobody owned.
+- **Review records.** `grep -h '| pre-existing |' $GREYBEARD_DATA/output/code-review/{repo}/runs/*.md`, keeping the rows whose `file:line` names a slice file (full path or a trailing part of it). Each is a finding a top-tier fact-check already confirmed and nobody owned.
 - **Design audit.** In `$GREYBEARD_DATA/output/design-audit/{repo}/findings.md`, the findings that name a slice file. Also read the `design-spec.md` sections on its component patterns, which say which component is the standard.
 - **Security report.** In `$GREYBEARD_DATA/output/security-testing/{repo}/security-report.md`, the findings that name a slice file. These go straight into step 3 as `out` candidates citing the report. They are not scouted again.
-- **Knowledge base.** `python3 ${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/scripts/domain-context.py {repo} <slice files>`: the rules, open questions and terms recorded for the slice. Its rules are the context for `DOMAIN-KNOWLEDGE`, and a rule it marks `Stale?` is a candidate for the slice record's notes.
+- **Knowledge base.** `python3 ${GREYBEARD_ROOT}/workflows/knowledge-extraction/scripts/domain-context.py {repo} <slice files>`: the rules, open questions and terms recorded for the slice. Its rules are the context for `DOMAIN-KNOWLEDGE`, and a rule it marks `Stale?` is a candidate for the slice record's notes.
 - **Repo docs on the path.** `CLAUDE.md` or `README.md` in each directory from the root to each slice file, at the ref.
 - **Linters, when they run locally in under a minute.** Run the repo's own linters on the slice files only, the way its docs or CI run them (care_platform: `bundle exec rubocop <rb files>` and, from `client/`, `yarn eslint <ts/tsx files>`). An offense is deterministic evidence. If a linter can't run (no local toolchain, the stack is down), say so in one line in the slice record and move on. Don't start a stack for it.
 - **This repo's knowledge base.** `map.md` and the names and one-liners from `patterns.md`.
 
 ## 3. Choose the lens groups
 
-Choose from `${CLAUDE_PLUGIN_ROOT}/workflows/code-review/lenses/`, keeping only the lenses whose subject is actually in the slice. JOB-CONFIGURATION needs a job, WEBSOCKET-BROADCAST a channel or broadcast, REACT-* a component or hook.
+Choose from `${GREYBEARD_ROOT}/workflows/code-review/lenses/`, keeping only the lenses whose subject is actually in the slice. JOB-CONFIGURATION needs a job, WEBSOCKET-BROADCAST a channel or broadcast, REACT-* a component or hook.
 
 | Group | Lenses |
 |-------|--------|
