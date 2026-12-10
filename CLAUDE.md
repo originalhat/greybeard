@@ -124,11 +124,11 @@ The leading word routes the request to a workflow. Match on it directly.
 
 | Say | Runs | Skill | Example |
 |-----|------|-------|---------|
-| `review` | Code Review | `code-review` | `review https://github.com/sana/origami_claims/pull/8842` |
-| `review --fix` | Code Review — Auto-Fix | `code-review` (`--fix`) | `review --fix` (current branch) |
-| `review --interactive` | Code Review — Interactive | `code-review` (`--interactive`) | `review --interactive` |
-| `review --calibrate` | Code Review — Calibrate | `code-review` (`--calibrate`) | `review --calibrate https://github.com/origami-medical/care_platform/pull/980` |
-| `review --backtest` | Code Review — Backtest | `code-review` (`--backtest`) | `review --backtest --lens TRIGGER-COVERAGE` |
+| `review` | Code Review | `gb-review` | `review https://github.com/sana/origami_claims/pull/8842` |
+| `review --fix` | Code Review — Auto-Fix | `gb-review` (`--fix`) | `review --fix` (current branch) |
+| `review --interactive` | Code Review — Interactive | `gb-review` (`--interactive`) | `review --interactive` |
+| `review --calibrate` | Code Review — Calibrate | `gb-review` (`--calibrate`) | `review --calibrate https://github.com/origami-medical/care_platform/pull/980` |
+| `review --backtest` | Code Review — Backtest | `gb-review` (`--backtest`) | `review --backtest --lens TRIGGER-COVERAGE` |
 | `implement` | Implement | `implement` | `implement https://<your-org>.atlassian.net/browse/ER-1477` |
 | `implement --turbo` | Implement — Prototype | `implement` (`--turbo`) | `implement "show claim totals on the member page" in care_platform --turbo` |
 | `validate` | Validate | `validate` | `validate ER-1477` |

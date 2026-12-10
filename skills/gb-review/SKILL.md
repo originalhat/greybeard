@@ -1,5 +1,5 @@
 ---
-name: code-review
+name: gb-review
 description: >-
   Review code changes against technical lenses and team-specific context. Use
   when the user says "review", "review this PR", "code review", "run the
