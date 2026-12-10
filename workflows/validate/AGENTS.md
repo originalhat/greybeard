@@ -47,9 +47,9 @@ Triggered by **`validate <ticket | PR | branch>`**: a Jira ticket URL or ID, a G
 
 ### Model Tiers
 
-- **Check (step 5):** Sonnet. A careful walk of stated behavior.
-- **Charter and debrief (steps 6 and 7b):** the most capable model. Choosing where to look next is the judgment call that makes exploration good.
-- **Sessions and confirm (steps 7a and 8):** Sonnet subagents.
+- **Check (step 5):** **mid** tier (`${GREYBEARD_ROOT}/workflows/RUNTIME.md`, Model tiers). A careful walk of stated behavior.
+- **Charter and debrief (steps 6 and 7b):** **top** tier, the most capable model. Choosing where to look next is the judgment call that makes exploration good.
+- **Sessions and confirm (steps 7a and 8):** mid-tier subagents.
 
 ### Steps
 
@@ -71,14 +71,14 @@ These steps are **strictly sequential**.
    - **Data paths:** everywhere the change's data shows up: lists, detail pages, search, reports, exports, emails, admin views, logs, other systems. Search the repo for these. The diff does not show them.
    - **Ecosystem:** outside services, jobs, files, and other apps the change depends on.
    - **Never and Always:** the rules this change must not break. Draw them from the core capability, from qualities like accuracy and access, and from what would hurt a user most. For example, "a member never sees another member's data" or "a claim total always equals the sum of its lines".
-   - **Recorded rules.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/scripts/domain-context.py <repo> --sources <checkout> <changed files>`. Each `HIGH` rule a user would feel becomes a Never and Always entry, cited by name (`claims.md: claim-processed-email-for-every-paid-claim`); `MED` and `LOW` rules are hypotheses to check, not oracles. Keep its watch-outs and open questions for the charters (`pipeline/02-exploratory.md`). Skip in one line when the repo has no knowledge base.
+   - **Recorded rules.** Run `python3 ${GREYBEARD_ROOT}/workflows/knowledge-extraction/scripts/domain-context.py <repo> --sources <checkout> <changed files>`. Each `HIGH` rule a user would feel becomes a Never and Always entry, cited by name (`claims.md: claim-processed-email-for-every-paid-claim`); `MED` and `LOW` rules are hypotheses to check, not oracles. Keep its watch-outs and open questions for the charters (`pipeline/02-exploratory.md`). Skip in one line when the repo has no knowledge base.
 5. **Check** (`pipeline/01-acceptance-check.md`). Walk each criterion from step 1 as real use, through the interface from step 2. Report each one as pass, fail, or couldn't verify, with what was observed. If the core flow is broken so badly that nothing else can be measured, report now and skip exploration.
 6. **Charter** (`pipeline/02-exploratory.md`). Write the backlog of charters from the change map, the check results, and the lenses.
 7. **Explore loop** (`pipeline/02-exploratory.md`). Repeat until a stop condition holds:
    - **7a. Session:** a fresh subagent runs the top charters.
    - **7b. Debrief:** follow up on bugs and leads, then reorder the backlog.
 8. **Confirm** (`pipeline/02-exploratory.md`). Replay every finding cleanly and decide its scope.
-9. **Report and record.** Write the report per `templates/VALIDATION-REPORT.md` and print it. Write the run record per `templates/VALIDATION-RUN-RECORD.md`. Write the record even when nothing was found. A clean run with its coverage listed is useful information. When run by hand on a UI change, open the change's core page in the BB panel for the human (`BROWSER.md`, Hand-off); when `implement` called it, implement does that instead. Commit the run directory to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "validate: {repo} {run}" output/validate/{repo}/{run}` (screenshots and scratch files are gitignored).
+9. **Report and record.** Write the report per `templates/VALIDATION-REPORT.md` and print it. Write the run record per `templates/VALIDATION-RUN-RECORD.md`. Write the record even when nothing was found. A clean run with its coverage listed is useful information. When run by hand on a UI change, open the change's core page in the BB panel for the human (`BROWSER.md`, Hand-off); when `implement` called it, implement does that instead. Commit the run directory to the private data repo: `bash ${GREYBEARD_ROOT}/scripts/commit-data.sh "validate: {repo} {run}" output/validate/{repo}/{run}` (screenshots and scratch files are gitignored).
 
 ### Stacks (`--stack`)
 

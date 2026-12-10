@@ -10,12 +10,12 @@ campaign status <campaign-name> in <repo-name>
 
 ## How it works
 
-1. **Plan.** Interpret the goal and write a recipe with done criteria (Planner, Opus)
-2. **Inventory.** Find every in-scope item and assess its current status in parallel (Inventorier, Sonnet)
-3. **Batch.** Group items into prioritized batches (Coordinator, Opus)
-4. **Execute.** One commit per item (Executor, Sonnet, parallel)
-5. **Verify.** Check each item against the done criteria (Verifier, Sonnet, parallel)
-6. **Review.** First-pass code review, auto-fix, and a summary for you (Reviewer, Opus)
+1. **Plan.** Interpret the goal and write a recipe with done criteria (Planner, top tier)
+2. **Inventory.** Find every in-scope item and assess its current status in parallel (Inventorier, mid tier)
+3. **Batch.** Group items into prioritized batches (Coordinator, top tier)
+4. **Execute.** One commit per item (Executor, mid tier, parallel)
+5. **Verify.** Check each item against the done criteria (Verifier, mid tier, parallel)
+6. **Review.** First-pass code review, auto-fix, and a summary for you (Reviewer, top tier)
 7. You review and merge the batch branch, then `campaign continue`
 
 Campaigns run autonomously or guided, and domain-driven campaigns can use [knowledge-extraction](../knowledge-extraction/) output to plan. [`context/`](context/) holds archetype-specific gotchas (domain refactors, JS to TypeScript, and so on).

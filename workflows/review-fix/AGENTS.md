@@ -36,10 +36,10 @@ Triggered by **`review --fix`** (current branch) or **`review --fix <branch> in 
 
 ### Model Tiers
 
-- **Initial review and every re-review:** unchanged from `review` — Sonnet for lens/context evaluation, Opus for fact-check.
-- **Triage (Phase 1):** Opus — the remedy-scope classification is a judgment call, not pattern matching.
-- **Fixer (Phase 2):** Sonnet — applies a pre-classified, narrowly-scoped set of fixes. One agent, one pass over all of that round's `auto-fix` findings together, not one agent per finding — fixes in the same file interact, and fixing them independently is how a fix loop starts contradicting itself.
-- **Gate (Phase 3):** Opus — decides whether to loop, applies the ratchet exit ramp, assembles the final report.
+- **Initial review and every re-review:** unchanged from `review` — mid tier for lens/context evaluation, top tier for fact-check (`${GREYBEARD_ROOT}/workflows/RUNTIME.md`, Model tiers).
+- **Triage (Phase 1):** top tier — the remedy-scope classification is a judgment call, not pattern matching.
+- **Fixer (Phase 2):** mid tier — applies a pre-classified, narrowly-scoped set of fixes. One agent, one pass over all of that round's `auto-fix` findings together, not one agent per finding — fixes in the same file interact, and fixing them independently is how a fix loop starts contradicting itself.
+- **Gate (Phase 3):** top tier — decides whether to loop, applies the ratchet exit ramp, assembles the final report.
 
 ### Steps
 

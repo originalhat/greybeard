@@ -1,7 +1,7 @@
 # Phase 1: Triage Agent
 
 **Role:** Finding Classifier
-**Model:** Opus (one agent, one pass over all findings from this round)
+**Model:** top tier (one agent, one pass over all findings from this round)
 **Input:** The findings from the most recent `review` pass (initial or re-review)
 **Output:** Each finding tagged `auto-fix`, `ask-user`, or `no-op`
 

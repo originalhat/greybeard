@@ -1,7 +1,7 @@
 # Phase 1: Planner Agent
 
 **Role:** Campaign Strategist  
-**Model:** Opus  
+**Model tier:** top  
 **Input:** Campaign goal (plain English) + target repo  
 **Output:** `campaign-strategy.md` — the authoritative recipe for the entire campaign
 
@@ -35,7 +35,7 @@ Before writing the strategy, check for relevant existing workflow output AND arc
 
 **Archetype gotchas** (always check first):
 ```bash
-ls ${CLAUDE_PLUGIN_ROOT}/workflows/campaign/context/
+ls ${GREYBEARD_ROOT}/workflows/campaign/context/
 ```
 Each file is named for the campaign pattern it covers (e.g., `DOMAIN-REFACTOR-GOTCHAS.md`). Identify the archetype that matches this campaign and read that file in full. It contains predictive guidance — pitfalls, suggested done criteria, edge cases — distilled from prior campaigns of the same shape. Bake the relevant points into the strategy: done criteria, recipe steps, and the edge-case catalog.
 
@@ -64,7 +64,7 @@ ls "${GREYBEARD_DATA:-$HOME/.greybeard-data}/output/campaigns/{repo}/"
 If a previous campaign exists for a similar goal, read its strategy as a starting point.
 
 **After the campaign finishes, contribute back:**
-- Generic, repo-agnostic learnings → add or update an archetype file in `${CLAUDE_PLUGIN_ROOT}/workflows/campaign/context/`
+- Generic, repo-agnostic learnings → add or update an archetype file in `${GREYBEARD_ROOT}/workflows/campaign/context/`
 - Repo-specific learnings → append to `$GREYBEARD_DATA/output/campaigns/{repo}/_learnings.md`
 
 ### Step 3: Define Done Criteria

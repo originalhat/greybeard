@@ -1,6 +1,6 @@
 # Backtest Lens Agent
 
-The brief for one lens or context agent in `review --backtest` (steps 5–6 of `../AGENTS.md`). The parent's prompt names the label, the case, the repo, the worktree, the base, and the lenses; everything else is here. `${CLAUDE_PLUGIN_ROOT}` in any file you read means the greybeard checkout this file is in. `{golden}` is `$GREYBEARD_DATA/output/code-review/golden`.
+The brief for one lens or context agent in `review --backtest` (steps 5–6 of `../AGENTS.md`). The parent's prompt names the label, the case, the repo, the worktree, the base, and the lenses; everything else is here. `${GREYBEARD_ROOT}` in any file you read means the greybeard checkout this file is in. `{golden}` is `$GREYBEARD_DATA/output/code-review/golden`.
 
 ## The change
 
@@ -10,13 +10,13 @@ The brief for one lens or context agent in `review --backtest` (steps 5–6 of `
 
 ## The lenses
 
-- A lens named `SANA-*` is `$GREYBEARD_DATA/overlays/code-review/lenses/{LENS}-REVIEWER.md`; any other is `${CLAUDE_PLUGIN_ROOT}/workflows/code-review/lenses/{LENS}-REVIEWER.md`. Apply each by its own file's instructions. A lens with a Scope section the diff touches no file of gets `Out of scope.`
-- `context` means step 6: evaluate the diff against `${CLAUDE_PLUGIN_ROOT}/workflows/code-review/context/` (`GOTCHYAS.md`, `NITS.md`, `REVIEWER-PRIORS.md`), every `*.md` in `$GREYBEARD_DATA/overlays/code-review/context/`, and the repo docs above as context in their own right: an invariant a doc states that the diff violates is a finding, with the doc's path as its lens.
+- A lens named `SANA-*` is `$GREYBEARD_DATA/overlays/code-review/lenses/{LENS}-REVIEWER.md`; any other is `${GREYBEARD_ROOT}/workflows/code-review/lenses/{LENS}-REVIEWER.md`. Apply each by its own file's instructions. A lens with a Scope section the diff touches no file of gets `Out of scope.`
+- `context` means step 6: evaluate the diff against `${GREYBEARD_ROOT}/workflows/code-review/context/` (`GOTCHYAS.md`, `NITS.md`, `REVIEWER-PRIORS.md`), every `*.md` in `$GREYBEARD_DATA/overlays/code-review/context/`, and the repo docs above as context in their own right: an invariant a doc states that the diff violates is a finding, with the doc's path as its lens.
 - `PR-RISK` has no findings; write its verdict block in its own output format.
 
 ## Output
 
-For each lens, write `{golden}/runs/{label}/{case}.lens-{LENS}.md` with the **Write tool** (never a shell redirect; other agents write in the same directory). One block per finding:
+For each lens, write `{golden}/runs/{label}/{case}.lens-{LENS}.md` with the **file-writing tool** (Write in Claude Code; never a shell redirect; other agents write in the same directory). One block per finding:
 
 ```
 ### {one-line user-facing consequence}

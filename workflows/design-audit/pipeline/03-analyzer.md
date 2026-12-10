@@ -1,7 +1,7 @@
 # Phase 3: Analyzer
 
 - **Role:** Design Consistency Analyst
-- **Model:** Opus (vision capabilities required)
+- **Model tier:** top (vision capabilities required)
 - **Input:** `$GREYBEARD_DATA/output/design-audit/{repo}/inventory.md` + `$GREYBEARD_DATA/output/design-audit/{repo}/screenshots/` + `lenses/`
 - **Output:** `$GREYBEARD_DATA/output/design-audit/{repo}/findings.md` (following `templates/findings.md`)
 

@@ -42,9 +42,11 @@ Every workflow AGENTS.md should include:
 4. **Execution**: Step-by-step instructions for running the workflow
 5. **Components**: Description of subdirectories and their contents
 
+Write it for any coding agent: name a model tier (fast, mid, top), never a model, and follow `RUNTIME.md` for subagents, tools and asking the user.
+
 ## Adding a New Workflow
 
-1. Create a new directory under `${CLAUDE_PLUGIN_ROOT}/workflows/`
+1. Create a new directory under `${GREYBEARD_ROOT}/workflows/`
 2. Add an `AGENTS.md` with the sections above, and a `README.md` for humans (value, usage, how it works, output; link to `AGENTS.md` for the rest)
 3. Organize components into logical subdirectories
 4. Add a matching `skills/<workflow-name>/SKILL.md` entry point (YAML frontmatter `name` + a `description` carrying the trigger words; body points at the workflow `AGENTS.md`)
@@ -55,6 +57,6 @@ Every workflow AGENTS.md should include:
 All workflows can access:
 - `$GREYBEARD_DATA/sources/` — Cloned repositories for domain knowledge (default `~/.greybeard-data/`; override with `$GREYBEARD_DATA`)
 - `$GREYBEARD_DATA/output/` — Workflow output (per-workflow, per-repo)
-- `${CLAUDE_PLUGIN_ROOT}/sketches/` — Draft ideas (read-only reference)
+- `${GREYBEARD_ROOT}/sketches/` — Draft ideas (read-only reference)
 
-This repo is public; `$GREYBEARD_DATA` is a private git repo. Anything specific to a team or repo (output, private lenses and context, runbooks) goes in `$GREYBEARD_DATA`. A workflow that writes there ends its run with `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "<workflow>: <what>" <paths>`, which commits those paths and pushes. See "Public and private" in the root `CLAUDE.md`.
+This repo is public; `$GREYBEARD_DATA` is a private git repo. Anything specific to a team or repo (output, private lenses and context, runbooks) goes in `$GREYBEARD_DATA`. A workflow that writes there ends its run with `bash ${GREYBEARD_ROOT}/scripts/commit-data.sh "<workflow>: <what>" <paths>`, which commits those paths and pushes. See "Public and private" in the root `CLAUDE.md`.

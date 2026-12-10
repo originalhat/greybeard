@@ -26,7 +26,7 @@ The **suffix** names the track's resources: the ticket number (`2387`), or the w
 
 ## Execution
 
-Run the steps in order. `git worktree`, `docker`, and anything that reads other processes need the Bash sandbox off. The sandbox blocks the worktree's `.git/worktrees/<name>` index and the Docker socket, and it hides processes it didn't start.
+Run the steps in order. `git worktree`, `docker`, and anything that reads other processes need the sandbox off. The sandbox blocks the worktree's `.git/worktrees/<name>` index and the Docker socket, and it hides processes it didn't start.
 
 ### 1. Resolve the track
 
@@ -67,7 +67,7 @@ Shared infrastructure is never removed: `origami_postgres`, `origami_redis`, `ca
 
 ### 3b. Harvest domain knowledge
 
-Run steps 1–3 of `${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/HARVEST.md` on the track's threads: pick, read, check. That yields the candidates without writing anything. It reads the worktree's `claude_notes/` and `agent-summary.md`, so it runs before anything is removed. It finds nothing for most tracks, and says so in one line.
+Run steps 1–3 of `${GREYBEARD_ROOT}/workflows/knowledge-extraction/HARVEST.md` on the track's threads: pick, read, check. That yields the candidates without writing anything. It reads the worktree's `claude_notes/` and `agent-summary.md`, so it runs before anything is removed. It finds nothing for most tracks, and says so in one line.
 
 ### 3c. Sweep memory
 
@@ -105,8 +105,8 @@ Copy first, delete last:
 3. Land the memory sweep, leaving out any notes the user struck:
    - Repo gotchas: commit in the docs worktree, push `<track branch>-agent-docs`, `gh pr create --draft --base <base>`, then `git worktree remove` the docs worktree (sandbox off).
    - Team policy: commit with `scripts/commit-data.sh "tidy: <track> policy from memory" <overlay paths>`.
-   - Workflow lessons: when `${CLAUDE_PLUGIN_ROOT}` is a git checkout, commit them there; push only if the user's instructions say greybeard pushes. Otherwise list them in the report and keep the note.
-   - Then delete every note that landed or was sorted for deletion. The Bash sandbox blocks writes under `~/.claude/projects`, so `rm` runs outside it. Remove each deleted note's line from that folder's `MEMORY.md` with the Edit tool.
+   - Workflow lessons: when `${GREYBEARD_ROOT}` is a git checkout, commit them there; push only if the user's instructions say greybeard pushes. Otherwise list them in the report and keep the note.
+   - Then delete every note that landed or was sorted for deletion. Claude Code's sandbox blocks shell writes under `~/.claude/projects`, so `rm` runs outside it. Remove each deleted note's line from that folder's `MEMORY.md` with the file-edit tool (Edit in Claude Code).
 4. Stop the track's dev servers (`kill <pid>`; tell the user this runs outside the sandbox).
 5. Stack: run `bin/worktree-teardown` from the worktree when it exists. Otherwise `docker rm -f <containers>`, then `docker volume rm` / `docker network rm` for the track's own.
 6. Databases: `dropdb -U postgres --if-exists <name>` inside the shared Postgres container, then re-query to confirm none are left.

@@ -45,7 +45,7 @@ Follow `context/RUNBOOK-AUTHORING.md` and `templates/runbook-scenario.md`. Key p
 
 - Add/refresh the scenario's row in `runbooks/{repo}/INDEX.md` (symptom keywords → file path).
 - Update `.oncall-state.json`: the runbook catalog entry (path, domain, symptoms, `last_verified` SHA, related tickets) and the audit index (ticket ID → audit path, date, repo, domain).
-- Commit to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "on-call: capture {ticket ID}" output/on-call`.
+- Commit to the private data repo: `bash ${GREYBEARD_ROOT}/scripts/commit-data.sh "on-call: capture {ticket ID}" output/on-call`.
 
 ### Phase 3e — Log surfaced bugs to Linear (confirmation-gated)
 

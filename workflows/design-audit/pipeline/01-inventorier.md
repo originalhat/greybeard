@@ -1,7 +1,7 @@
 # Phase 1: Inventorier
 
 - **Role:** Design Token Extractor
-- **Model:** Sonnet
+- **Model tier:** mid
 - **Input:** `$GREYBEARD_DATA/sources/{repo}/` — frontend codebase
 - **Output:** `$GREYBEARD_DATA/output/design-audit/{repo}/inventory.md` (following `templates/inventory.md`)
 

@@ -28,7 +28,7 @@ Draw charters from these sources, in roughly this order:
 
 Rank by risk to the user. Aim for 4 to 8 charters. This list is the **backlog**.
 
-## Session (Sonnet, one at a time)
+## Session (mid tier, one at a time)
 
 One fresh subagent per session, given `../PERSONA.md`, the change map, the top 1 to 3 charters, every lens file those charters name, the findings and leads so far, and the interfaces, URLs, and logins. An agent that already thinks an area is clean is the wrong agent to send back into it. Sessions share one app and one database, so they never run in parallel.
 
@@ -62,7 +62,7 @@ Stop when any of these is true:
 - The round cap is reached (default 4). Remaining charters go under the report's **Not covered**, and they are the reason to raise the cap next time.
 - A finding makes the rest of the backlog meaningless (for example, the main screen crashes). Report it right away.
 
-## Confirm (Sonnet, fresh)
+## Confirm (mid tier, fresh)
 
 A fresh subagent replays each finding's repro steps from a clean start.
 

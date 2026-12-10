@@ -1,7 +1,7 @@
 # Phase 3: Gate Agent
 
 **Role:** Loop Controller
-**Model:** Opus
+**Model:** top tier
 **Input:** The fixer's commit (if any), the branch, the round count so far
 **Output:** Either another round (loop back to Phase 1) or the final report + run record
 
@@ -60,9 +60,9 @@ If nothing was auto-fixed across any round, state that in one line instead of an
 
 ### Step 6: Write the Run Record
 
-Write `$GREYBEARD_DATA/output/code-review/{repo}/fix-runs/{branch}-{timestamp}.md` per `${CLAUDE_PLUGIN_ROOT}/workflows/review-fix/templates/FIX-RUN-RECORD.md` — every round's counts, commits created, the scope (`full`, or `<sha>..HEAD` with the scope check's reason), the final status (`clean`, `capped`, `parked`, or `stopped`), and, per round, the path of the `runs/` record that round's review wrote. A round with no `runs/` record did not run the pipeline; say so rather than leaving the line out.
+Write `$GREYBEARD_DATA/output/code-review/{repo}/fix-runs/{branch}-{timestamp}.md` per `${GREYBEARD_ROOT}/workflows/review-fix/templates/FIX-RUN-RECORD.md` — every round's counts, commits created, the scope (`full`, or `<sha>..HEAD` with the scope check's reason), the final status (`clean`, `capped`, `parked`, or `stopped`), and, per round, the path of the `runs/` record that round's review wrote. A round with no `runs/` record did not run the pipeline; say so rather than leaving the line out.
 
-Commit it to the private data repo: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "review-fix: {repo} {branch}" output/code-review/{repo}/fix-runs/<record>`.
+Commit it to the private data repo: `bash ${GREYBEARD_ROOT}/scripts/commit-data.sh "review-fix: {repo} {branch}" output/code-review/{repo}/fix-runs/<record>`.
 
 ---
 

@@ -25,6 +25,8 @@ description: >-
   shared Postgres and Redis and up-to-date main checkouts back to a good state.
 ---
 
+> Greybeard root: `${CLAUDE_PLUGIN_ROOT}`. Read `${GREYBEARD_ROOT}` in the workflow files as this path, and follow `${CLAUDE_PLUGIN_ROOT}/workflows/RUNTIME.md` for model tiers, subagents and tool names.
+
 # Tidy
 
 Run `${CLAUDE_PLUGIN_ROOT}/workflows/tidy/AGENTS.md`.

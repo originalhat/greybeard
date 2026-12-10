@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Generate machine-local copies of every skills/*/SKILL.md for tools that
 # can't resolve plugin variables or follow symlinks:
-#   ~/.bb/skills/<name>/SKILL.md      bb rejects symlinks anywhere under it
+#   ~/.bb/skills/<name>/SKILL.md      bb, for every provider it runs (Claude Code, Codex, Pi); rejects symlinks
+#   ~/.agents/skills/<name>/SKILL.md  the shared folder other agents read outside bb (Pi, newer Codex)
 #   ~/.claude/skills/<name>/SKILL.md  Claude Code without the plugin installed
 # ${CLAUDE_PLUGIN_ROOT} becomes this checkout; $GREYBEARD_DATA becomes its
 # resolved value. Copies previously written here and no longer sourced are
@@ -14,7 +15,7 @@ REPO_ROOT="$(dirname "$SKILLS_DIR")"
 DATA_DIR="${GREYBEARD_DATA:-$HOME/.greybeard-data}"
 MANIFEST=".sync-local-manifest"
 
-targets=("$HOME/.bb/skills")
+targets=("$HOME/.bb/skills" "$HOME/.agents/skills")
 [ "${1:-}" = "--bb-only" ] || targets+=("$HOME/.claude/skills")
 
 for target in "${targets[@]}"; do

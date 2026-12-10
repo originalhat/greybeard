@@ -14,7 +14,7 @@ improve/
 ├── pipeline/
 │   ├── 00-hotspots.md       # Parent, preflight: the files behind production's slowest endpoints and jobs (Datadog APM)
 │   ├── 01-slice.md          # Pick the slice, gather existing evidence, choose lenses
-│   ├── 02-scout.md          # Sonnet scouts apply the lenses to existing code (no diff)
+│   ├── 02-scout.md          # Mid-tier scouts apply the lenses to existing code (no diff)
 │   ├── 03-record.md         # Fact-check, label, dedupe, update the knowledge base, synthesize patterns
 │   ├── 04-build.md          # Select one candidate, run implement on it as this round's commits, scope gate
 │   ├── 05-finish.md         # After the last round: catch up with main, validate, file defects, draft PR, report
@@ -98,7 +98,7 @@ The **parent** (the session the human talks to) owns the run: the lock, the bran
 For round `k`, in sequence, until the run's stop condition (below):
 
 1. **Update the brief** (`templates/ROUND-BRIEF.md`): the round number, the round base (the branch's HEAD now), the steer for this round, and every lesson so far.
-2. **Launch one subagent** with `subagent_type: general-purpose`, the brief's path, and `run_in_background: true`. It runs `pipeline/01-slice.md` through `pipeline/04-build.md` on the batch branch and returns the round report from the brief. For `improve I-n …`, the round builds that candidate and skips 01-03. For `discover`, it runs 01-03 only, and there is no branch. One line when it starts ("Round 3 of 10: scouting.", or with `--loc`, "Round 3: scouting, 412/1000 lines so far."), then end the turn. Don't poll; the subagent's completion wakes the parent.
+2. **Launch one subagent** (general-purpose, in the background; RUNTIME.md, Subagents) with the brief's path. It runs `pipeline/01-slice.md` through `pipeline/04-build.md` on the batch branch and returns the round report from the brief. For `improve I-n …`, the round builds that candidate and skips 01-03. For `discover`, it runs 01-03 only, and there is no branch. One line when it starts ("Round 3 of 10: scouting.", or with `--loc`, "Round 3: scouting, 412/1000 lines so far."), then end the turn. Don't poll; the subagent's completion wakes the parent.
 3. **Check the round** when it reports, before launching the next:
    - Wait for the round agent's final completion notification first. A report can arrive before an agent that was "resumed with late messages" has finished committing.
    - `git log --oneline {round base}..HEAD` matches the commits the report lists. `scripts/scope-gate.sh` with `IMPROVE_BASE={round base}` passes. HEAD is the SHA the round's last review record covers (`code-review/scripts/last-reviewed-sha.sh`).
@@ -138,8 +138,8 @@ Set `status: rejected`, `reason`, and `resolvedAt`. If its commits are on an unm
 
 ## Model Tiers
 
-- **Scouts (round step 2):** Sonnet, one agent per lens group, in parallel, launched by the round's subagent.
-- **Rounds:** one subagent per round, on the parent's model. Fact-checking and labeling need the frontier model. `implement` keeps its own tiers.
+- **Scouts (round step 2):** mid tier, one agent per lens group, in parallel, launched by the round's subagent.
+- **Rounds:** one subagent per round, on the parent's model. Fact-checking and labeling need the top tier. `implement` keeps its own tiers.
 - **Parent:** preflight, the checks between rounds, and the finish.
 
 ## Rules

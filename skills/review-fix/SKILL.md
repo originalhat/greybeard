@@ -13,6 +13,8 @@ description: >-
   separate trigger word.
 ---
 
+> Greybeard root: `${CLAUDE_PLUGIN_ROOT}`. Read `${GREYBEARD_ROOT}` in the workflow files as this path, and follow `${CLAUDE_PLUGIN_ROOT}/workflows/RUNTIME.md` for model tiers, subagents and tool names.
+
 # Review — Auto-Fix Mode
 
 Runs the same lenses and context as `review`, then classifies findings,

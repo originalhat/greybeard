@@ -36,7 +36,7 @@ Leave out:
 
 ### 2. Read each remaining thread
 
-One subagent per thread (Sonnet), all in one message, `run_in_background: false`. Give it: the thread id, the repo, this file's **What it takes** table and **Leave out** list, the paths to that repo's `domains/`, `open-questions.md` and `ubiquitous-language.md`, and the track's `agent-summary.md` and `claude_notes/` if they exist (they record the human's steers and answers in one place). It reads `bb thread log <id> --format minimal --all`, and returns a list of candidates and nothing else, each as:
+One mid-tier subagent per thread, all started together in the foreground (RUNTIME.md, Subagents). Give it: the thread id, the repo, this file's **What it takes** table and **Leave out** list, the paths to that repo's `domains/`, `open-questions.md` and `ubiquitous-language.md`, and the track's `agent-summary.md` and `claude_notes/` if they exist (they record the human's steers and answers in one place). It reads `bb thread log <id> --format minimal --all`, and returns a list of candidates and nothing else, each as:
 
 ```
 - kind: answered | why | correction | term | question
@@ -68,7 +68,7 @@ The parent, not the subagent:
 `$GREYBEARD_DATA` is the private data repo (root `CLAUDE.md`, "Public and private"). Commit only the files this harvest edited, by path, so another workflow's uncommitted output stays out of it, and push:
 
 ```bash
-bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "knowledge-extraction: harvest <repo> from thread <id>[, <id>…]" <paths>
+bash ${GREYBEARD_ROOT}/scripts/commit-data.sh "knowledge-extraction: harvest <repo> from thread <id>[, <id>…]" <paths>
 ```
 
 One commit per harvest, so `git -C "$GREYBEARD_DATA" revert <sha>` undoes it. Relay the script's last line when it says it skipped or the push failed.

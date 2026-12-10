@@ -46,17 +46,17 @@ pen test <repo-name> # or security scan <repo name>
 
 ### Model Tiers
 
-- **Phase 1 (Segmenter):** Sonnet — structural mapping is straightforward
-- **Phase 2 (Scanner):** Sonnet — parallel adversarial pattern matching, fast and cost-effective
-- **Phase 3 (Consolidator):** Opus — deep fact-checking, cross-referencing, severity judgment
+- **Phase 1 (Segmenter):** mid tier — structural mapping is straightforward
+- **Phase 2 (Scanner):** mid tier — parallel adversarial pattern matching, fast and cost-effective
+- **Phase 3 (Consolidator):** top tier — deep fact-checking, cross-referencing, severity judgment
 
 ### Steps
 
-1. **Segment** (one Sonnet agent): Run `pipeline/01-segmenter.md` against `$GREYBEARD_DATA/sources/{repo}/`. Produces a segment manifest partitioning the repo into groups of 10-30 files, each tagged with applicable lenses and risk priority.
+1. **Segment** (one mid-tier agent): Run `pipeline/01-segmenter.md` against `$GREYBEARD_DATA/sources/{repo}/`. Produces a segment manifest partitioning the repo into groups of 10-30 files, each tagged with applicable lenses and risk priority.
 
-2. **Scan** (one Sonnet agent per segment, parallel): For each segment in the manifest, run `pipeline/02-scanner.md`. Each scanner agent reads every file in its segment and evaluates against all applicable lenses from `lenses/`. Produces raw vulnerability findings with confidence levels.
+2. **Scan** (one mid-tier agent per segment, parallel): For each segment in the manifest, run `pipeline/02-scanner.md`. Each scanner agent reads every file in its segment and evaluates against all applicable lenses from `lenses/`. Produces raw vulnerability findings with confidence levels.
 
-3. **Consolidate** (one Opus agent): Run `pipeline/03-consolidator.md` across all scan outputs. Deduplicates findings, fact-checks each against the actual code, classifies severity (Critical/High/Medium/Low calibrated to healthcare/HIPAA context), and produces the final security report.
+3. **Consolidate** (one top-tier agent): Run `pipeline/03-consolidator.md` across all scan outputs. Deduplicates findings, fact-checks each against the actual code, classifies severity (Critical/High/Medium/Low calibrated to healthcare/HIPAA context), and produces the final security report.
 
 ## Components
 

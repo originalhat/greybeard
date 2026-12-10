@@ -1,7 +1,7 @@
 # Phase 3: Coordinator Agent
 
 **Role:** Work Planner  
-**Model:** Opus  
+**Model tier:** top  
 **Input:** `campaign-strategy.md` + `campaign-inventory.md`  
 **Output:** `campaign-plan.md` (updated) + `.campaign-state.json` (updated)
 

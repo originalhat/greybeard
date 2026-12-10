@@ -1,6 +1,6 @@
 # Backtest Grade
 
-The grader's instructions for one golden-set case in `review --backtest`. One Sonnet agent per case. It gets the case (from `golden/cases.json`) and the path of the backtest run record the pipeline wrote for it, and writes one grade file. It is the only agent in the backtest that sees the case's expected finding.
+The grader's instructions for one golden-set case in `review --backtest`. One mid-tier agent per case. It gets the case (from `golden/cases.json`) and the path of the backtest run record the pipeline wrote for it, and writes one grade file. It is the only agent in the backtest that sees the case's expected finding.
 
 ## What to do
 

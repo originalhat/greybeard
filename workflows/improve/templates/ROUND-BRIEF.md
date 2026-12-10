@@ -17,7 +17,7 @@
 - Focus: {path | perf (hotspot anchors and perf candidates only) | none}
 
 ## Where
-- Workflow: run `${CLAUDE_PLUGIN_ROOT}/workflows/improve/pipeline/01-slice.md` through `04-build.md` (with --focus {path} | for I-n: 04-build.md only)
+- Workflow: run `${GREYBEARD_ROOT}/workflows/improve/pipeline/01-slice.md` through `04-build.md` (with --focus {path} | for I-n: 04-build.md only)
 - Repo: {repo} · checkout: {path} · branch: {improve/YYYY-MM-DD-batch | --hero: improve/YYYY-MM-DD-r{k}, fresh off origin/main} (already checked out; don't create, switch, or push branches)
 - Knowledge base: $GREYBEARD_DATA/output/improve/{repo}/
 - Stack: {none needed | slot {n}, app URL {url} | start one per implement only if this round needs the browser}

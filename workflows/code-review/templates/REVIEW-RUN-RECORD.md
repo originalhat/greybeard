@@ -2,7 +2,7 @@
 
 The audit record for one plain `review` run. Written once, at step 11, to `$GREYBEARD_DATA/output/code-review/{repo}/runs/{YYYY-MM-DD}-{pr{n} | branch}.md`. In `--interactive` mode the draft-and-post loop appends to it.
 
-The report is what the author reads and it lives in the thread. This file is what a later conversation reads when a finding was missed, demoted, or dropped and someone wants to know why, without reconstructing the review from a transcript. It mirrors `${CLAUDE_PLUGIN_ROOT}/workflows/review-fix/templates/FIX-RUN-RECORD.md`.
+The report is what the author reads and it lives in the thread. This file is what a later conversation reads when a finding was missed, demoted, or dropped and someone wants to know why, without reconstructing the review from a transcript. It mirrors `${GREYBEARD_ROOT}/workflows/review-fix/templates/FIX-RUN-RECORD.md`.
 
 ## Shape
 

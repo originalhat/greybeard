@@ -1,7 +1,7 @@
 # Phase 2: Inventorier Agent
 
 **Role:** Scope Assessor  
-**Model:** Sonnet (one agent per segment, parallel)  
+**Model tier:** mid (one agent per segment, parallel)  
 **Input:** `campaign-strategy.md` + assigned segment of the repo  
 **Output:** Per-segment inventory entries, merged into `campaign-inventory.md`
 

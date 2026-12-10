@@ -4,7 +4,7 @@ One lens per thing the retrospective looks for in a thread. Phase 2 hands every 
 
 Two locations are read, in this order:
 
-- `${CLAUDE_PLUGIN_ROOT}/workflows/retro/lenses/*.md` — general lenses, shipped with the workflow. Not specific to any team.
+- `${GREYBEARD_ROOT}/workflows/retro/lenses/*.md` — general lenses, shipped with the workflow. Not specific to any team.
 - `$RETRO_HOME/lenses/*.md` — private lenses for one user or team: a recurring local pain, a convention worth policing, a metric only this team cares about. Same file shape. A private lens with the same filename as a general one replaces it.
 
 Each lens:
