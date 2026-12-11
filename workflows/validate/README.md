@@ -7,6 +7,7 @@ QA done the way a curious human tester would do it. First check that the change 
 ```
 validate <ticket | github PR URL | branch in repo | freeform> [--check-only] [--rounds N] [--url <base-url>]
 validate --stack <top-branch> in <repo>
+validate <epic | ticket | PR | branch in repo> --breadth [N]
 ```
 
 ## How it works
@@ -28,6 +29,7 @@ The report ranks bugs by user impact with repro steps, lists questions for the a
 | `--rounds N` | Exploration round cap (default 4) |
 | `--url <base-url>` | Test against a non-production environment instead of a local one |
 | `--stack <top-branch>` | Validate a stack of branches once, tagging each bug with the branch that introduced it |
+| `--breadth [N]` | For an epic or a large feature: split the change into areas (up to N, or as many as the change needs when N is left off) (an end-to-end user journey first, else a ticket, a surface, or a risk across them), validate each in its own bb thread at the same time against the whole change, give every seam between parts an owner, and finish with an integration round where two areas meet. `--rounds` applies to each area |
 
 ## What's inside
 

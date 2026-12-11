@@ -12,8 +12,8 @@ The report is for the author. The record is for whoever later asks "did we test 
 - **SHA:** {sha}
 - **Intent source:** {ticket ID | PR description | freeform}
 - **Interfaces:** {browser at {url} | API at {url} | console | …}
-- **Mode:** {check + explore | check only}
-- **Rounds:** {N} of {cap} · **Stopped because:** {backlog empty | saturated | cap reached | blocking finding}
+- **Mode:** {check + explore | check only}{ · breadth {N} (asked | chosen)}
+- **Rounds:** {N} of {cap} · **Stopped because:** {backlog empty | saturated | cap reached | blocking finding} (with `--breadth`, per area in **Areas**)
 
 ## Change map
 
@@ -24,6 +24,21 @@ The report is for the author. The record is for whoever later asks "did we test 
 - **Ecosystem:** {dependencies and trust boundaries}
 - **Never and Always:** {one line per rule}
 - **Nightmare headline:** {the headline, and the causes that became charters}
+
+## Areas
+
+Only with `--breadth`. Each area's `brief.md` and `results.md` sit in `areas/{k}-{slug}/` next to this file.
+
+| # | Area | Focus | Criteria | Thread | Rounds | Stopped because |
+|---|------|-------|----------|--------|--------|-----------------|
+| 1 | {name} | {one line} | {criteria numbers} | @thread:{id} | {N} of {cap} | {reason, or failed: why} |
+
+- **Split by:** {journey | ticket | cross-surface risk}, and why {N} areas: the reason the parent chose that many, or why fewer than asked
+- **Seams:** {each seam, and its owner area}
+- **Integration round:** {charters that combined two areas' parts, and what they found}
+- **Exclusive phase:** {charters run, and the app-wide state each changed and put back}
+- **Handoffs:** {each, and what the merge did with it: covered by area {k}, run, or not covered}
+- **Duplicates merged:** {area finding ids that became one finding}
 
 ## Check
 
@@ -48,6 +63,8 @@ The report is for the author. The record is for whoever later asks "did we test 
 | # | Finding | Round | Lens | Oracle | Confirm | Scope | Severity |
 |---|---------|-------|------|--------|---------|-------|----------|
 | 4 | {one line} | {n} | {LENS} | {oracle} | confirmed / couldn't reproduce ({variables tried}) | introduced / pre-existing / unconfirmed | severe / moderate / minor |
+
+With `--breadth`, **Round** reads `A{k} r{n}` (area and round), `exclusive`, or `integration`, and **Rounds** above holds one `### Area {k}, round {n}` section per area round, copied from its results.
 
 ## Not covered
 
