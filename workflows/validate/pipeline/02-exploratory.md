@@ -30,7 +30,7 @@ Rank by risk to the user. Aim for 4 to 8 charters. This list is the **backlog**.
 
 ## Session (mid tier, one at a time)
 
-One fresh subagent per session, given `../PERSONA.md`, the change map, the top 1 to 3 charters, every lens file those charters name, the findings and leads so far, and the interfaces, URLs, and logins. An agent that already thinks an area is clean is the wrong agent to send back into it. Sessions share one app and one database, so they never run in parallel.
+One fresh subagent per session, given `../PERSONA.md`, the change map, the top 1 to 3 charters, every lens file those charters name, the findings and leads so far, and the interfaces, URLs, and logins. An agent that already thinks an area is clean is the wrong agent to send back into it. Sessions share one app and one database, so they never run in parallel. `--breadth` areas do run side by side, under the rules in `03-breadth.md` (Sharing one app).
 
 Budget: about 40 actions (browser actions, requests, or console calls).
 

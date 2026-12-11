@@ -60,6 +60,7 @@ Not covered: {charters left in the backlog, lenses skipped and why}
 - Number everything in one sequence (criteria, bugs, questions, and the rest) so a reply can say "#4".
 - Bugs rank by what the user loses: data, money, or access first, then wrong results, then confusion.
 - With `--stack`, the header names the top branch and every ticket, the criteria are grouped by ticket, and `## 🐞 Bugs` has one `### {branch}` subheading per branch that introduced a bug, bottom layer first.
+- With `--breadth`, the header adds `· {N} areas`. Each bug's `↳` line names its area (or areas, when two found it). `## Coverage` gives one line per area: its name, its child thread as `@thread:<id>`, the rounds it used, and what it explored, then one line each for the exclusive phase and the integration round, naming the seams covered. **Not covered** lists any area that failed, with its criteria, and the charters left in each area's backlog.
 - A bug heading states impact, not mechanism. "Coordinators lose their typed note when the save fails", not "onSubmit error handler resets state".
 - Repro steps start from a clean start (a fresh page load or a fresh request) and name the role and the data they need.
 - Questions use the user's voice: concise, about user impact, and ending in a question mark. One sentence by default.
