@@ -8,7 +8,7 @@ A JIRA ER ticket ID (e.g. `ER-1477`), or a free-text problem description. Option
 
 `--unattended` means a watcher started this thread and nobody reads it until the turn ends. Don't stop to ask anything: work all the way to a proposal, and put what you'd have asked in the closing list (see Next). It needs a console runner (below); without one, do everything up to the first snippet and end there.
 
-**Console runner.** `$GREYBEARD_DATA/overlays/consoles.md`, when it exists, names a command that runs a read-only snippet against an app's production console and prints only its `OUT ` lines, a preview mode for fix scripts, a write command the engineer runs and approves, and a fallback command that prints a ticket when the Jira fetch fails. Read it before Phase 1d. With a runner for the ticket's app you run the read-only snippets yourself; without one the engineer runs them.
+**Console runner.** `$GREYBEARD_DATA/overlays/consoles.md`, when it exists, names a command that runs a read-only snippet against an app's production console and prints only its `OUT ` lines, a preview mode for fix scripts, a write command that runs only with the engineer's approval, and a fallback command that prints a ticket when the Jira fetch fails. Read it before Phase 1d. With a runner for the ticket's app you run the read-only snippets yourself; without one the engineer runs them.
 
 Fetch JIRA tickets with `mcp__atlassian__getJiraIssue` using the Jira cloud from `$GREYBEARD_DATA/overlays/trackers.md` as `cloudId`, `responseContentFormat: "adf"`, and `"fields": ["attachment", "comment"]`. The on-call project key is in the same file (`ER` in the examples here). Use ADF format to avoid inline image errors. If the fetch fails, use the ticket fallback command from `consoles.md` when there is one; otherwise, or if the input already contains a description, proceed with what's available.
 
@@ -87,7 +87,7 @@ Only after the validation gate (Phase 1d) has confirmed the hypothesis.
 
 **Then go only as deep as the moment needs:**
 
-- If the fix is a **data change**, write the fix script with `APPLY = false` at the top and every write behind `if APPLY`, printing what it would change. With a runner, run it in preview mode yourself and report what it would change; then hand over the write command `consoles.md` names for it (the engineer approves at their terminal), or the same script with `APPLY = true` to paste when there is none. Without one, hand over the read-only validation snippet(s) from Phase 1d (the human runs them), then the fix script. Keep the framing plain even though the script itself is technical.
+- If the fix is a **data change**, write the fix script with `APPLY = false` at the top and every write behind `if APPLY`, printing what it would change. With a runner, run it in preview mode yourself and report what it would change; then propose it with what the preview showed and its approval code, and ask the engineer to approve. Run the write command `consoles.md` names only after they approve that fix in the thread; never on an earlier or implied approval. Without a write command, hand over the same script with `APPLY = true` to paste. Without one, hand over the read-only validation snippet(s) from Phase 1d (the human runs them), then the fix script. Keep the framing plain even though the script itself is technical.
 - **Offer the technical breakdown; don't dump it.** Close with a one-liner inviting expansion — e.g. *"Say the word for root cause, exact code paths, the console script, prior tickets, or who to loop in."* Expand a section only when asked, or when it's genuinely needed to execute the fix.
 
 Keep this depth **ready on request** (only applicable ones — don't pad with "None found"):
@@ -107,7 +107,7 @@ Keep this depth **ready on request** (only applicable ones — don't pad with "N
 
 - **GitHub access: MCP first, `gh` as fallback.** Use the GitHub MCP tools (`mcp__GitHub__*`) for reading PRs, issues, files, reviews, and comments and for posting comments and reviews. They run inside the agent's process, so the shell sandbox, its TLS proxy, and the keychain never get in the way. Fall back to the `gh` command only when the MCP is not connected yet (it starts through npx and can lag at session start); `gh` is excluded from the sandbox, so it works without a retry. Pushing local commits is always plain `git`; the MCP cannot push a branch.
 - **Lead concise and impact-first; go deep on demand.** Open with plain-language impact/UX and a recommendation an on-call engineer can act on in seconds. Keep root cause, code paths, scripts, and prior art ready but offer them rather than dumping them. Technical depth is available, not absent.
-- **Confirm the hypothesis with read-only snippets before recommending any data change (Phase 1d) — this is non-negotiable.** Run them through the console runner when there is one; otherwise the engineer runs them and reports back. You never run a write: the fix script goes to the engineer.
+- **Confirm the hypothesis with read-only snippets before recommending any data change (Phase 1d) — this is non-negotiable.** Run them through the console runner when there is one; otherwise the engineer runs them and reports back. You run a write only through the write command, and only after the engineer approves that specific fix in the thread.
 - Be specific — exact files, line numbers, methods.
 - Don't propose changes to code you haven't read.
 - If ambiguous, list the most likely interpretations and investigate the top one.
@@ -117,7 +117,7 @@ Keep this depth **ready on request** (only applicable ones — don't pad with "N
 
 ## Next
 
-Hand the analysis to the engineer for review. When `--unattended`, the analysis is: the three-part summary, what each snippet showed (its `OUT ` lines, briefly), the fix script ready to run or the self-service path, and a numbered list of anything you would have asked mid-run. Then close with two things, in this order:
+Hand the analysis to the engineer for review. When `--unattended`, the analysis is: the three-part summary, what each snippet showed (its `OUT ` lines, briefly), the proposed fix with what its preview would change and its approval code (ending with a plain request to approve it) or the self-service path, and a numbered list of anything you would have asked mid-run. Then close with two things, in this order:
 
 1. **A paste-ready reply draft.** Two to four sentences in Devin's voice for the channel the ticket came from (Slack thread or Jira comment): impact first, framed as a question where the finding admits one, nothing about the fix mechanism, no programming plumbing, no em dashes. Put it in its own code block with no preamble so it can be copied as-is. Devin edits and sends it himself; do not post it.
 2. **One line:** `Say "capture" and I will write the runbook entry.`
