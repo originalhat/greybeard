@@ -38,7 +38,7 @@ This is not hypothetical: a discarded `.preload(...)` reassigned "to fix an N+1"
 - Missing use of an existing constant/enum where a magic value was just introduced
 
 ### Adjacent Safety Nits
-- An obvious nil/undefined guard missing on a value the diff now depends on
+- An obvious nil/undefined guard missing on a value the diff now depends on. If the value is the callee's own failure (the method raises on nil for every caller), the fix belongs in the callee, not at this call site: see `OBJECT-DESIGN`, "Shared code shaped by its callers"
 - A newly-touched call that ignores an error the surrounding code handles
 - Broadening a `rescue`/`catch` that the diff sits inside, when a narrow one is trivial
 
