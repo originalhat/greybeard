@@ -6,7 +6,11 @@ You are helping an on-call engineer triage and solve an engineering request tick
 
 A JIRA ER ticket ID (e.g. `ER-1477`), or a free-text problem description. Optionally a target repo (`origami_claims`, `care_platform`, `sana_mobile`); if unspecified, infer it from the ticket.
 
-Fetch JIRA tickets with `mcp__atlassian__getJiraIssue` using the Jira cloud from `$GREYBEARD_DATA/overlays/trackers.md` as `cloudId`, `responseContentFormat: "adf"`, and `"fields": ["attachment", "comment"]`. The on-call project key is in the same file (`ER` in the examples here). Use ADF format to avoid inline image errors. If the fetch fails or the input already contains a description, proceed with what's available.
+`--unattended` means a watcher started this thread and nobody reads it until the turn ends. Don't stop to ask anything: work all the way to a proposal, and put what you'd have asked in the closing list (see Next). It needs a console runner (below); without one, do everything up to the first snippet and end there.
+
+**Console runner.** `$GREYBEARD_DATA/overlays/consoles.md`, when it exists, names a command that runs a read-only snippet against an app's production console and prints only its `OUT ` lines, a preview mode for fix scripts, a write command the engineer runs and approves, and a fallback command that prints a ticket when the Jira fetch fails. Read it before Phase 1d. With a runner for the ticket's app you run the read-only snippets yourself; without one the engineer runs them.
+
+Fetch JIRA tickets with `mcp__atlassian__getJiraIssue` using the Jira cloud from `$GREYBEARD_DATA/overlays/trackers.md` as `cloudId`, `responseContentFormat: "adf"`, and `"fields": ["attachment", "comment"]`. The on-call project key is in the same file (`ER` in the examples here). Use ADF format to avoid inline image errors. If the fetch fails, use the ticket fallback command from `consoles.md` when there is one; otherwise, or if the input already contains a description, proceed with what's available.
 
 For relevant attachments (CSVs, spreadsheets, logs), download with:
 
@@ -36,7 +40,8 @@ Then check the runbook INDEX for a matching scenario. **If there is an exact mat
 
 ### Phase 1c — Investigate (parallelize where possible)
 
-- **Search the codebase** in `$GREYBEARD_DATA/sources/{repo}/` — find related models, controllers, services, jobs. If the affected area is inside `domains/`, read that domain's `CLAUDE.md`. Cross-reference the knowledge-extraction domain record at `$GREYBEARD_DATA/output/knowledge-extraction/{repo}/domains/{domain}.md` for business-logic context.
+- **Search the codebase** in `$GREYBEARD_DATA/sources/{repo}/` — find related models, controllers, services, jobs. If the affected area is inside `domains/`, read that domain's `CLAUDE.md`.
+- **Read the domain knowledge** for the files you found: `python3 ${GREYBEARD_ROOT}/workflows/knowledge-extraction/scripts/domain-context.py {repo} --sources "$GREYBEARD_DATA/sources/{repo}" <files>`. Its recorded rules tell you what the data is supposed to look like, so a ticket asking for a change that breaks one is a question for the requester, not a fix to hand over. Its watch-outs are things to check in the snippets; an open question the ticket answers goes in the closing notes. A rule marked `Stale?`, or a file with many commits since extraction, is a hint; check the code. Say in one line when the repo has no knowledge base.
 - **Check recent changes** for the affected paths:
   - `git -C "${GREYBEARD_DATA:-$HOME/.greybeard-data}/sources/{repo}" log --oneline --since="2 weeks ago" -- <paths>`
   - Merged PRs for the keywords: the GitHub MCP PR-list or issue-search tool (fallback: `gh pr list --state merged --search "<keywords>" --limit 5` from the repo clone)
@@ -53,16 +58,16 @@ Calibrate depth to ticket type. An ops change with a runbook match needs minutes
 
 By now you have a hypothesis about the root cause. **You must confirm it against the real records before recommending any change to data or state.** Do not skip this — a plausible-but-wrong hypothesis is how on-call turns one incident into two. A runbook match does not exempt you: verify the records are actually in the state the runbook assumes.
 
-**You run nothing.** Assume the engineer runs every snippet and reports the output back. Your job is to hand over read-only snippets and wait. So:
+**Who runs them.** With a console runner for the app, you run each snippet through it, read its `OUT ` lines, and carry on. A snippet the runner refuses (it rejects writes, raw SQL, outside calls, job enqueues, and printing personal fields) gets rewritten, never worked around. Without a runner, the engineer runs every snippet and reports back: hand over read-only snippets and wait. Either way:
 
 - Write **one or more read-only snippets** that prove or disprove the hypothesis. Prefer **several small, focused snippets** over one big one when there are distinct things to confirm (does the record exist? what state is it in? what related records hang off it? does the guard condition actually hold?).
 - Snippets must be **strictly read-only** — only queries, reads, and `puts`. No `update`/`create`/`destroy`/`save`/`!` mutators, no service-object calls with side effects, no writes of any kind. If you need a write to learn something, you're doing it wrong — find a read that answers it.
 - **Make each snippet complete — don't offload lookups to the engineer.** Bake in every value you can derive: pull IDs, group numbers, and dates straight from the ticket; reuse values the engineer already reported from an earlier snippet; and chain lookups inside one snippet (find the record, then read its associations in the same script) instead of asking for an intermediate value. A snippet should be runnable as-is. Only leave a `# fill in` placeholder for a value that genuinely isn't known yet and can't be derived — and when that happens, prefer making a first read-only snippet that *discovers* it over asking the engineer to supply it. (This is the opposite of the generic runbook files, which keep `var = nil # fill in` because they're reusable and PHI-safe — here you're instantiating for one real ticket.)
 - **One snippet at a time when they chain.** If a later check needs a value from an earlier check's output, send them sequentially: give the first, wait for the reported output, then give the next with that value baked in. Only batch snippets together when they're independent (none consumes another's output).
-- Give **clearly-labeled `puts` output** so the reported result is unambiguous.
-- **Snippets go inline in the reply**, one code block per round. Do not move them to a linked file; a linked file is only for member identifiers on production tickets.
-- **State up front what result confirms vs. refutes the hypothesis**, so the engineer's report back is decisive. Phrase it as "run this and tell me X" — never "let me check."
-- **Wait for the reported output.** Only proceed to a proposal once the read-back confirms the hypothesis. If it refutes it, revise and validate again — loop here as many times as needed. Never present a data-change fix built on an unconfirmed hypothesis.
+- Give **clearly-labeled `puts` output** so the reported result is unambiguous. With a runner, every line you need starts with `OUT ` and holds counts, booleans and IDs; IDs to feed into another app's snippet go on `PAYLOAD ` lines, which land in a file instead of the transcript.
+- **Without a runner, snippets go inline in the reply**, one code block per round. Do not move them to a linked file; a linked file is only for member identifiers on production tickets.
+- **State up front what result confirms vs. refutes the hypothesis**, so the report back is decisive. Handing over, phrase it as "run this and tell me X" — never "let me check."
+- **Wait for the output.** Only proceed to a proposal once the read-back confirms the hypothesis. If it refutes it, revise and validate again — loop here as many times as needed. Never present a data-change fix built on an unconfirmed hypothesis.
 
 This gate applies hardest to **ops data changes** and **data investigations**, but validate before any bug fix that would touch data too. Pure "here's where the code is" answers with no data change are the only thing that can skip it.
 
@@ -82,7 +87,7 @@ Only after the validation gate (Phase 1d) has confirmed the hypothesis.
 
 **Then go only as deep as the moment needs:**
 
-- If the fix is a **data change**, hand over the read-only validation snippet(s) from Phase 1d (the human runs them), then the fix script — keep the framing plain even though the snippet itself is technical.
+- If the fix is a **data change**, write the fix script with `APPLY = false` at the top and every write behind `if APPLY`, printing what it would change. With a runner, run it in preview mode yourself and report what it would change; then hand over the write command `consoles.md` names for it (the engineer approves at their terminal), or the same script with `APPLY = true` to paste when there is none. Without one, hand over the read-only validation snippet(s) from Phase 1d (the human runs them), then the fix script. Keep the framing plain even though the script itself is technical.
 - **Offer the technical breakdown; don't dump it.** Close with a one-liner inviting expansion — e.g. *"Say the word for root cause, exact code paths, the console script, prior tickets, or who to loop in."* Expand a section only when asked, or when it's genuinely needed to execute the fix.
 
 Keep this depth **ready on request** (only applicable ones — don't pad with "None found"):
@@ -102,7 +107,7 @@ Keep this depth **ready on request** (only applicable ones — don't pad with "N
 
 - **GitHub access: MCP first, `gh` as fallback.** Use the GitHub MCP tools (`mcp__GitHub__*`) for reading PRs, issues, files, reviews, and comments and for posting comments and reviews. They run inside the agent's process, so the shell sandbox, its TLS proxy, and the keychain never get in the way. Fall back to the `gh` command only when the MCP is not connected yet (it starts through npx and can lag at session start); `gh` is excluded from the sandbox, so it works without a retry. Pushing local commits is always plain `git`; the MCP cannot push a branch.
 - **Lead concise and impact-first; go deep on demand.** Open with plain-language impact/UX and a recommendation an on-call engineer can act on in seconds. Keep root cause, code paths, scripts, and prior art ready but offer them rather than dumping them. Technical depth is available, not absent.
-- **Confirm the hypothesis with read-only snippets before recommending any data change (Phase 1d) — this is non-negotiable.** Assume the engineer runs every snippet and reports back; you never run them yourself. Share read-only checks, wait for the output, then propose.
+- **Confirm the hypothesis with read-only snippets before recommending any data change (Phase 1d) — this is non-negotiable.** Run them through the console runner when there is one; otherwise the engineer runs them and reports back. You never run a write: the fix script goes to the engineer.
 - Be specific — exact files, line numbers, methods.
 - Don't propose changes to code you haven't read.
 - If ambiguous, list the most likely interpretations and investigate the top one.
@@ -112,7 +117,7 @@ Keep this depth **ready on request** (only applicable ones — don't pad with "N
 
 ## Next
 
-Hand the analysis to the engineer for review. Then close with two things, in this order:
+Hand the analysis to the engineer for review. When `--unattended`, the analysis is: the three-part summary, what each snippet showed (its `OUT ` lines, briefly), the fix script ready to run or the self-service path, and a numbered list of anything you would have asked mid-run. Then close with two things, in this order:
 
 1. **A paste-ready reply draft.** Two to four sentences in Devin's voice for the channel the ticket came from (Slack thread or Jira comment): impact first, framed as a question where the finding admits one, nothing about the fix mechanism, no programming plumbing, no em dashes. Put it in its own code block with no preamble so it can be copied as-is. Devin edits and sends it himself; do not post it.
 2. **One line:** `Say "capture" and I will write the runbook entry.`
