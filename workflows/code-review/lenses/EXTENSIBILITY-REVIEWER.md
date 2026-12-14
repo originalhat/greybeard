@@ -99,6 +99,8 @@ Ask: "If we need to add a new [type/variant/format/handler], how many files chan
 - **2-3 files**: Acceptable, some registration needed
 - **4+ files**: Likely an extensibility problem
 
+Count it for real. For a new status, kind or enum value the diff adds, grep the app (server and client) for the other values of the same enum and count the files that branch on them. Ten files for one new value means the variant has no single owner: name the files, and say what object would own the behavior. The same applies to a list kept in parallel in two languages or two files (a server list and a client list), which one side forgets.
+
 ## When NOT to Flag
 
 - Simple code that's unlikely to need extension

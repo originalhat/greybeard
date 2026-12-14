@@ -31,6 +31,10 @@ Detect misplaced business logic and layer responsibility violations that hurt te
 - HTTP/request details leaking into services
 - Presentation concerns in domain models
 - Business rules in background job classes (should call domain)
+- Side effects in model callbacks: `after_create` / `after_commit` that send member email, enqueue jobs, create tasks or call another system. Every code path that creates the row (importers, consoles, scripts) now fires them, and transactions get reshaped around callback timing.
+- Display classes (presenters, serializers, view models) that compute what is owed, which payments count, or when a line is denied. The next screen or job that needs the number has nothing to call and writes another copy.
+- An external call (HTTP, mail, queue publish) inside a database transaction or row lock
+- A query object or model that calls back into a presenter to finish its own loading
 
 ### Duplication Signals
 - Same conditional in multiple controllers
@@ -96,7 +100,7 @@ If yes → logic is in the wrong place.
 
 ## Severity
 
-- **HIGH**: Business logic in controllers that's duplicated or hard to test
+- **HIGH**: Business logic in controllers that's duplicated or hard to test; a rule about money, eligibility or member messaging in the wrong layer. "One caller today" does not lower these: the next screen or job writes its own copy.
 - **MEDIUM**: Logic in slightly wrong layer but still testable
 - **LOW**: Minor organizational issues, stylistic concerns
 
