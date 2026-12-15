@@ -8,9 +8,9 @@ A JIRA ER ticket ID (e.g. `ER-1477`), or a free-text problem description. Option
 
 `--unattended` means a watcher started this thread and nobody reads it until the turn ends. Don't stop to ask anything: work all the way to a proposal, and put what you'd have asked in the closing list (see Next). It needs a console runner (below); without one, do everything up to the first snippet and end there.
 
-**Console runner.** `$GREYBEARD_DATA/overlays/consoles.md`, when it exists, names a command that runs a read-only snippet against an app's production console and prints only its `OUT ` lines, a preview mode for fix scripts, a write command that runs only with the engineer's approval, and a fallback command that prints a ticket when the Jira fetch fails. Read it before Phase 1d. With a runner for the ticket's app you run the read-only snippets yourself; without one the engineer runs them.
+**Console runner.** `$GREYBEARD_DATA/overlays/consoles.md`, when it exists, names a command that runs a read-only snippet against an app's production console and prints only its `OUT ` lines, a preview mode for fix scripts, a write command that runs only with the engineer's approval, and ticket commands that print a ticket (with its attachments), search tickets, post a comment and mark a ticket done. Read it before Phase 1d. With a runner for the ticket's app you run the read-only snippets yourself; without one the engineer runs them.
 
-Fetch JIRA tickets with `mcp__atlassian__getJiraIssue` using the Jira cloud from `$GREYBEARD_DATA/overlays/trackers.md` as `cloudId`, `responseContentFormat: "adf"`, and `"fields": ["attachment", "comment"]`. The on-call project key is in the same file (`ER` in the examples here). Use ADF format to avoid inline image errors. If the fetch fails, use the ticket fallback command from `consoles.md` when there is one; otherwise, or if the input already contains a description, proceed with what's available.
+Fetch JIRA tickets with `mcp__atlassian__getJiraIssue` using the Jira cloud from `$GREYBEARD_DATA/overlays/trackers.md` as `cloudId`, `responseContentFormat: "adf"`, and `"fields": ["attachment", "comment"]`. The on-call project key is in the same file (`ER` in the examples here). Use ADF format to avoid inline image errors. If the fetch fails or the connector isn't available, use the ticket commands from `consoles.md` when there are any; otherwise, or if the input already contains a description, proceed with what's available.
 
 For relevant attachments (CSVs, spreadsheets, logs), download with:
 
@@ -131,8 +131,8 @@ Keep this depth **ready on request** (only applicable ones — don't pad with "N
 
 Hand the analysis to the engineer for review. When `--unattended`, the analysis is: the three-part summary, what each snippet showed (its `OUT ` lines, briefly), the proposed fix with what its preview would change and its approval code (ending with a plain request to approve it) or the self-service path, and a numbered list of anything you would have asked mid-run. Then close with two things, in this order:
 
-1. **A paste-ready reply draft.** Two to four sentences in Devin's voice for the channel the ticket came from (Slack thread or Jira comment): impact first, framed as a question where the finding admits one, nothing about the fix mechanism, no programming plumbing, no em dashes. Put it in its own code block with no preamble so it can be copied as-is. Devin edits and sends it himself; do not post it.
-2. **One line:** `Say "capture" and I will write the runbook entry.`
+1. **A paste-ready reply draft.** Two to four sentences in Devin's voice for the channel the ticket came from (Slack thread or Jira comment): impact first, framed as a question where the finding admits one, nothing about the fix mechanism, no programming plumbing, no em dashes. Put it in its own code block with no preamble so it can be copied as-is. Don't post it until Devin says "close" (see Close).
+2. **One line:** `Say "close" to post the reply, mark the ticket Done, capture it and file the bug.` Leave out "and file the bug" when Bugs surfaced is empty.
 
 Do not offer `publish` here. Mention it only when Devin asks to put the analysis on the ticket.
 
@@ -140,6 +140,17 @@ Do not offer `publish` here. Mention it only when Devin asks to put the analysis
 
 1. **One line:** the bucket and why, naming the criterion or pattern from `intake.md` it matched, and the closest calibration ticket if one fits.
 2. **The quick answer,** only when `intake.md` allows one for the bucket: the number, its definition and source, and its caveats.
-3. **A paste-ready redirect comment** in its own code block, with no preamble, in the tone `intake.md` sets: thank them, say where the request goes with the link, say what would bring it back to on-call, and say the ticket will be closed. Don't post it and don't close the ticket.
+3. **A paste-ready redirect comment** in its own code block, with no preamble, in the tone `intake.md` sets: thank them, say where the request goes with the link, say what would bring it back to on-call, and say the ticket will be closed. Don't post it or close the ticket before "close".
 
-No capture line follows a redirect.
+Then one line: `Say "close" to post the redirect and mark the ticket Done.` No capture follows a redirect.
+
+## Close
+
+"close" in the thread is the engineer's go-ahead for every step below, using the reply or redirect as last drafted or as edited in the thread since. Post nothing before it.
+
+1. **Post the reply** as a comment on the ticket: the ticket command's comment from `consoles.md` (write the text to a file under `$TMPDIR` first), otherwise the Atlassian connector. When the draft was for a Slack thread, skip this and say so.
+2. **Mark the ticket Done**, the same way.
+3. **Capture** (`pipeline/03-capture.md`), unless this was a redirect.
+4. **File the bugs** listed under Bugs surfaced in the On-call bugs project, deduping first as in Phase 3e. Naming them in the analysis was the confirmation Phase 3e asks for; when a bug's draft changes materially from what the analysis said, show it and wait.
+
+End with one short list: the comment link, the ticket's new status, the capture commit, and each bug's identifier. A triage thread leaves nothing for `tidy`; archiving the thread is enough.
