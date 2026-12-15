@@ -20,12 +20,24 @@ curl -s -L -u "$ATLASSIAN_EMAIL:$ATLASSIAN_API_TOKEN" "<attachment_content_url>"
 
 **Prior analysis.** A previous run may have attached its analysis to the ticket as `ER-<TICKET-ID>.md` (via `publish`). If the ticket's attachment list contains such a file, download and read it **first** — it is the cross-engineer source of truth. Also check `audit/{YYYY}/{MM}/<TICKET-ID>.md` in the data dir for a prior PHI-free audit entry.
 
+**Intake rules.** `$GREYBEARD_DATA/overlays/intake.md`, when it exists, says which requests belong in the on-call queue and where the rest go: the buckets, the destination for each redirect, calibration tickets and the tone of a redirect comment. Read it before Phase 0. Without it, skip Phase 0 and triage every ticket.
+
 ## Steps
+
+### Phase 0 — Fit check
+
+Fetch the ticket and read any prior analysis first. Then decide whether the ticket belongs in on-call at all, before any repo pull, code search or snippet.
+
+- **Sort it into one bucket** from `intake.md`. Judge by what the ticket asks for, not how it is worded.
+- **A named failure is always triaged.** If the ticket names a specific thing that was supposed to happen and didn't (a record that never arrived, an action that errored, a payment that didn't go out), triage it, even when it is phrased as a check-in or a question.
+- **When unsure, triage.** A redirect needs a clear fit. A mixed ticket (a real failure plus a feature ask) is triaged for the failure, and the closing comment redirects the rest of the ask.
+- **Fits on-call:** go on to Phase 1a. If it meets a top-priority criterion in `intake.md`, say so on the first line of the analysis.
+- **Doesn't fit:** stop here. No code search and no snippets, unless `intake.md` allows a quick answer for that bucket, and then only within the limits it sets. Output the redirect (see Next).
 
 ### Phase 1a — Gather context (parallelize)
 
 Run in parallel — they are independent:
-- **Fetch the ticket** from JIRA.
+- **Fetch the ticket** from JIRA, if Phase 0 didn't.
 - **Pull latest** on the target repo clone: `git -C "${GREYBEARD_DATA:-$HOME/.greybeard-data}/sources/{repo}" fetch origin && git -C "${GREYBEARD_DATA:-$HOME/.greybeard-data}/sources/{repo}" checkout main && git -C "${GREYBEARD_DATA:-$HOME/.greybeard-data}/sources/{repo}" pull`.
 - **Read the runbook INDEX** at `$GREYBEARD_DATA/output/on-call/runbooks/{repo}/INDEX.md`.
 
@@ -123,3 +135,11 @@ Hand the analysis to the engineer for review. When `--unattended`, the analysis 
 2. **One line:** `Say "capture" and I will write the runbook entry.`
 
 Do not offer `publish` here. Mention it only when Devin asks to put the analysis on the ticket.
+
+**When Phase 0 redirects the ticket,** the whole output is short:
+
+1. **One line:** the bucket and why, naming the criterion or pattern from `intake.md` it matched, and the closest calibration ticket if one fits.
+2. **The quick answer,** only when `intake.md` allows one for the bucket: the number, its definition and source, and its caveats.
+3. **A paste-ready redirect comment** in its own code block, with no preamble, in the tone `intake.md` sets: thank them, say where the request goes with the link, say what would bring it back to on-call, and say the ticket will be closed. Don't post it and don't close the ticket.
+
+No capture line follows a redirect.
