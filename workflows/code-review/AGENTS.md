@@ -68,6 +68,17 @@ For each failure, in order:
 4. **Post on approval** as an inline PR review comment, anchored at the `file:line` held from step 8, with the PR's head SHA as `commit_id`. Use the GitHub MCP review-comment tool and print the `html_url` from its response; when the response carries none, read it back with the MCP PR-comments tool (`pull_request_read`, review comments), not `gh`. `gh api repos/{owner}/{repo}/pulls/{n}/comments` is the fallback only when the MCP is not connected, and then as a standalone command: inside a `cd … &&`, a pipe, or `$(…)` it stays in the sandbox and fails.
 5. **Move to the next** finding without waiting for a nudge.
 6. **When every failure has been posted or skipped, offer one line:** `Say approve to submit an Approve review with a 👍 body, or done to stop.` On approve, submit an Approve review with body `👍` via the GitHub MCP review tool (fallback: `gh pr review {n} --approve --body "👍"`) and print the URL from its response, or read it back with the MCP reviews tool. Nothing else in the body unless the user gives their own text.
+**`--approve-if-clean`** (with `--interactive`; a person who starts a review by hand does not get it, an unattended launcher such as pr-watch passes it). The person who set it up has already said to approve a clean PR, so skip the offer in step 6 and submit the Approve review, with body `👍`, when all of these hold, and otherwise fall back to the normal loop and say which one failed:
+
+- the report has no failures and no nits (pre-existing findings do not count, they are not asks of this PR),
+- there is no `## Data check`, since an unrun falsifier is an unanswered question,
+- the PR-RISK verdict is `SELF-MERGE` or `SELF-MERGE WITH GUARDRAIL`, never `GET A REVIEWER`,
+- every lens ran and the run record was written, so a lens that errored or timed out is not a pass,
+- the PR author is not the signed-in user (GitHub refuses it anyway),
+- the PR's head SHA still equals the one reviewed. Submit with that SHA as `commit_id` (`gh api repos/{owner}/{repo}/pulls/{n}/reviews -f event=APPROVE -f body=👍 -f commit_id={sha}`, run as a standalone command), and if the head moved, do not approve; say so.
+
+Append `approved clean at {sha}: {html_url}` to the run record under `## Interactive`.
+
 7. **When the author replies, test the reply before answering it.** Fetch the thread with the GitHub MCP PR-comments tool (fallback: `gh api repos/{owner}/{repo}/pulls/{n}/comments`) and read the `in_reply_to_id` chain. Author replies come in four shapes, and each has its own test:
    - *"That is pre-existing"* or *"that is out of scope."* Go find the recovery path or the prior behavior in the repo. If it is there, concede in one line and stop. Do not restate the conceded point in softer words.
    - *"The other thing is wrong, not this."* Work out which rule is authoritative, the same way step 8b does. If the author is right, the finding inverts rather than disappears: the inconsistency is real, it points at the code they named, and it becomes a follow-up instead of a change to this PR.
