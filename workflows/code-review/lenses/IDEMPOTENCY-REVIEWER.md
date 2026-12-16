@@ -30,6 +30,7 @@ A job is idempotent if running it twice with the same arguments produces the sam
 - Race conditions when multiple jobs update same record
 
 ### Endpoints Another System Calls
+Required step, not a scan: for every place the endpoint can hit a uniqueness clash (each `rescue RecordNotUnique`, each `:taken` check, each pre-check query), write one line: which records could hold the key (the caller's own record after a retry or a race, or a different record), and what the code returns for each. Read the branches in the order they run: a check for "taken" that runs before the same-record lookup answers the caller's own retry with the error.
 - A create or update that hits a uniqueness clash (a unique index, a `:taken` validation, `RecordNotUnique`) checks **who holds the key** before it returns an error. When the caller's own record holds it (a retry after a timeout, two requests that raced), return that record as a success. Only a different record holding it is a conflict.
 - The same request sent twice gets the same answer, not "created" and then "already exists".
 - An update that sets a value the record already has is a no-op, not a clash with itself.
