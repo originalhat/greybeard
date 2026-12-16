@@ -53,7 +53,22 @@ Risk: GET A REVIEWER · pricing owner
   Lower it: ship the factor behind a flag that starts off, and check one renewal by hand.
 ```
 
-Print the `## ⚠️ Nits` heading only when there is at least one nit, the `## Pre-Existing` heading only when at least one finding was pre-existing, and the `## Data check` heading only when a falsifier needs production data that the code and Datadog cannot supply (step 8b, **Data hunch**). The snippet is the only code block a report may hold. If nothing failed, nothing was nitted, and nothing was pre-existing, the tally line plus `Cross-repo:` and the closing offer is the entire report. Do not pad it.
+Saturation prints after the Risk block and before the tally, whenever step 3b produced a gauge. Print the script's output unchanged in a code block, because the bars only line up in a fixed-width font. Do not redraw, trim, reorder or reword it, and do not add a sentence that interprets it. It shows how much change the product area took in the last 30 days against a limit a person pinned (`│`), where the usual pace sits now (`┊`), and whether this change crosses the limit. It is not a finding: no failure, nit or tally refers to it. Leave the block out when there is no gauge.
+
+```
+Saturation · {repo} · 30 days to 2026-06-30, with this change
+Each bar fills to its limit at │, pinned from 1.5x the median 30 days from 2026-01-01 to 2026-04-30 (4 windows). ┊ marks the usual 30 days over the 150 days before.
+
+changes          ██████████████████┊█│████         48 / 40   usual 37    over, crossed by this change
+active domains   ██████████████┊░░░░░│              6 / 8    usual 6
+new directories  █████████┊░░░░░░░░░░│              2 / 4    usual 2     +1 from this change
+billing          ████████████████████│████┊█████    9 / 6    usual 7.5   over · 4 authors, one new with this change, crowded
+
+Over the limit: changes, billing.
+Usual pace is past the pinned limit: billing.
+```
+
+Print the `## ⚠️ Nits` heading only when there is at least one nit, the `## Pre-Existing` heading only when at least one finding was pre-existing, and the `## Data check` heading only when a falsifier needs production data that the code and Datadog cannot supply (step 8b, **Data hunch**). The saturation gauge and the snippet are the only code blocks a report may hold. If nothing failed, nothing was nitted, and nothing was pre-existing, the tally line plus `Cross-repo:` and the closing offer is the entire report. Do not pad it.
 
 ## Worked example
 
