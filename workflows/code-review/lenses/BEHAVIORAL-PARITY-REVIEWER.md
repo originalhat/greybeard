@@ -6,6 +6,8 @@ When a change adds a **second implementation of existing behavior** — a rewrit
 
 The diff adds a class/method duplicating logic that already exists; puts old and new behind a flag or env check; replaces a per-row loop with a set-based or vectorized equivalent; or moves logic between services/languages.
 
+It also applies when the diff adds a **new kind of user or record next to an existing one** (dependents next to subscribers, a new plan type, a new role) and branches on it: `return if dependent?`, `unless subscriber?`, `if new_plan?`. The existing kind is the reference implementation.
+
 ## Method
 
 1. **Name the reference implementation** — the exact path being replaced. If the PR doesn't say, find it; you cannot review parity against an unnamed baseline.
@@ -38,6 +40,9 @@ Trimming, casing, truncation, and phone/date/number parsing must match field-for
 
 ### Error Surface
 Same exception classes reaching the same callers, same logging/alerting, same transient-vs-permanent retry classification. Converting a raise into a return value changes the caller's control flow even when the data is identical — see `JOB-CONFIGURATION`.
+
+### Segment Carve-Outs
+For a new kind of user or record, list every place the diff makes it behave differently from the existing kind: an automation skipped, a message not sent, an alert added, a limit changed. Match each one to a requirement in the ticket. A difference that no requirement states is a finding (`ask`): the default for a new segment is the existing segment's behavior. A ticket's implementation notes ("skip or reword") are not a requirement. Check the premise a note gives (does the reply text really mention providers?) before taking the option that differs. On care_platform #1277 the new kind of patient's care requests skipped the automatic first reply because a ticket note said the reply mentioned providers; it did not, and the product owner had to restore it.
 
 ### Flag Rollout
 - Default off, with the flag checked **per invocation** so it works as a kill switch (not memoized at boot or in a constant).
