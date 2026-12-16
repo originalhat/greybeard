@@ -37,6 +37,11 @@ bb browser-automation run <id> --script 'const p = await browser.getPage("main")
 | Console errors | `p.on("console", m => m.type() === "error" && errors.push(m.text()))`, then return `errors` after the action |
 | Back, forward, reload | `p.goBack()`, `p.goForward()`, `p.reload()` |
 | Second tab | `const q = await browser.getPage("second")` |
+| One element's screenshot | `const el = await p.$("#id"); await el.screenshot({path: "<absolute path>.png"})` |
+
+This is Puppeteer, not Playwright. `p.setViewportSize` and `p.locator(...).screenshot` do not exist; use `p.setViewport` and `p.$(selector)`. When a call fails with "is not a function", look up the Puppeteer name before retrying.
+
+`run --json` returns `{"text", "images", "exitCode", "hostId"}`. `text` is the script's return value as a JSON string, so decode it a second time (`jq -r .text | jq .`).
 
 ### Screenshots
 
