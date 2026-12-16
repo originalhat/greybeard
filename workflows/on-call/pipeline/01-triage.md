@@ -131,7 +131,7 @@ Keep this depth **ready on request** (only applicable ones — don't pad with "N
 
 Hand the analysis to the engineer for review. When `--unattended`, the analysis is: the three-part summary, what each snippet showed (its `OUT ` lines, briefly), the proposed fix with what its preview would change and its approval code (ending with a plain request to approve it) or the self-service path, and a numbered list of anything you would have asked mid-run. Then close with two things, in this order:
 
-1. **A paste-ready reply draft.** Two to four sentences in Devin's voice for the channel the ticket came from (Slack thread or Jira comment): impact first, framed as a question where the finding admits one, nothing about the fix mechanism, no programming plumbing, no em dashes. Put it in its own code block with no preamble so it can be copied as-is. Don't post it until Devin says "close" (see Close).
+1. **A paste-ready reply draft.** Two to four sentences in Devin's voice for the channel the ticket came from (Slack thread or Jira comment): impact first, written to conclude the ticket so it needs no answer back: raise anything the reporter may want to know, then say where to go if more is needed (reply here or open a new ticket). Ask a question only when the ticket cannot be resolved without the answer. Nothing about the fix mechanism, no programming plumbing, no em dashes. Put it in its own code block with no preamble so it can be copied as-is. Don't post it until Devin says "close" (see Close).
 2. **One line:** `Say "close" to post the reply, mark the ticket Done, capture it and file the bug.` Leave out "and file the bug" when Bugs surfaced is empty.
 
 Do not offer `publish` here. Mention it only when Devin asks to put the analysis on the ticket.
