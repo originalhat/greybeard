@@ -14,7 +14,7 @@ review <branch-name> in <repo-name>
 3. Evaluate the diff against each applicable lens in parallel, plus team context
 4. Fact-check every finding, and the PR description's premises, against the actual codebase
 5. Check integration points in related repos for breaking changes
-6. Report: a pass/fail/nit tally, numbered failures each with a one-sentence fix, nits as one line each, and pre-existing issues set apart
+6. Report: a saturation gauge (how much change the product area took in the last 30 days, as bars against a limit, and whether this change crosses one), then a pass/fail/nit tally, numbered failures each with a one-sentence fix, nits as one line each, and pre-existing issues set apart
 
 Each review writes a run record to `$GREYBEARD_DATA/output/code-review/{repo}/runs/`.
 

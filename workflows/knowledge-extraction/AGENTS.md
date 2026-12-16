@@ -9,6 +9,7 @@ knowledge-extraction/
 ├── AGENTS.md                  ← You are here
 ├── HARVEST.md                 ← Domain knowledge from bb threads (run by tidy)
 ├── scripts/domain-context.py  ← The rules, open questions and terms for a set of files (tests in scripts/test/)
+├── scripts/domain-load.py     ← How much change each domain took per month: breadth and crowding (tests in scripts/test/)
 ├── pipeline/
 │   ├── 01-crawler.md          ← Phase 1: Structural mapping
 │   ├── 02-extractor.md        ← Phase 2: Business logic extraction
@@ -136,6 +137,67 @@ python3 ${GREYBEARD_ROOT}/workflows/knowledge-extraction/scripts/domain-context.
 It prints the rules whose `Location` names those files (without their evidence), the open questions whose code location names them, the glossary terms used in them, how many commits touched each file since extraction, and, for each rule with a symbol anchor, where that symbol is now or `Stale?` when it's gone. Paths match exactly, by trailing part (`stedi_plan_file_generator.rb`), by directory (`domains/claims/`), or by glob. `--sources` defaults to `$GREYBEARD_DATA/sources/<repo>`; pass the worktree when working in one. It doesn't fetch.
 
 Used by: the code-review `DOMAIN-KNOWLEDGE` lens, `improve` slice scouting, `implement` step 2, and `validate`'s change map.
+
+### How much change a domain is taking: `domain-load.py`
+
+A product area can only take so much change in a period before the result gets fragmented or inconsistent. This script reports the load, month by month, from the domain records and the history of a branch:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/scripts/domain-load.py <repo> [--sources <checkout>] [--ref origin/main] [--since <date>]
+```
+
+It prints two measures:
+
+- **Breadth by month**: changes, authors, active domains (3 or more changes), new directories of product code, files added, and the share of changes that touch a file a different author changed in the 14 days before. Many domains active at once with a jump in new directories means a lot of new product surface is landing together.
+- **Crowding by domain**: for each active domain, its changes, its authors, and the share of the work the top two authors did. `crowded` is 4 or more authors with the top two at half or less: several unrelated efforts in one area. `concentrated` is 10 or more changes with the top two at 80% or more: one effort, such as an epic, which is not a concern by itself.
+
+A change is one first-parent commit on the ref, so a squash merge or a merge commit counts once. A file belongs to the domains whose records name it; a test counts toward the file it tests; a file no record names counts toward the domain that holds most of the recorded files in its directory. A record that mentions a broad directory doesn't claim it unless most recorded files inside are its own. The report says what share of files matched each way, so a thin domain map is visible in the output. Bot changes, lockfiles, schema dumps and vendored code are left out. `--since` defaults to about six months back. It prints counts only, never author names, and it doesn't fetch.
+
+For one pending change, `--change <head>` prints a gauge instead of the monthly tables:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/scripts/domain-load.py <repo> [--sources <checkout>] [--ref origin/main] --change <head>
+```
+
+```
+Saturation · app · 30 days to 2026-06-30, with this change
+Each bar fills to its limit at │, pinned from 1.5x the median 30 days from 2026-01-01 to 2026-04-30 (4 windows). ┊ marks the usual 30 days over the 150 days before.
+
+changes          ██████████████████┊█│████         48 / 40   usual 37    over, crossed by this change
+active domains   ██████████████┊░░░░░│              6 / 8    usual 6
+new directories  █████████┊░░░░░░░░░░│              2 / 4    usual 2     +1 from this change
+billing          ████████████████████│████┊█████    9 / 6    usual 7.5   over · 4 authors, one new with this change, crowded
+
+Over the limit: changes, billing.
+Usual pace is past the pinned limit: billing.
+```
+
+The window is the 30 days up to the latest commit on the ref, and the change is the diff `<ref>...<head>` counted as one more change by the author of `<head>`. There is a row for the whole app's changes, active domains and new directories, and a row for each domain the change touches. `crossed by this change` means the measure was at or under its limit before this change. The code-review pipeline prints this gauge in every report (step 3b).
+
+Each row has two marks:
+
+- **The limit (`│`) is pinned.** A person sets it in `$GREYBEARD_DATA/overlays/saturation/<repo>.json` and it stays there until a person changes it. A limit that followed recent history would rise every time the team went over it, and a sustained overload would read as normal.
+- **The usual pace (`┊`) rolls.** It is the median of the five 30-day windows before this one. When it sits past the limit, the closing line `Usual pace is past the pinned limit: …` says the pace the limit was set against is no longer the pace the team works at. That is the moment to decide on purpose: slow down, or raise the limit because the area has taken the change well.
+
+A measure with no pinned limit uses 1.5 times the usual, never below 1 change, 1 active domain, 2 new directories, or 3 changes in a domain, and its row says `rolling limit`. A repo with less than 30 days of earlier history has no usual pace, and a row with no limit of either kind prints its count alone.
+
+`--propose-limits <start>..<end>` prints the content for the limits file from a period you choose as calm: 1.5 times the median 30-day window in it, with the same floors, for the app and every recorded domain.
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/scripts/domain-load.py <repo> --propose-limits 2026-01-01..2026-04-30 > "$GREYBEARD_DATA/overlays/saturation/<repo>.json"
+```
+
+```json
+{
+  "basis": "1.5x the median 30 days from 2026-01-01 to 2026-04-30 (4 windows)",
+  "app": { "changes": 40, "active domains": 8, "new directories": 4 },
+  "domains": { "billing": 6, "scheduling": 3 }
+}
+```
+
+`basis` is free text the gauge prints, so say where a number came from when you edit one by hand. The 1.5 is a starting guess, not a measured capacity: change a limit when what happened after a busy month says it was wrong. Only a person edits this file; no workflow rewrites it.
+
+The numbers say where to look, not what is wrong. When a month or a domain stands out, read the surfaces that landed in it side by side for the same job done two ways.
 
 ### Incremental Extraction (Catch-Up)
 

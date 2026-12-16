@@ -32,4 +32,6 @@ In `$GREYBEARD_DATA/output/knowledge-extraction/{repo}/`:
 
 `scripts/domain-context.py <repo> <files>` prints only the rules, open questions, and terms for a set of files, flags rules whose anchored code is gone, and counts commits since extraction. It feeds the review's `Domain Knowledge` lens, improve's slice scouting, implement's investigation, and validate's change map.
 
+`scripts/domain-load.py <repo>` reports how much change each domain took per month: how many domains were active and how much new product code appeared (breadth), and how many authors worked in each domain and whether one effort or several did the work (crowding). With `--change <head>` it draws a saturation gauge for one pending change: the last 30 days as bars against limits a person pinned in `$GREYBEARD_DATA/overlays/saturation/<repo>.json`, with a second mark at the usual pace. The code review prints it at the top of its report.
+
 Full agent instructions: [`AGENTS.md`](AGENTS.md).

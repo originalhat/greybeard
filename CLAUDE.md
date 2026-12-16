@@ -12,6 +12,7 @@ $GREYBEARD_DATA/
 │   └── {repo}/
 ├── overlays/code-review/            # Private team lenses/ and context/ the review also runs; README.md says where they came from
 ├── overlays/trackers.md             # The team's Jira cloud and project key, Linear team and project IDs, labels
+├── overlays/saturation/{repo}.json  # Pinned limits for the saturation gauge, set and changed only by a person
 └── output/                           # Workflow output
     ├── knowledge-extraction/{repo}/  # Domain records, language, questions
     ├── security-testing/{repo}/      # Scan results, security reports
@@ -85,7 +86,7 @@ greybeard/
 │   │   └── templates/           # Report and run record
 │   ├── knowledge-extraction/    # Business logic documentation pipeline
 │   │   ├── pipeline/            # 5-phase extraction process
-│   │   ├── scripts/             # domain-context.py: rules, open questions and terms for a set of files (tests in scripts/test/)
+│   │   ├── scripts/             # domain-context.py: rules, open questions and terms for a set of files; domain-load.py: how much change each domain took per month, breadth and crowding, the saturation gauge for one change, and proposed limits from a calm period (tests in scripts/test/)
 │   │   └── templates/           # Output templates
 │   ├── security-testing/        # Security vulnerability scanning
 │   │   ├── pipeline/            # 3-phase scan process
@@ -146,7 +147,7 @@ The leading word routes the request to a workflow. Match on it directly.
 `review` and `triage` are the two single-word entry points: **`review` always means code review** (of a GitHub PR or branch), and **`triage` always means on-call** (of a JIRA ticket). On-call's other phases keep the `on-call` prefix (`on-call publish/capture/curate/sync`); bare `triage` is the shorthand for starting one. `review --fix` and `review --interactive` stay under the `review` verb because they're the same evaluation with a loop bolted on, not a different concern.
 
 ### Code Review
-Reviews code changes against technical lenses and team-specific context. `review <github PR URL>` or `review <branch-name> in <repo-name>`. Diffs against `origin/main`, reads the target repo's own `CLAUDE.md` docs, evaluates lenses + context, fact-checks findings and the PR description's premises, cross-repo analysis, reports an impact-first tally. Private team lenses and context that must not live in this public repo are plain files in `$GREYBEARD_DATA/overlays/code-review/`. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/code-review/AGENTS.md`.
+Reviews code changes against technical lenses and team-specific context. `review <github PR URL>` or `review <branch-name> in <repo-name>`. Diffs against `origin/main`, reads the target repo's own `CLAUDE.md` docs, evaluates lenses + context, fact-checks findings and the PR description's premises, cross-repo analysis, reports an impact-first tally. The report opens with a saturation gauge from `knowledge-extraction/scripts/domain-load.py --change HEAD`: the last 30 days of change in the app and in each domain the diff touches, as bars against limits a person pinned in `$GREYBEARD_DATA/overlays/saturation/{repo}.json`, with a second mark at the usual pace, and whether this change crosses a limit. It is context, never a finding. Private team lenses and context that must not live in this public repo are plain files in `$GREYBEARD_DATA/overlays/code-review/`. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/code-review/AGENTS.md`.
 
 ### Code Review — Auto-Fix Mode
 Runs the same lenses and context as `review`, but instead of stopping at a report, classifies findings, auto-applies the safe ones, commits them separately from the author's original commits, and re-reviews with a fresh pass — looping (bounded) until nothing auto-fixable remains or a 3-round cap is hit. A scope check (`code-review/scripts/review-scope.sh`) runs first: a branch already reviewed gets a review of only the commits since (`review --since <sha>`, 2-round cap) unless they are a large share of the branch or touch migrations or config; `--full` forces a full review. Never pushes; never runs against a branch you don't own. `review --fix` / `review --fix <branch-name> in <repo-name>`. Pipeline: `${CLAUDE_PLUGIN_ROOT}/workflows/review-fix/AGENTS.md`.

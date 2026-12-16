@@ -22,6 +22,7 @@ The report is what the author reads and it lives in the thread. This file is wha
 **Skipped lenses:** {LENS (reason), … | none}
 **Overlays:** {overlay lens and context file names | none}
 **Context files:** {context/FOO.md, repo CLAUDE.md paths read in step 4b, or "none"}
+**Saturation:** {the lines after the bars of the step 3b gauge, joined: "Over the limit: …" or "Within every limit.", then "Usual pace is past the pinned limit: …" when printed; or "No limits yet: …" | not available}
 
 ## Findings
 
