@@ -92,8 +92,9 @@ Every post, user drop, reclassification, and concession in this loop is appended
 
 **Voice rules for interactive drafts** (do not restyle). A finding that carries a ready-made comment (an overlay lens's `house_comment`) starts its draft from it, held to these rules:
 
-- One sentence by default: the thing the author should look at, ending in a question mark. Add a second sentence only when the consequence is not obvious from the first. Never three.
-- Framed as a question where the finding admits one — `What happens if…`, `Is it intentional that…`, `Should…`. Lead with a question when the finding is about behavior the author may already have thought through.
+- One sentence by default: the thing the author should look at, ending in a question mark. Add a second sentence only when the consequence is not obvious from the first, or to state what the review confirmed. Never three.
+- Lead with a direct question: the one you actually want answered, about the outcome. `Should a member whose plan ended still be able to book here?`, `What should happen when the file has no rows?`, `Does this run for archived groups too?`
+- Direct, not passive-aggressive. No question that is really an accusation (`Is it intentional that…`, `Was this meant to…`, `Did you consider…`, `Won't this…`, `Wouldn't it be better…`), and no hedges (`just curious`, `I might be missing something, but`, `not sure if`). When the review confirmed the behavior, say so plainly as the second sentence instead of hinting at it: `Should a member whose plan ended still be able to book here? Right now they can.`
 - **Focus on the end-user impact**, not the implementation. What does the clinician / patient / operator experience? Skip the mechanism unless it's needed to make the question land.
 - **Higher level, less programming plumbing.** Name the user-visible symptom before the code path. Don't restate the diff or narrate what the code does.
 - **Do not talk about the fix.** No "consider adding X", no code snippets, no "we should refactor Y". Raise the question; let the author decide.
