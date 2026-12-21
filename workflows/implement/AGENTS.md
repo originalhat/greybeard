@@ -214,6 +214,7 @@ Say ok to keep all of it, a number to change one, or pr to push and open a draft
 
 - Link each screenshot worth opening on its own line, by absolute path, with what it shows: the change's current state first, then any open bug. Never a folder or a glob; leave out superseded shots or mark them `before the fix`.
 - Number decisions, needs and domain questions in one run, so any of them can be answered by number. Leave **Domain questions** out when there are none.
+- When the change touches UI and a person (not a parent agent) asked for it, leave the app running, open the main changed page in the desktop side-panel browser (`workflows/validate/BROWSER.md`) signed in as the test user at the changed state, and say which page is open. A parent agent gets the screenshots only.
 - A kept review failure is never offered as "want a follow-up?". Step 6 either fixed it, listed it under **Decisions I made**, or put it under **Needs you** with what fixing it takes.
 - For a UI change, open its core page in the BB panel before printing the list (`${GREYBEARD_ROOT}/workflows/validate/BROWSER.md`, Hand-off), and say which page it's on. Skip with `--skip-ui`.
 - With `--worktree`: add the worktree path, the app URL, and how to clean up (`bin/worktree-teardown` from the worktree, then `git worktree remove <path>`, plus `git branch -D <branch>` once the branch is merged or abandoned). Don't tear it down; the human uses it to try the change.
