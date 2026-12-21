@@ -5,7 +5,8 @@
 #   Run from inside the target repo checkout when head-sha is omitted.
 #   For a stacked branch, set REVIEW_BASE=origin/<parent> (default origin/main).
 #
-# Exit 0: HEAD is the last reviewed SHA, or has the same branch diff (a clean rebase).
+# Exit 0: HEAD is the last reviewed SHA, or has the same branch diff (a clean rebase),
+#         or adds and removes the same lines from the record's **Base:** (a replay onto a rewritten parent).
 # Exit 1: HEAD is not the last reviewed SHA. Run `review --fix` before pushing.
 # Exit 2: no record for this branch in runs/ or fix-runs/.
 set -euo pipefail
@@ -61,11 +62,27 @@ branch_patch_id() {
   base="$(git merge-base "${REVIEW_BASE:-origin/main}" "$1" 2>/dev/null)" || return 1
   git diff "$base" "$1" | git patch-id --stable | awk '{print $1}'
 }
+# The lines a branch adds and removes, per file, ignoring context lines and line numbers.
+change_id() {
+  git diff --no-color -U0 "$1" "$2" | grep -E '^(diff --git|[+-])' | grep -vE '^(\+\+\+|---) ' | git hash-object --stdin
+}
+record_base() {
+  grep -h -o -E '^\*\*Base:\*\* .*@ *[0-9a-f]{7,40}' "$1" | tail -1 | grep -o -E '[0-9a-f]{7,40}$' || true
+}
 if git cat-file -e "$newest_sha^{commit}" 2>/dev/null; then
   reviewed_pid="$(branch_patch_id "$newest_sha" || true)"
   head_pid="$(branch_patch_id "$head" || true)"
   if [ -n "$reviewed_pid" ] && [ "$reviewed_pid" = "$head_pid" ]; then
     echo "match (same branch diff as the reviewed SHA; rebased or amended message only)"
+    exit 0
+  fi
+  # A stacked branch replayed onto a rewritten parent: compare its own changes from the base the review recorded.
+  reviewed_base="$(record_base "$newest")"
+  head_base="$(git merge-base "${REVIEW_BASE:-origin/main}" "$head" 2>/dev/null || true)"
+  if [ -n "$reviewed_base" ] && [ -n "$head_base" ] \
+    && git merge-base --is-ancestor "$reviewed_base" "$newest_sha" 2>/dev/null \
+    && [ "$(change_id "$reviewed_base" "$newest_sha")" = "$(change_id "$head_base" "$head")" ]; then
+    echo "match (same added and removed lines as the reviewed SHA, from its recorded base; replayed onto a rewritten parent)"
     exit 0
   fi
 fi
