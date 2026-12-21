@@ -90,7 +90,7 @@ Say a number to change an assumption, or run `implement <same input>` without --
 ### 1. Intake
 
 - Resolve the input:
-  - Linear issue → `mcp__Linear__get_issue` for title, description, `gitBranchName`, and attachments. A bare `ABC-123` ID is Linear unless it is an `ER-` ticket or the Linear lookup misses, then try JIRA.
+  - Linear issue → `mcp__Linear__RetrieveEntities` with `entities: [{type: "Issue", id: "<ID>"}]` and `selectByType.Issue`: `identifier, title, description, gitBranchName, status, assignee, parentIssue, project, attachments, comments` (`true` each). Field names differ from the old `get_issue`: `parentIssue` not `parent`, `status` not `state`, Project `milestones` not `projectMilestones`. When unsure of a name, `DescribeEntityTypes` first. A bare `ABC-123` ID is Linear unless it is an `ER-` ticket or the Linear lookup misses, then try JIRA.
   - JIRA ticket → `mcp__atlassian__getJiraIssue` (same pattern as `triage`) for title, description, acceptance criteria, linked issues.
   - GitHub issue → the GitHub MCP issue tool (fallback: `gh issue view {url} --json title,body`).
   - Freeform text → use as-is; if there's no clear, checkable behavior in it, ask before proceeding rather than inventing scope.
@@ -232,7 +232,7 @@ Only when the input was a Linear issue. Runs after step 9, without asking: the t
 - Fill `templates/AGENT-SUMMARY.md` from this run: the closing summary, the design choice and **Not built**, every decision from step 6 and every answer or steer from the human and what prompted it, the tests, the review and validate results, the commits. Write it to `$TMPDIR/<ticket-id>/agent-summary.md`: concurrent threads can share `$TMPDIR`, and a shared path has sent one ticket's summary, half overwritten by another run, to the wrong issue. Before uploading, check that line 1 names this ticket.
 - **PHI-free.** Linear is not a BAA'd system. No member, dependent, or patient names, IDs, DOBs, or production URLs; describe data by shape. Check the file before uploading.
 - Upload with `mcp__Linear__prepare_attachment_upload` (`filename: agent-summary.md`, `contentType: text/markdown`, exact byte size), then `curl -X PUT --data-binary @"$TMPDIR/<ticket-id>/agent-summary.md"` to the signed URL with every returned header verbatim (let the URL's host through the sandbox's network rules, `allowed_domains` in Claude Code; the URL expires in 60 seconds), then `mcp__Linear__create_attachment_from_upload` with title `agent-summary.md`.
-- One summary per issue. If `get_issue`'s attachments already hold an `agent-summary.md` (a resumed run), upload the new one, then `mcp__Linear__delete_attachment` the old one.
+- One summary per issue. If the issue's `attachments` already hold an `agent-summary.md` (a resumed run), upload the new one, then `mcp__Linear__delete_attachment` the old one.
 - If the thread adds commits later (an answer from step 11, fixes after review comments), replace the attachment the same way after the push, so it describes what shipped. Start the new summary from the attachment on the issue, not a file left in `$TMPDIR`.
 - If the Linear MCP is not connected or the upload fails, say so in one line and leave the file path in the closing summary. Never block the rest of the pipeline on it.
 
