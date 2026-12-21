@@ -44,10 +44,10 @@ Run in {CP staging | CP prod | OC prod}{, inside docker}. Read-only. Decides #{N
 Ask for any number for file:line, the call path, and a full fix.
 ```
 
-`PR-RISK` always runs. Print its block between the header and the tally: one line for the verdict and owner, one indented line per high-stakes edge reached (what it reaches, whether a revert undoes the harm, the guardrail or `no guardrail`), the ordinary-risk line, then at most three ways to lower it. 25 words per sentence at most. Omit the edge lines for `SELF-MERGE`.
+`PR-RISK` always runs. Print its block between the header and the tally: one line for the verdict and the area (never a person), one indented line per high-stakes edge reached (what it reaches, whether a revert undoes the harm, the guardrail or `no guardrail`), the ordinary-risk line, then at most three ways to lower it. 25 words per sentence at most. Omit the edge lines for `SELF-MERGE`.
 
 ```
-Risk: GET A REVIEWER · pricing owner
+Risk: GET A REVIEWER · pricing
   Prices: the new factor feeds the rate sheet sent to customers. A revert does not recall sent quotes. No guardrail.
   Ordinary: if wrong, the quote page errors until revert.
   Lower it: ship the factor behind a flag that starts off, and check one renewal by hand.

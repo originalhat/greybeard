@@ -12,7 +12,7 @@ For each thing the diff can get wrong, ask:
 
 ## High-Stakes Edges
 
-When a context file lists the team's own high-stakes edges and their owners, use that list and name the owner. Otherwise use these:
+When a context file lists the team's own high-stakes edges, use that list. Name the area that owns an edge (`pricing`, `eligibility`), never a person; the author picks the reviewer. Otherwise use these:
 
 | Edge | Why a revert does not undo it |
 |------|-------------------------------|
@@ -33,11 +33,11 @@ Everything else is ordinary risk: availability, a failed deploy, a slow page, UI
 4. **Decide.**
    - `SELF-MERGE`: no high-stakes edge reached.
    - `SELF-MERGE WITH GUARDRAIL`: every edge reached has a guardrail the author can confirm in one action.
-   - `GET A REVIEWER`: an edge reached with no guardrail; any sensitive-data or data-destruction change unless it is purely additive and behind a flag that ships off; or a trace you could not finish on a high-stakes path (`unverified reach`). Name the owner when the team's list gives one.
+   - `GET A REVIEWER`: an edge reached with no guardrail; any sensitive-data or data-destruction change unless it is purely additive and behind a flag that ships off; or a trace you could not finish on a high-stakes path (`unverified reach`). Name the area, never a person.
 5. **Offer the cheapest way down.** At most three one-line changes that would lower the verdict: ship the flag off, split the migration into its own PR, add a test that pins the price, send to one customer first.
 
 The PR body is a claim. "No behavior change" on a diff that edits a price calculation still reaches the prices edge.
 
 ## Output
 
-No findings and nothing in the tally. Return the verdict, the owner if any, and per edge reached: what was touched (`file:line`), the path that reaches the edge, the worst case in one sentence, when it happens, whether a revert undoes it, whether it would be silent, and the guardrail or `none`. Add the ordinary-risk line, any unverified reaches, and the ways to lower it. Fact-check only removes a reach whose call path it disproves, then recomputes the verdict. It never lowers a verdict on taste, falsify leaves it alone, and `review-fix` never acts on it.
+No findings and nothing in the tally. Return the verdict, the area if any, and per edge reached: what was touched (`file:line`), the path that reaches the edge, the worst case in one sentence, when it happens, whether a revert undoes it, whether it would be silent, and the guardrail or `none`. Add the ordinary-risk line, any unverified reaches, and the ways to lower it. Fact-check only removes a reach whose call path it disproves, then recomputes the verdict. It never lowers a verdict on taste, falsify leaves it alone, and `review-fix` never acts on it.
