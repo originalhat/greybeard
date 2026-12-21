@@ -66,7 +66,7 @@
 ## Status vocabulary
 
 - `proposed`: in a report, waiting for the user. Fresh evidence attaches here.
-- `accepted`: applied (by auto-apply when `autoApplied` is true, otherwise on approval), or tracked by a ticket for large work. `reason` says what was actually done and how it differed from the proposal.
+- `accepted`: applied (by auto-apply when `autoApplied` is true, otherwise on approval), or tracked in `BACKLOG.md` or by a ticket for large work (`ticket` holds the ticket id, or `"BACKLOG.md"`). `reason` says what was actually done and how it differed from the proposal.
 - `rejected`: the user said no. Keep their reason. **Never re-propose**; if the same pattern recurs, it goes in observations with a pointer to the rejected id.
 - `deferred`: the user was not sure. Re-present only when `lastEvidenceAt` moves.
 - `handed-off`: approved or auto-eligible, but the sandbox or classifier refused the write; the user has the commands. Phase 1 of each run runs `impact.verify` and flips it to `accepted` once it passes.

@@ -21,7 +21,7 @@ retro status
    - **Inefficiencies:** recurring patterns, each with a quantified cost (count, minutes lost) and a proposed fix at the most deterministic rung available: config and tooling first, then structure, skill mechanics, memory, and prose rules last
    - **Feedback loops:** at most three misses, each with the loop that would catch it (signal, sensor, where it feeds back, cadence) and a first step
 4. **Report** every suggestion with its before and after impact, placed on a value by confidence 2x2
-5. **Apply.** High-confidence fixes that are local and reversible are applied during the run and reported with a rollback. The rest are walked one at a time for your approval. An approved feedback loop gets a design note and, if you say so, a ticket; building it is a separate follow-up.
+5. **Apply.** High-confidence fixes that are local and reversible are applied during the run and reported with a rollback. The rest are walked one at a time for your approval. An approved feedback loop gets a design note and a line in the retro backlog (or a ticket, if you ask); building it is a separate follow-up.
 
 ## Output
 

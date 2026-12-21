@@ -25,7 +25,7 @@ A retrospective over recent agent threads with two independent tracks:
 inefficiencies, turned into versioned improvements (high-confidence ones
 applied and reported, the rest approved one at a time), and up to three
 feedback-loop opportunities per run, each a miss plus the loop that would
-catch the next one, approved into a design note and an optional ticket.
+catch the next one, approved into a design note and a line in the retro backlog.
 
 **Trigger:** `retro` runs a retrospective over everything since the last run
 (first run: 24 hours; `--days N` or `--since YYYY-MM-DD` to widen, capped at
@@ -42,8 +42,8 @@ status` prints open suggestions and acceptance counts.
 That file holds the five-phase `pipeline/` (gather → summarize → synthesize in
 two tracks → report → apply), the `lenses/` that define what is measured (one file per kind
 of friction; add a file to extend, or drop private ones in `$RETRO_HOME/lenses/`),
-and `templates/`. State, reports, design notes, and the
-changelog live in `$RETRO_HOME` (default
+and `templates/`. State, reports, design notes, the backlog
+(`BACKLOG.md`), and the changelog live in `$RETRO_HOME` (default
 `$GREYBEARD_DATA/output/retro/`). If that directory is inside a git repo, every
 run and every applied suggestion is committed there. Point `RETRO_HOME` at a
 **private** repo; reports describe internal threads.
