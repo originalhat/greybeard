@@ -6,7 +6,7 @@ The report is what the author reads and it lives in the thread. This file is wha
 
 ## Shape
 
-```markdown
+````markdown
 # Review Run — {repo} {#pr | branch}
 
 **Repo:** {repo}
@@ -62,6 +62,15 @@ For each finding that survived step 8, the fact that would have made it false an
 {Only in --interactive mode. Appended as the loop runs.}
 
 - #1 posted — {html_url}
+- #1 pair — kind: {failure | nit | blocking}; posted_at: {ISO 8601 UTC}; url: {html_url}; edit_reason: {user-stated reason | post as nit | unknown}
+  draft:
+  ```text
+  {exact first presented draft}
+  ```
+  posted:
+  ```text
+  {exact GitHub readback}
+  ```
 - #2 dropped by user — {reason, one line}
 - #3 reclassified pre-existing after author reply — {what the recovery path was}
 
@@ -72,9 +81,11 @@ For each finding that survived step 8, the fact that would have made it false an
 - #4 not a bug by agent — {what makes it safe}
 - #5 follow-up PROD-123 by human — {what the ticket covers}
 - #7 left by agent — {why the nit is not worth the change}
-```
+````
 
 ## Notes
+
+- For each pair, use a fence longer than any backtick run inside either body; the fences shown are examples. Preserve the exact text inside.
 
 - **One file per run, never rewritten.** A second review of the same branch on the same day gets a `-2` suffix. The git history of the branch between runs is part of the record.
 - **Every raised finding is listed, not just the survivors.** The dropped and demoted rows are the reason this file exists. A retro on a missed finding starts by checking whether a lens saw it and what step 8 or 8b did with it.
