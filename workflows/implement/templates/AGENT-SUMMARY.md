@@ -1,6 +1,6 @@
 # {TICKET-ID}: {ticket title}
 
-Repo: `{repo}` · Branch: `{branch}` · Final SHA: `{sha}` · {YYYY-MM-DD}
+Repo: `{repo}` · Branch: `{branch}` · {YYYY-MM-DD}
 
 Written for whoever opens this ticket later to understand what was built and why. PHI-free: no member, dependent, or patient identifiers.
 
@@ -30,9 +30,7 @@ What the review found and what was fixed, and the scope of the re-review. What v
 
 ## Commits
 
-| SHA | Message |
-|-----|---------|
-| `{short sha}` | {message} |
+- {commit subject}
 
 ## Open items
 
