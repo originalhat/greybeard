@@ -61,7 +61,7 @@ Magnitude: 1/15 threads · 7 failed commands · 1 streak of 3 failed fetches · 
 
 ## Quadrant
 
-`value` and `confidence` are each `high` or `low`, set in `pipeline/03-synthesize.md` step 6. Together they place the suggestion in one of four quadrants, which order the report and the walkthrough:
+`value` and `confidence` are each `high` or `low`, set in `pipeline/03a-inefficiencies.md` step 6. Together they place the suggestion in one of four quadrants, which order the report and the walkthrough:
 
 1. high value · high confidence
 2. high value · low confidence

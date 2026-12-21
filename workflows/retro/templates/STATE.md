@@ -35,6 +35,29 @@
       "ticket": null,
       "supersedes": [],
       "supersededBy": null
+    },
+    {
+      "id": "O-20261221-1",
+      "track": "loop",
+      "summary": "Review keeps passing PRs that human reviewers then flag for the same kind of issue",
+      "magnitude": "3/22 threads · 4 escaped misses · 2 found in human review",
+      "size": "medium",
+      "loop": {
+        "signal": "human review comments on PRs the review passed",
+        "sensor": "calibrate runs on every merged PR with human review",
+        "destination": "review lenses and REVIEWER-PRIORS",
+        "cadence": "every merge"
+      },
+      "payoff": "Fewer human-caught findings per reviewed PR, read from calibration.md",
+      "firstStep": "Count the last month's never-raised entries in calibration.md by lens",
+      "evidenceThreadIds": ["thr_…"],
+      "status": "proposed",
+      "designNote": null,
+      "ticket": null,
+      "complements": ["S-20261221-2"],
+      "proposedAt": 1797800000000,
+      "reportDate": "2026-12-21",
+      "lastEvidenceAt": 1797800000000
     }
   ]
 }
@@ -51,9 +74,10 @@
 
 ## Rules
 
-- Ids are `S-YYYYMMDD-n`, unique forever; `n` restarts each day.
+- Ids are `S-YYYYMMDD-n` for suggestions and `O-YYYYMMDD-n` for feedback-loop opportunities, unique forever; `n` restarts each day per prefix.
+- `track` is `inefficiency` (the default when missing, for entries written before the field existed) or `loop`. Opportunities use `proposed`, `accepted` (a design note written, a ticket if one was opened), `rejected`, and `deferred`; they are never auto-applied and carry no `rollback`, `ladder`, `value`, or `confidence`.
 - `reviewedThreadIds` is a set. A thread is re-read only when its `updatedAt` passes `lastRunAt`.
 - `commits` maps a repo nickname to the short sha, one entry per repo touched.
-- `value` and `confidence` are `high` or `low` (see `pipeline/03-synthesize.md` step 6). Suggestions from before the 2x2 may carry `medium` confidence; read it as `low`.
+- `value` and `confidence` are `high` or `low` (see `pipeline/03a-inefficiencies.md` step 6). Suggestions from before the 2x2 may carry `medium` confidence; read it as `low`.
 - `impact` holds the Before, After, and How we'll know lines from `templates/SUGGESTION.md`; `rollback` is the one step that undoes the change.
 - The file is committed with every change when `RETRO_HOME` is in a git repo.

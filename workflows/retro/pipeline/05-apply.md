@@ -4,11 +4,11 @@ High-confidence suggestions are applied during the run, optimistically, and repo
 
 ## Auto-apply
 
-Runs in a `retro` run right after synthesis (phase 3) and before the report (phase 4), so the report states what already changed. `--report-only` skips it. It covers both high-confidence quadrants, high value first, then low value.
+Runs in a `retro` run right after synthesis (phase 3) and before the report (phase 4), so the report states what already changed. `--report-only` skips it. It covers both high-confidence quadrants, high value first, then low value. Feedback-loop opportunities (`O-…`) are never auto-applied.
 
 A suggestion is auto-applied only when all of these hold; otherwise it goes to the walkthrough, and the report says which rule sent it there:
 
-- Confidence is `high` (`03-synthesize.md` step 6), and effort is `small` or `medium`. `large` gets a design note and a ticket offer, never an edit.
+- Confidence is `high` (`03a-inefficiencies.md` step 6), and effort is `small` or `medium`. `large` gets a design note and a ticket offer, never an edit.
 - The change is local and has a one-step rollback: a path-scoped commit in a git repo, or, for a file outside git, a backup copy under `$RETRO_HOME/backups/{id}/` with a restore command.
 - It does nothing outward-facing: no push to any repo but `RETRO_HOME`, no PR, ticket, comment, or message to a person, nothing against staging or production, no credential rotation, no deleted data.
 - The proposed change carries no open choice for the user ("say if it should be narrower" means it is not ready to apply).
@@ -29,7 +29,7 @@ When the sandbox or the permission classifier refuses a write, do not route arou
 
 ## Walkthrough
 
-The walkthrough covers what auto-apply did not: the low-confidence quadrants, high-confidence suggestions sent back by a rule above, and `handed-off` items still waiting on the user. Present open suggestions **one at a time**, in quadrant order (high value · high confidence, high value · low confidence, low value · high confidence, low value · low confidence), then id order within a quadrant, overlapping ones together. Each one is its **card** from `templates/SUGGESTION.md`: the header line, the two-to-four-sentence paragraph, and then one line:
+The walkthrough covers what auto-apply did not: the low-confidence quadrants, high-confidence suggestions sent back by a rule above, and `handed-off` items still waiting on the user. Present open suggestions **one at a time**, in quadrant order (high value · high confidence, high value · low confidence, low value · high confidence, low value · low confidence), then id order within a quadrant, overlapping ones together, then open opportunities in id order. Each one is its **card** from `templates/SUGGESTION.md` or `templates/OPPORTUNITY.md`: the header line, the two-to-four-sentence paragraph, and then one line:
 
 `{n} of {open}. Approve, skip, change, or "details" for the evidence, exact change, and rollback.`
 
@@ -43,6 +43,7 @@ Then stop and wait. Accept partial approvals ("2 to 4 but not 1"), edits ("drop 
 - **Before touching a repo**: `git -C <repo> status --short`. If files you need already carry uncommitted work from another thread, do not mix. Stage only your hunk against `HEAD` (`git show HEAD:<file>` + your edit + `git hash-object -w` + `git update-index --cacheinfo`), or, if your change depends on the uncommitted work, stop and ask whether to commit that work as its own item first. Never `git add -A`. Never switch branches in a shared checkout.
 - **Skill or workflow changes** go in this repo, one commit per suggestion, following its convention. If the change adds a verb, flag, or output path, update the skill's `SKILL.md`, `workflows/AGENTS.md`, the root `CLAUDE.md` data-directory tree, and the workflow's `README.md` in the same commit (the root `README.md` only when a workflow is added or its one-line pitch changes), then run `skills/sync-local.sh`.
 - **Config changes** to the user's settings may be refused by the permission classifier. Hand the user the exact change, mark the suggestion `handed-off`, and let phase 1 of the next run verify it landed; the user can also confirm in the thread.
+- **Opportunities** (`O-…`): approval means design it, not build it. Write `$RETRO_HOME/designs/{id}-{slug}.md` from the Details block (the miss, today, the loop, payoff, first step, evidence), set `status: accepted` and `designNote`, then ask in one line whether to open a ticket for it; open one only on a yes, and record it in `ticket`. Building the loop is a follow-up for `implement` or a spike, started by the user. No rollback; `retro reject O-…` after acceptance just closes it.
 - **Large suggestions**: write `$RETRO_HOME/designs/{id}-{slug}.md`, offer a ticket (Linear or Jira MCP), link the ticket from the design note, state, and changelog. Status `accepted`; the ticket tracks the work.
 - **Sandbox-derived claims** about tool state (a token "invalid", a socket "denied") are re-checked outside the sandbox before being reported as broken.
 
@@ -59,4 +60,4 @@ In `$RETRO_HOME/CHANGELOG.md`, newest first under today's date: `- **{id}** {tar
 
 ## Closing a walkthrough
 
-When nothing is `proposed`: list what changed by repo with shas, what was skipped and why, what is deferred, and any unpushed repos. If the walkthrough surfaced a correction to this workflow itself (a misread pattern, a missing check), fix `workflows/retro/` in the same session and say so.
+When nothing is `proposed`: list what changed by repo with shas, the design notes and tickets written for opportunities, what was skipped and why, what is deferred, and any unpushed repos. If the walkthrough surfaced a correction to this workflow itself (a misread pattern, a missing check), fix `workflows/retro/` in the same session and say so.

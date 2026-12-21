@@ -14,6 +14,7 @@ Update `$RETRO_HOME/state.json` per `templates/STATE.md`:
 
 - `lastRunAt` = window end
 - append new suggestions with `proposedAt`, `reportDate`, and the status auto-apply left them in (`accepted` with `autoApplied: true`, `handed-off`, or `proposed`)
+- append new opportunities with `track: loop` and `status: proposed`
 - add reviewed thread ids to `reviewedThreadIds` (a set)
 - for existing `proposed` or `deferred` ids that gained evidence, append to their `evidenceThreadIds` and bump `lastEvidenceAt`
 
@@ -28,7 +29,7 @@ If `RETRO_HOME` is inside a git repo:
 ```bash
 ROOT=$(git -C "$RETRO_HOME" rev-parse --show-toplevel)
 git -C "$ROOT" add "$RETRO_HOME"
-git -C "$ROOT" commit -m "retro: YYYY-MM-DD run, N threads, M suggestions" -- "$RETRO_HOME"
+git -C "$ROOT" commit -m "retro: YYYY-MM-DD run, N threads, M suggestions, K loops" -- "$RETRO_HOME"
 git -C "$ROOT" remote get-url origin >/dev/null 2>&1 && git -C "$ROOT" push
 ```
 
@@ -40,8 +41,9 @@ The user reads this and nothing else. It is short and scannable: cards, not tabl
 
 1. A markdown link to the report file, then one sentence: threads reviewed by project and how they ended.
 2. One **card** per suggestion (`templates/SUGGESTION.md` § Card), in quadrant order, applied ones included; the status word in the header tells them apart. A `handed off` card is followed by its command block. No 2x2 grid, no suggestion table, no Evidence, Change, or Rollback; those are in the report. Overlaps are one clause inside the card paragraph ("replaces yesterday's S-…"), not a separate list.
-3. **Watching:** at most five observations, one line each, counts in words. Omit when empty.
-4. Then, unless `--report-only`, one closing line that opens the walkthrough on the first `needs input` card already shown: `First up: {id}. Approve, skip, change, or "details" for the evidence, exact change, and rollback.` Do not repeat the card. When nothing needs input, end instead with `Say "retro rollback <id>" to undo any of these.`
+3. **Feedback loops:** a bold label, then one card per opportunity (`templates/OPPORTUNITY.md` § Card), at most three. Omit when there are none.
+4. **Watching:** at most five observations, one line each, counts in words. Omit when empty.
+5. Then, unless `--report-only`, one closing line that opens the walkthrough on the first `needs input` card already shown (suggestions before opportunities): `First up: {id}. Approve, skip, change, or "details" for the evidence, exact change, and rollback.` Do not repeat the card. When nothing needs input, end instead with `Say "retro rollback <id>" to undo any of these.`
 
 With `--report-only`, end instead with: `Say "retro walkthrough" to go through these one at a time.`
 

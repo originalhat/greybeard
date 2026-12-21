@@ -45,6 +45,12 @@ Magnitude: {affected}/{N} threads · {nonzero counts, in words} · about {N} min
 ### Low value · low confidence
 {…}
 
+## Feedback loops
+
+At most three, from the feedback-loop track. Omit the section when there are none.
+
+{each opportunity as its card followed by its Details block, per templates/OPPORTUNITY.md}
+
 ## Observations (no suggestion yet)
 - {pattern}. Magnitude: {…}. {Why it did not become a suggestion: single thread, unclear fix, waiting for recurrence.}
 
@@ -58,4 +64,4 @@ Magnitude: {affected}/{N} threads · {nonzero counts, in words} · about {N} min
 |----|-------|---------|---------|-------------|--------|-------------|------------|
 ```
 
-Rules: every theme and suggestion opens with its magnitude line, which always ends with time lost; an empty quadrant is omitted from the headings but kept in the grid as `none`; `n/a` where the logs do not support a number; no member identifiers, credentials, or test-data values; the report is for the user, the thread summaries are not reproduced in it.
+Rules: opportunities are not on the 2x2 and not in the grid; every theme and suggestion opens with its magnitude line, which always ends with time lost; an empty quadrant is omitted from the headings but kept in the grid as `none`; `n/a` where the logs do not support a number; no member identifiers, credentials, or test-data values; the report is for the user, the thread summaries are not reproduced in it.

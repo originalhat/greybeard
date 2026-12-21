@@ -16,7 +16,7 @@ This directory contains AI agent workflows. Each workflow is a structured pipeli
 | `improve/` | N rounds on one branch, each scouting a 2-3 file slice with the code-review lenses, growing a per-repo knowledge base (conventions, patterns, backlog), and building the best candidate through `implement`; then one validate, defects filed in Linear, one draft PR |
 | `campaign/` | Large-scale refactoring campaign execution — migrations, architectural transitions, coverage sweeps |
 | `on-call/` | Triage on-call tickets and build a self-improving hierarchy of runbooks plus a PHI-free audit trail |
-| `retro/` | Retrospective over recent bb threads: quantified friction → suggestions on a value by confidence 2x2 with before/after impact → high confidence auto-applied with rollback, the rest approved one at a time → committed |
+| `retro/` | Retrospective over recent bb threads in two tracks: quantified friction → suggestions on a value by confidence 2x2 with before/after impact → high confidence auto-applied with rollback, the rest approved one at a time → committed; and up to three feedback-loop opportunities (a miss + the loop that catches the next one) → design note and optional ticket |
 | `tidy/` | Local cleanup after an implementation track: worktree, branch, Docker containers, images and databases, dev servers, behind a safety gate for unmerged or in-use resources |
 
 ## Workflow Conventions

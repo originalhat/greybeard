@@ -6,7 +6,9 @@ description: >-
   tool failures, time lost), and proposes improvements with their before and
   after impact, ranked on a value by confidence 2x2, each fixed at the most
   deterministic rung: config and tooling first, skill mechanics next, prose
-  rules in CLAUDE.md or AGENTS.md last. High-confidence suggestions are applied
+  rules in CLAUDE.md or AGENTS.md last. A separate track proposes up to three
+  feedback loops per run: misses caught late or by the user, and the mechanism
+  that would catch the next one. High-confidence suggestions are applied
   automatically, each with a one-step rollback, and reported; the rest wait for
   approval. Use when the user says "retro", "/retro", "retrospective", "what
   should we improve", "review recent threads", or when a scheduled automation
@@ -19,9 +21,11 @@ description: >-
 
 # Retro
 
-A retrospective over recent agent threads that turns recurring friction into
-versioned improvements: high-confidence ones applied and reported, the rest
-approved one at a time.
+A retrospective over recent agent threads with two independent tracks:
+inefficiencies, turned into versioned improvements (high-confidence ones
+applied and reported, the rest approved one at a time), and up to three
+feedback-loop opportunities per run, each a miss plus the loop that would
+catch the next one, approved into a design note and an optional ticket.
 
 **Trigger:** `retro` runs a retrospective over everything since the last run
 (first run: 24 hours; `--days N` or `--since YYYY-MM-DD` to widen, capped at
@@ -35,8 +39,8 @@ status` prints open suggestions and acceptance counts.
 
 **Run:** execute `${CLAUDE_PLUGIN_ROOT}/workflows/retro/AGENTS.md`.
 
-That file holds the five-phase `pipeline/` (gather → summarize → synthesize →
-report → apply), the `lenses/` that define what is measured (one file per kind
+That file holds the five-phase `pipeline/` (gather → summarize → synthesize in
+two tracks → report → apply), the `lenses/` that define what is measured (one file per kind
 of friction; add a file to extend, or drop private ones in `$RETRO_HOME/lenses/`),
 and `templates/`. State, reports, design notes, and the
 changelog live in `$RETRO_HOME` (default

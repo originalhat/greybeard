@@ -1,6 +1,6 @@
 # Lenses
 
-One lens per thing the retrospective looks for in a thread. Phase 2 hands every lens to the summarizing subagents; each lens produces one line in the thread summary. Phase 3 clusters within and across lenses and uses each lens's typical fix rung as a starting point on the fix ladder.
+One lens per thing the retrospective looks for in a thread. Phase 2 hands every lens to the summarizing subagents; each lens produces one line in the thread summary. Phase 3's two tracks read the same lines: the inefficiency track clusters within and across lenses and uses each lens's typical fix rung as a starting point on the fix ladder; the feedback-loop track reads them for misses.
 
 Two locations are read, in this order:
 
@@ -36,10 +36,11 @@ Each lens:
 | `SCOPE-DRIFT` | Work outside the ask, kept or reverted |
 | `HANDOFF` | Threads that ended without a state a later session could resume from |
 | `COMMS-REWRITES` | Drafts for other people the user rewrote before sending, by kind of rewrite |
+| `ESCAPED-MISSES` | Wrong outcomes found late or by a person, and where they could have been caught; feeds the feedback-loop track |
 
 ## Adding a lens
 
 1. Create `{NAME}.md` here (general) or in `$RETRO_HOME/lenses/` (private). Upper-case name, hyphens.
-2. Sections, in order: one-line purpose, **Signal** (what in the log indicates it), **How to count** (the unit, what is one occurrence, what is not), **Summary line** (the exact line the subagent writes, with placeholders), **Typical fix rung** (1–5 on the ladder in `pipeline/03-synthesize.md`), **False positives**.
+2. Sections, in order: one-line purpose, **Signal** (what in the log indicates it), **How to count** (the unit, what is one occurrence, what is not), **Summary line** (the exact line the subagent writes, with placeholders), **Typical fix rung** (1–5 on the ladder in `pipeline/03a-inefficiencies.md`), **False positives**.
 3. Add a row to the table above (general lenses only).
 4. No change to the pipeline or templates is needed; phase 2 reads the directory.
