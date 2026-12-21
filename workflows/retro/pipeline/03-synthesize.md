@@ -29,4 +29,8 @@ When both return:
 3. **Cap.** More than three opportunities back from 3b means the track ignored its brief: keep the three with the highest payoff and move the rest to observations.
 4. **Themes.** Themes come from the inefficiency track. Opportunities stand alone in the report.
 
-Auto-apply (`05-apply.md`) then runs over suggestions only.
+Then refresh the voice examples (§ 3). Auto-apply (`05-apply.md`) runs after that, over suggestions only.
+
+## 3. Refresh interactive voice examples
+
+On a normal retro (not `--report-only`), read `## Interactive` pair entries in `$GREYBEARD_DATA/output/code-review/*/runs/` with a `posted_at` within the retro window. Select only complete pairs free of PHI and test-data values whose draft differs from posted text; exclude factual corrections and pairs where the reason for the edit is unclear. A `post as nit` action is eligible only when the sole change is the nit prefix; exclude it if any other unexplained text change occurred. For each final kind (`failure`, `nit`, `blocking`), select up to three latest examples by `posted_at`, breaking ties by URL. Preserve existing examples for a kind if no eligible new pair exists. Write or update `$GREYBEARD_DATA/overlays/code-review/interactive-voice-examples.md`, replacing only that kind’s examples with concise draft → posted excerpts and the source comment URL. Keep these internal examples in the private data repo, never in the public workflow repo. If at least one kind changes, commit the overlay with `bash ${GREYBEARD_ROOT}/scripts/commit-data.sh "retro: refresh interactive voice examples" overlays/code-review/interactive-voice-examples.md`; if the commit or push fails, report it. Never infer a preference from an unchanged post or promote unverified factual edits into voice guidance. Exclude test-data values and PHI from excerpts too. Do not refresh during `--report-only`.
