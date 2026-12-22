@@ -16,3 +16,5 @@ Add files here for:
 - Repo-specific patterns that reviewers should know
 - Team conventions not captured elsewhere
 - Historical decisions that affect how code should be written
+
+Anything that names a specific team's code, tickets, or incidents goes in `$GREYBEARD_DATA/overlays/code-review/context/` instead; the review runs every file there too.
