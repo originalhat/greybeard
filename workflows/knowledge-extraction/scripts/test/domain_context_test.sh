@@ -19,10 +19,10 @@ setup() {
   git config user.email test@example.com
   git config user.name Test
   git config commit.gpgsign false
-  mkdir -p app/models app/workers/admin_drip domains/claims/models domains/claims/lib
+  mkdir -p app/models app/workers/onboarding_drip domains/claims/models domains/claims/lib
   printf 'class Payment\n  def total\n  end\n\n  def omit_from_eob?\n    true\n  end\nend\n' > app/models/payment.rb
   printf 'class Claim\n  def gone_method\n  end\nend\n' > domains/claims/models/claim.rb
-  echo 'class Welcome; end' > app/workers/admin_drip/welcome_worker.rb
+  echo 'class Welcome; end' > app/workers/onboarding_drip/welcome_worker.rb
   echo 'class StediPlanFileGenerator; end' > domains/claims/lib/stedi_plan_file_generator.rb
   echo 'class Unrelated; end' > app/models/unrelated.rb
   git add -A && git commit -q -m "initial"
@@ -67,7 +67,7 @@ Claim rule text.
 
 ### Rule: drip-emails
 **Confidence:** `HIGH`
-**Location:** `app/workers/admin_drip/*.rb`
+**Location:** `app/workers/onboarding_drip/*.rb`
 
 **The rule:**
 Drip rule text.
@@ -149,13 +149,13 @@ ANSWERED-SHOULD-NOT-PRINT
 
 #### Q-017: Short-format question
 **Status:** Open · **sharpened 2026-09-10** · **Domain:** claims · **Date raised:** 2026-07-21
-Is the welcome drip in `app/workers/admin_drip/welcome_worker.rb` meant to skip brokers?
+Is the welcome drip in `app/workers/onboarding_drip/welcome_worker.rb` meant to skip trial accounts?
 
 #### Q-018: Long-format question
 **Status:** Answered
 **Priority:** Medium
 
-**Context:** `app/workers/admin_drip/welcome_worker.rb` sends it.
+**Context:** `app/workers/onboarding_drip/welcome_worker.rb` sends it.
 
 **Question:** SHORT-ANSWERED-SHOULD-NOT-PRINT
 EOF
@@ -214,7 +214,7 @@ prints_the_rules_that_name_a_file_without_their_evidence() {
 }
 
 matches_leading_slash_glob_and_bare_filename_locations() {
-  context app domains/claims/models/claim.rb app/workers/admin_drip/welcome_worker.rb domains/claims/lib/stedi_plan_file_generator.rb
+  context app domains/claims/models/claim.rb app/workers/onboarding_drip/welcome_worker.rb domains/claims/lib/stedi_plan_file_generator.rb
   assert_out_contains "### Rule: claim-thing (claims.md, MED)"
   assert_out_contains "### Rule: drip-emails (claims.md, HIGH)"
   assert_out_contains "### Rule: plan-file (claims.md, LOW)"
@@ -264,9 +264,9 @@ ends_a_rule_at_a_top_level_heading_and_reads_extensionless_files() {
 }
 
 reads_short_format_questions_with_paths_in_their_text() {
-  context app app/workers/admin_drip/welcome_worker.rb
+  context app app/workers/onboarding_drip/welcome_worker.rb
   assert_out_contains "### Q-017: Short-format question (unrated, Open)"
-  assert_out_contains "meant to skip brokers?"
+  assert_out_contains "meant to skip trial accounts?"
   assert_out_lacks "SHORT-ANSWERED-SHOULD-NOT-PRINT"
 }
 
@@ -280,14 +280,14 @@ finds_an_anchored_symbol_defined_as_a_hash_key() {
 
 finds_anchors_that_are_named_but_not_defined_in_the_file() {
   mkdir -p db config
-  printf 'CREATE TABLE referrals (\n    CONSTRAINT referrals_valid_dates CHECK ((starts_on < ends_on))\n);\n\nCREATE UNIQUE INDEX index_referral_faxes_one_in_flight ON referral_faxes (referral_id);\n' > db/structure.sql
+  printf 'CREATE TABLE subscriptions (\n    CONSTRAINT subscriptions_valid_dates CHECK ((starts_on < ends_on))\n);\n\nCREATE UNIQUE INDEX index_order_exports_one_in_flight ON order_exports (order_id);\n' > db/structure.sql
   printf 'candor_lists:\n  - primary\n' > config/navigator.yml
   printf 'class Payment\n  self.ignored_columns += ["old_id"]\n\n  after_create do\n  end\n\n  def omit_from_eob?\n  end\nend\n' > app/models/payment.rb
   git add -A && git commit -qm "names, not definitions" && git update-ref refs/remotes/origin/main HEAD
   cat >> "$KB/domains/claims.md" <<'EOF'
 
 ### Rule: one-fax-in-flight
-**Location:** `db/structure.sql` (`index_referral_faxes_one_in_flight`), `db/structure.sql` (`referrals_valid_dates`)
+**Location:** `db/structure.sql` (`index_order_exports_one_in_flight`), `db/structure.sql` (`subscriptions_valid_dates`)
 
 ### Rule: candor-lists
 **Location:** `config/navigator.yml` (`candor_lists`)
@@ -296,8 +296,8 @@ finds_anchors_that_are_named_but_not_defined_in_the_file() {
 **Location:** `app/models/payment.rb` (`Payment.after_create`), `app/models/payment.rb` (`Payment.ignored_columns`)
 EOF
   context app db/structure.sql config/navigator.yml app/models/payment.rb
-  assert_out_contains 'Symbol: `index_referral_faxes_one_in_flight` at db/structure.sql:5 on origin/main'
-  assert_out_contains 'Symbol: `referrals_valid_dates` at db/structure.sql:2 on origin/main'
+  assert_out_contains 'Symbol: `index_order_exports_one_in_flight` at db/structure.sql:5 on origin/main'
+  assert_out_contains 'Symbol: `subscriptions_valid_dates` at db/structure.sql:2 on origin/main'
   assert_out_contains 'Symbol: `candor_lists` at config/navigator.yml:1 on origin/main'
   assert_out_contains 'Symbol: `Payment.after_create` at app/models/payment.rb:4 on origin/main'
   assert_out_contains 'Symbol: `Payment.ignored_columns` at app/models/payment.rb:2 on origin/main'

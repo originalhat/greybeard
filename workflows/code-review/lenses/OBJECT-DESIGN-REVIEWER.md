@@ -59,10 +59,10 @@ client.patient(id)
 
 ```ruby
 # BAD: a resolver service that only touches one model
-Fabric::PatientResolver.new.resolve(visit)   # Patient.find_by(...) || Patient.find_by(...)
+Vendor::PatientResolver.new.resolve(visit)   # Patient.find_by(...) || Patient.find_by(...)
 
 # GOOD: the model answers questions about itself
-FabricPatient.for_visit(fabric_id:, external_identifier:)
+VendorPatient.for_visit(vendor_id:, external_identifier:)
 ```
 
 ## Severity

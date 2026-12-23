@@ -76,7 +76,7 @@ These steps are **strictly sequential**. With `--breadth`, steps 5 to 8 run insi
    - **Ecosystem:** outside services, jobs, files, and other apps the change depends on.
    - **Seams** (multi-part changes: an epic, a stack, several surfaces): where one part of the change meets another. An entity one part creates and another reads or counts, a state one part sets and another acts on, a data path that crosses parts. Each seam is a ready charter.
    - **Never and Always:** the rules this change must not break. Draw them from the core capability, from qualities like accuracy and access, and from what would hurt a user most. For example, "a member never sees another member's data" or "a claim total always equals the sum of its lines".
-   - **Parity oracle** (a new kind of user or record next to an existing one: dependents next to subscribers, a new plan, a new role): the existing kind's behavior is the oracle for every behavior the requirements don't name. A check that expects a difference cites the requirement it comes from. A difference that no requirement states is reported as a question, not passed as expected. On care_platform #1277 validate passed "the new kind of patient gets no automatic reply" as expected behavior, though no requirement asked for it, and the product owner reversed it.
+   - **Parity oracle** (a new kind of user or record next to an existing one: dependents next to subscribers, a new plan, a new role): the existing kind's behavior is the oracle for every behavior the requirements don't name. A check that expects a difference cites the requirement it comes from. A difference that no requirement states is reported as a question, not passed as expected. On one PR validate passed "the new kind of patient gets no automatic reply" as expected behavior, though no requirement asked for it, and the product owner reversed it.
    - **Recorded rules.** Run `python3 ${GREYBEARD_ROOT}/workflows/knowledge-extraction/scripts/domain-context.py <repo> --sources <checkout> <changed files>`. Each `HIGH` rule a user would feel becomes a Never and Always entry, cited by name (`claims.md: claim-processed-email-for-every-paid-claim`); `MED` and `LOW` rules are hypotheses to check, not oracles. Keep its watch-outs and open questions for the charters (`pipeline/02-exploratory.md`). Skip in one line when the repo has no knowledge base.
 5. **Check** (`pipeline/01-acceptance-check.md`). Walk each criterion from step 1 as real use, through the interface from step 2. Report each one as pass, fail, or couldn't verify, with what was observed. If the core flow is broken so badly that nothing else can be measured, report now and skip exploration.
 6. **Charter** (`pipeline/02-exploratory.md`). Write the backlog of charters from the change map, the check results, and the lenses.
@@ -101,7 +101,7 @@ It keeps validate an integration test. Every area tests against the whole change
 Every branch in a stack gets its own code review when it is built. Validation runs once, over the whole stack, because users meet the stack's combined behavior, not one layer of it.
 
 - **The layers.** Every local branch whose tip is in `origin/main..<top-branch>`, ordered from the bottom up. When a branch has a PR, the PR's base names its parent; prefer that over guessing from history.
-- **The intent.** Each layer's ticket: from its branch name (a Linear `gitBranchName` such as `d/prod-2424-…` carries `PROD-2424`), else its PR. Criteria are numbered across the stack and grouped by ticket.
+- **The intent.** Each layer's ticket: from its branch name (a Linear `gitBranchName` such as `eng-2424-…` carries `ENG-2424`), else its PR. Criteria are numbered across the stack and grouped by ticket.
 - **The change.** `git diff origin/main...<top-branch>`, from the top branch's checkout or worktree. The change map covers the whole stack.
 - **Scope.** Step 8 tags each `introduced` finding with the lowest layer whose own diff (`<parent>...<branch>`) touches the code or screen on its repro path: `introduced in <branch>`. The report groups bugs by that branch, so each fix goes to the branch that owns it.
 
@@ -123,7 +123,7 @@ Generalized exploratory heuristics, one area of risk per file, each with the sig
 
 ### Context (`context/`)
 
-Per-app knowledge: how to launch, which logins and roles exist, seed data, and known quirks not worth reporting again. See `context/AGENTS.md`.
+Per-app knowledge: how to launch, which logins and roles exist, seed data, and known quirks not worth reporting again. The entries are in `$GREYBEARD_DATA/overlays/validate/context/{repo}.md`; see `context/AGENTS.md`.
 
 ### Templates (`templates/`)
 

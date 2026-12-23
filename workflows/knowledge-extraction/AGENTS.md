@@ -205,10 +205,10 @@ Each repo's output directory contains a `.extraction-state.json` file that track
 
 ```json
 {
-  "repo": "care_platform",
+  "repo": "myapp",
   "last_extracted_sha": "8305c63c...",
   "last_extracted_at": "2026-04-01T10:45:00Z",
-  "domains_updated": ["task-management", "referral-management"],
+  "domains_updated": ["billing", "notifications"],
   "notes": "Brief summary of what was extracted"
 }
 ```

@@ -69,7 +69,7 @@ rescue ActiveRecord::RecordNotUnique
 
 # GOOD: only a different holder is a conflict
 rescue ActiveRecord::RecordNotUnique
-  holder = Patient.find_by!(individual_uuid: uuid)
+  holder = Patient.find_by!(person_uuid: uuid)
   return render json: holder if holder.external_id == params[:external_id]
   render_error("DUPLICATE_ID")
 ```
@@ -86,4 +86,4 @@ rescue ActiveRecord::RecordNotUnique
 - Operations that are naturally idempotent (reads, overwrites with same value)
 - Jobs with deduplication middleware (e.g., sidekiq-unique-jobs)
 
-On care_platform #1274 a server API returned a duplicate error whenever an identity was taken, including when the caller's own patient held it, and human review pointed out that a normal retry or race would get the error. Our scoped re-review of that change had skipped this lens because the lens described only jobs.
+On one PR a server API returned a duplicate error whenever an identity was taken, including when the caller's own patient held it, and human review pointed out that a normal retry or race would get the error. Our scoped re-review of that change had skipped this lens because the lens described only jobs.

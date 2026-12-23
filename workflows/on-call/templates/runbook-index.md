@@ -8,32 +8,16 @@ Domain folders loosely mirror the knowledge-extraction domains, but on-call tick
 
 | Folder | Covers (operationally) | Nearest code domain(s) |
 |--------|------------------------|------------------------|
-| `accounts/` | User/identity, login, invitations, internal access, profile merges | accounts |
-| `groups/` | Members, dependents, enrollments, COBRA/QLE, open-enrollment windows | groups, eligibility |
-| `underwriting/` | Quotes, rates, insurance plans, reinsurance policy lifecycle | underwriting, digital-sales |
-| `business-payments/` | Invoicing, disbursements, broker/GA commissions | business-payments |
+| `{domain}/` | {what kinds of tickets land here} | {knowledge-extraction domain(s)} |
 | `shared/` _(cross-repo dir)_ | Scenarios spanning multiple repos | — |
+
+Seed the folder list from `$GREYBEARD_DATA/overlays/on-call/RUNBOOKS.md` when it exists, otherwise from the repo's knowledge-extraction domains.
 
 ## Scenarios
 
 Grouped by domain folder. One row per scenario file.
 
-### accounts
+### {domain}
 | Scenario | Symptom keywords | File | Last verified | Tickets |
 |----------|------------------|------|---------------|---------|
-| {title} | {keyword, keyword} | `accounts/{file}.md` | {date} | {ER-XXXX} |
-
-### groups
-| Scenario | Symptom keywords | File | Last verified | Tickets |
-|----------|------------------|------|---------------|---------|
-| {title} | {keyword, keyword} | `groups/{file}.md` | {date} | {ER-XXXX} |
-
-### underwriting
-| Scenario | Symptom keywords | File | Last verified | Tickets |
-|----------|------------------|------|---------------|---------|
-| {title} | {keyword, keyword} | `underwriting/{file}.md` | {date} | {ER-XXXX} |
-
-### business-payments
-| Scenario | Symptom keywords | File | Last verified | Tickets |
-|----------|------------------|------|---------------|---------|
-| {title} | {keyword, keyword} | `business-payments/{file}.md` | {date} | {ER-XXXX} |
+| {title} | {keyword, keyword} | `{domain}/{file}.md` | {date} | {TICKET-ID} |

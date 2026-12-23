@@ -71,7 +71,7 @@ Not covered: {charters left in the backlog, lenses skipped and why}
 ## Worked example
 
 ```
-Validate · care_platform #1012 · ER-1477 · browser
+Validate · myapp #1012 · OPS-1477 · browser
 
 ✅ 3 passed   ❌ 0 failed   ⚠️ 0 couldn't verify   🐞 2 bugs   🤔 1 question   · 1 pre-existing
 

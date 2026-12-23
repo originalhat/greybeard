@@ -8,16 +8,11 @@ Without this, slices follow churn and past review findings, which says nothing a
 
 ## Read-only and aggregate
 
-Only aggregate APM numbers leave Datadog: resource names, hit counts, and p95 latency. Never span tags, URLs with IDs, trace contents, or log lines. Datadog resource names are normalized (`patientapi::carerequestscontroller_index`), so they carry no member data.
+Only aggregate APM numbers leave Datadog: resource names, hit counts, and p95 latency. Never span tags, URLs with IDs, trace contents, or log lines. Datadog resource names are normalized (`api::orderscontroller_index`), so they carry no member data.
 
 ## Services
 
-| Repo | Datadog service | Env |
-|------|-----------------|-----|
-| care_platform | `care-platform` | `production` |
-| origami_claims | `origami-medical` | `production` |
-
-Another repo: find its service with a span aggregation grouped by `service`, add the row here, and say so in the report. No service, no hotspots: skip this step in one line.
+Each repo's Datadog service and env are in `$GREYBEARD_DATA/overlays/repos.md`. A repo with none there: find its service with a span aggregation grouped by `service`, add it to that file, and say so in the report. No service, no hotspots: skip this step in one line.
 
 ## Query
 

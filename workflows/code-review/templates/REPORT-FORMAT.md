@@ -37,7 +37,7 @@ Cross-repo: {one line — clean, or the breakage folded in as a numbered failure
 
 ## Data check
 
-Run in {CP staging | CP prod | OC prod}{, inside docker}. Read-only. Decides #{N}, #{M}.
+Run in {app} {staging | production}{, inside docker}. Read-only. Decides #{N}, #{M}.
 {one read-only console snippet in a ruby code block}
 #{N}: kept if {result}; dropped if {result}.
 

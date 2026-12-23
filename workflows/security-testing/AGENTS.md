@@ -99,7 +99,7 @@ Each repo's output directory contains a `.scan-state.json` file that tracks the 
 
 ```json
 {
-  "repo": "care_platform",
+  "repo": "myapp",
   "last_scanned_sha": "abc123...",
   "last_scanned_at": "2026-04-05T14:30:00Z",
   "findings_summary": { "critical": 0, "high": 2, "medium": 5, "low": 3 },

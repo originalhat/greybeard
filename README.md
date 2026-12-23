@@ -17,7 +17,7 @@ Greybeard turns each of those habits into a repeatable workflow, built from focu
 
 | Workflow | What it does for you | Try it |
 |----------|----------------------|--------|
-| [Implement](workflows/implement/) | Ticket or requirements in; a test-first, reviewed, QA'd branch out, with one list of decisions at the end | `implement PROD-123` |
+| [Implement](workflows/implement/) | Ticket or requirements in; a test-first, reviewed, QA'd branch out, with one list of decisions at the end | `implement ENG-123` |
 | [Code Review](workflows/code-review/) | Reviews a PR or branch against 42 technical lenses plus your team's own context, fact-checks every finding, and reports impact first. Can auto-fix, walk you through comments, and measure itself against human reviewers | `review <PR URL>` |
 | [Validate](workflows/validate/) | QA like a curious human tester: checks the change does what it claims, then explores around it for what nobody specified | `validate <PR URL>` |
 | [Improve](workflows/improve/) | Rounds of small, reviewed improvements to an existing codebase, guided by churn, past review findings, and production hotspots | `improve --rounds 5 --pr` |
@@ -25,7 +25,7 @@ Greybeard turns each of those habits into a repeatable workflow, built from focu
 | [Knowledge Extraction](workflows/knowledge-extraction/) | Turns code into living documentation of business rules, domain language, and open questions, which the other workflows then use | `extract knowledge from my-repo` |
 | [Security Testing](workflows/security-testing/) | Whole-repo scan against 17 security lenses, ranked Critical to Low | `pen test my-repo` |
 | [Design Audit](workflows/design-audit/) | Inventories a frontend's visual tokens and patterns and writes a living design spec | `design audit my-repo` |
-| [On-Call](workflows/on-call/) | Triages on-call tickets and turns every resolution into a runbook and a PHI-free audit trail | `triage ER-1477` |
+| [On-Call](workflows/on-call/) | Triages on-call tickets and turns every resolution into a runbook and a PHI-free audit trail | `triage OPS-1477` |
 | [Retro](workflows/retro/) | Reads recent agent threads, quantifies where you had to correct or wait, and fixes the workflows themselves | `retro` |
 | [Tidy](workflows/tidy/) | Cleans up worktrees, branches, containers, and databases once a track is merged | `tidy` |
 

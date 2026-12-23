@@ -14,7 +14,7 @@ Otherwise pass without comment.
 
 ## Step 1: List Every Path
 
-For each rule, find every path that writes the data or handles the failure. Look at both create and update in each controller, and at jobs, listeners, services, scripts, console runbooks, `update_column(s)`, `insert_all` and raw SQL. Search by the column and the error (`individual_uuid`, `RecordNotUnique`, `:taken`), not by the name of the new method. The paths the diff does not touch are the ones that get missed.
+For each rule, find every path that writes the data or handles the failure. Look at both create and update in each controller, and at jobs, listeners, services, scripts, console runbooks, `update_column(s)`, `insert_all` and raw SQL. Search by the column and the error (`person_uuid`, `RecordNotUnique`, `:taken`), not by the name of the new method. The paths the diff does not touch are the ones that get missed.
 
 Write a table into the finding: path | what happens when the rule fails | what the caller sees.
 
@@ -67,4 +67,4 @@ Name the paths and their decisions in the consequence: "The same clash has three
 - A difference the ticket states, or a comment next to the code explains
 - Read-only paths
 
-On care_platform #1274, the API create, the API update and a provisioning job handled one identity clash in three different ways, and human review called it brittle. On #1275, a bulk endpoint had its own creation logic next to the patient create endpoint. Four review rounds fixed drifted copies one at a time (sex overwrite, a privacy flag, error-name case, the identity clash). Human review replaced it with one shared creation path.
+On one PR, the API create, the API update and a provisioning job handled one identity clash in three different ways, and human review called it brittle. On the next, a bulk endpoint had its own creation logic next to the patient create endpoint. Four review rounds fixed drifted copies one at a time (sex overwrite, a privacy flag, error-name case, the identity clash). Human review replaced it with one shared creation path.

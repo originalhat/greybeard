@@ -29,7 +29,7 @@ Applies whenever a diff embeds an external app (iframe, popup) or mints/passes a
 
 ```tsx
 // BAD: full-privilege iframe, over-broad allow, token in src (DOM + Referer leak)
-<iframe src={`${fabricUrl}?token=${jwe}`} allow="payment; publickey-credentials-get" />
+<iframe src={`${vendorUrl}?token=${jwe}`} allow="payment; publickey-credentials-get" />
 
 // GOOD: sandboxed, minimal capabilities, no referrer, token POSTed not in URL
 <iframe
@@ -47,7 +47,7 @@ def launch_url
 end
 
 # GOOD: single-use, short-lived; page sends Referrer-Policy: no-referrer
-payload = { sub: patient_id, jti: SecureRandom.uuid, exp: 2.minutes.from_now.to_i, aud: FABRIC_AUD }
+payload = { sub: patient_id, jti: SecureRandom.uuid, exp: 2.minutes.from_now.to_i, aud: VENDOR_AUD }
 # receiver records jti as consumed on first use; rejects replays and expired tokens
 ```
 

@@ -13,7 +13,7 @@ With an explicit `I-n`, take it if its label is `safe` or `flagged` and its stat
 Otherwise, from candidates with `status: open`:
 
 1. Keep `safe` with value `high` or `medium`, and `flagged` with value `high`. A behavior change has to be worth it.
-2. Order by value, then `safe` before `flagged`, then confidence `high` before `low`, then **lower id** (the oldest first). Size is not a tiebreaker: on the first CP run, smallest-first let each new slice's tiny test gap jump the queue for three rounds while the bigger, older items waited.
+2. Order by value, then `safe` before `flagged`, then confidence `high` before `low`, then **lower id** (the oldest first). Size is not a tiebreaker: smallest-first lets each new slice's tiny test gap jump the queue while bigger, older items wait.
 3. Apply the brief's steer. Usually that is the variety rule: after two `test-only` rounds, prefer the best qualifying candidate that changes app code. With `--focus perf`, only candidates with `perf` set qualify.
 4. Skip candidates whose files the batch branch already changed in an earlier round when another qualifies. Two rounds editing one file is allowed, but it makes the commits harder to review on their own.
 5. Take the first one that still holds (section 2).
@@ -66,7 +66,7 @@ IMPROVE_BASE={round base} ${GREYBEARD_ROOT}/workflows/improve/scripts/scope-gate
 ```
 
 - **`pass`:** the round is done.
-- **`fail`:** park the round. `git branch improve-parked/{id} HEAD`, then `git reset --hard {round base}`, so the next round starts clean. When the caps failed, relabel the candidate `out` with `kind: refactor` and an `approach` (03-record section 3), so the finish tickets it; when it only hit a denylist path, leave it `open` with the reason. Report `parked`. When every reason is a denylist false positive the candidate really needed (care_platform's `referral_authorization*`), keep the commits instead and say so in the report; the parent lists it under **Needs you**.
+- **`fail`:** park the round. `git branch improve-parked/{id} HEAD`, then `git reset --hard {round base}`, so the next round starts clean. When the caps failed, relabel the candidate `out` with `kind: refactor` and an `approach` (03-record section 3), so the finish tickets it; when it only hit a denylist path, leave it `open` with the reason. Report `parked`. When every reason is a denylist false positive the candidate really needed (a model whose name contains `authorization`), keep the commits instead and say so in the report; the parent lists it under **Needs you**.
 
 A round that can't finish for another reason (a test it can't make pass, a review failure it can't fix) parks the same way.
 

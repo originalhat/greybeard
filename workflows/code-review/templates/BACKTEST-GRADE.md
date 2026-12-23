@@ -26,7 +26,7 @@ The grader's instructions for one golden-set case in `review --backtest`. One mi
 Write exactly one line of JSON to `{golden}/runs/{label}/{id}.grade.json`:
 
 ```json
-{"id": "CP-1", "verdict": "caught", "raised_by": "AUTH-SECURITY", "row": "#2 AUTH-SECURITY kept", "kept": 5, "note": "one line: why it matches, or what came closest"}
+{"id": "APP-1", "verdict": "caught", "raised_by": "AUTH-SECURITY", "row": "#2 AUTH-SECURITY kept", "kept": 5, "note": "one line: why it matches, or what came closest"}
 ```
 
 - `raised_by`: the lens column of the best matching row, or `null` when missed.

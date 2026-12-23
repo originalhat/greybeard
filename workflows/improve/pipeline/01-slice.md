@@ -29,7 +29,7 @@ These are deterministic and cheap. They run before any agent and become the scou
 - **Security report.** In `$GREYBEARD_DATA/output/security-testing/{repo}/security-report.md`, the findings that name a slice file. These go straight into step 3 as `out` candidates citing the report. They are not scouted again.
 - **Knowledge base.** `python3 ${GREYBEARD_ROOT}/workflows/knowledge-extraction/scripts/domain-context.py {repo} <slice files>`: the rules, open questions and terms recorded for the slice. Its rules are the context for `DOMAIN-KNOWLEDGE`, and a rule it marks `Stale?` is a candidate for the slice record's notes.
 - **Repo docs on the path.** `CLAUDE.md` or `README.md` in each directory from the root to each slice file, at the ref.
-- **Linters, when they run locally in under a minute.** Run the repo's own linters on the slice files only, the way its docs or CI run them (care_platform: `bundle exec rubocop <rb files>` and, from `client/`, `yarn eslint <ts/tsx files>`). An offense is deterministic evidence. If a linter can't run (no local toolchain, the stack is down), say so in one line in the slice record and move on. Don't start a stack for it.
+- **Linters, when they run locally in under a minute.** Run the repo's own linters on the slice files only, the way its docs or CI run them (the brief has the commands when the team's overlay names them). An offense is deterministic evidence. If a linter can't run (no local toolchain, the stack is down), say so in one line in the slice record and move on. Don't start a stack for it.
 - **This repo's knowledge base.** `map.md` and the names and one-liners from `patterns.md`.
 
 ## 3. Choose the lens groups

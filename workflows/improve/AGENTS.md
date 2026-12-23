@@ -43,15 +43,15 @@ No lenses of its own. The scouts apply `code-review/lenses/` to existing code th
 |-----|------|
 | `improve [in <repo>] [--rounds N] [--loc N] [--focus <path>] [--worktree] [--pr] [--no-validate] [--no-file]` | Rounds on one batch branch until N rounds (default 1) or, with `--loc`, until the branch reaches N changed lines; then finish (`05-finish.md`) |
 | `improve discover [in <repo>] [--focus <path>] [--slices N]` | Steps 1-3 only, for N slices one after another (default 1, max 5). No code changes, no tickets |
-| `improve --hero [in <repo>] [--rounds N]` | Overnight: up to 10 rounds, each its own branch and PR off main, then CI, the train, one validate and a morning digest; Devin ships it with `/deploy <app> train` (`pipeline/06-hero.md`) |
+| `improve --hero [in <repo>] [--rounds N]` | Overnight: up to 10 rounds, each its own branch and PR off main, then CI, the train, one validate and a morning digest; the human ships it with the team's deploy skill (`pipeline/06-hero.md`) |
 | `improve I-12 [I-15 …] [in <repo>] [--worktree] [--pr] [--no-validate] [--no-file]` | One round per named candidate (step 4 only, no new slice), then finish |
 | `improve status [in <repo>]` | Backlog, patterns close to the threshold, coverage, defects not yet ticketed, and outcomes |
 | `improve reject I-12 "<why>"` | Mark it rejected with the reason. It is never proposed again without new evidence that answers the reason |
 
-- **Repo:** the current working directory's repo, or `in <repo>`: a path, else `$GREYBEARD_DATA/sources/<repo>`. The **repo name** for the data directory is the basename of the `origin` remote URL without `.git` (`care_platform`), so a worktree or a second clone shares one knowledge base.
+- **Repo:** the current working directory's repo, or `in <repo>`: a path, else `$GREYBEARD_DATA/sources/<repo>`. The **repo name** for the data directory is the basename of the `origin` remote URL without `.git` (`myapp`), so a worktree or a second clone shares one knowledge base.
 - `--rounds N` (also `--rounds=N`): how many rounds, at most 20. The run stops early when a round finds nothing worth building and the slice picker has nothing left.
 - `--loc N` (also `--loc=N`): keep running rounds until the batch branch's changed lines reach N or more: added plus deleted, tests included, counted the same way as the scope gate (`--loc` section below). With `--rounds` too, the run stops at whichever comes first; without it, the 20-round cap still applies. Each round is capped at 250 lines, so `--loc 1000` takes at least 4 rounds.
-- `--focus <path>` limits every round's slice anchor to that path prefix (`client/src`, `app/services/fabric`).
+- `--focus <path>` limits every round's slice anchor to that path prefix (`client/src`, `app/services/billing`).
 - `--focus perf` is a performance run: slices anchor only on production hotspots, and rounds build only candidates with a measured performance target (`pipeline/00-hotspots.md`, `04-build.md` section 4).
 - `--worktree`: the batch branch lives in one sibling worktree for the whole run (`implement`'s worktree section), not one per round.
 - `--pr`: push the batch branch and open **one** draft PR at the end. Never one PR per round (except `--hero`), and never a stack.
@@ -86,7 +86,7 @@ The **parent** (the session the human talks to) owns the run: the lock, the bran
 
 ### 0. Preflight
 
-1. Resolve the repo and its name (see Inputs). Read its root `CLAUDE.md` / `AGENTS.md` at `origin/main` (`git show origin/main:CLAUDE.md`), and an untracked `CLAUDE.local.md` in the checkout if present. Its conventions override anything here.
+1. Resolve the repo and its name (see Inputs). Read its root `CLAUDE.md` / `AGENTS.md` at `origin/main` (`git show origin/main:CLAUDE.md`), and an untracked `CLAUDE.local.md` in the checkout if present. Its conventions override anything here. Also read `$GREYBEARD_DATA/overlays/improve/context.md` when it exists: the team's per-repo setup, linters, gotchas and deploy steps. Put this repo's section in the brief.
 2. `git fetch origin main` in the checkout. It moves only `origin/main`, never the checked-out branch. If the fetch fails (network, sandbox), carry on with the existing `origin/main` and say how old it is in one line.
 3. **One run per repo at a time.** `mkdir -p $GREYBEARD_DATA/output/improve/{repo}`, then `mkdir $GREYBEARD_DATA/output/improve/{repo}/.lock`. If it already exists and is under 3 hours old, stop and say another run holds it. If it is older, remove it and continue. The parent holds the lock for the whole run and removes it at the end, including when the run stops early. Round subagents never take or remove it. `improve status` doesn't take the lock.
 4. **Production hotspots:** `pipeline/00-hotspots.md` writes `hotspots.tsv` from Datadog APM. If Datadog isn't reachable it keeps a recent file or goes without, and says so in one line.
@@ -156,7 +156,7 @@ Set `status: rejected`, `reason`, and `resolvedAt`. If its commits are on an unm
 
 ## Gotchas
 
-- **Shared test databases** (origami_claims): rounds run specs, so don't run `improve` against a repo whose test DB another checkout is using for a suite. `discover` runs no tests and is always safe.
-- **Don't run validate or a spec-heavy round alongside other test-heavy agents.** On the first CP run, jest timed out in tests only while a campaign ran jest next to validate (load average 12-38). Run the finish's validate on its own.
-- **The gate's auth denylist is by path name**, so it has false positives. On care_platform, `referral_authorization*` is insurance prior authorization, not access control. When a round's gate fails only on such a path, the round may keep the change and say so; the parent lists it under **Needs you**.
-- **care_platform worktrees.** A new worktree needs `yarn install` once in `client/` before jest runs. A client-only round needs no docker stack. When `bin/worktree-setup` has no free stack slot (the human's ticket worktrees hold them all), add a temporary slot in the run's worktree only, never commit it, and revert it in the finish's cleanup.
+- **Shared test databases:** rounds run specs, so don't run `improve` against a repo whose test DB another checkout is using for a suite. `discover` runs no tests and is always safe.
+- **Don't run validate or a spec-heavy round alongside other test-heavy agents.** Jest has timed out only while a campaign ran jest next to validate. Run the finish's validate on its own.
+- **The gate's auth denylist is by path name**, so it has false positives (a path about insurance prior authorization is not access control). When a round's gate fails only on such a path, the round may keep the change and say so; the parent lists it under **Needs you**.
+- **Repo-specific setup** (worktree installs, stack slots, known gate false positives) is in `$GREYBEARD_DATA/overlays/improve/context.md`.

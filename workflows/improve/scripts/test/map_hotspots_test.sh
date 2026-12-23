@@ -17,9 +17,9 @@ setup() {
   git config user.name Test
   git config commit.gpgsign false
   for f in app/controllers/queue_controller.rb \
-           app/controllers/patient_api/care_requests_controller.rb \
-           app/controllers/care_requests_controller.rb \
-           app/sidekiq/fabric/webhook/event_job.rb \
+           app/controllers/api/orders_controller.rb \
+           app/controllers/orders_controller.rb \
+           app/sidekiq/acme/webhook/event_job.rb \
            app/jobs/send_report_job.rb; do
     mkdir -p "$(dirname "$f")"; echo "# $f" > "$f"
   done
@@ -56,24 +56,24 @@ maps_a_controller_action_to_its_controller_file() {
 }
 
 maps_a_namespaced_controller() {
-  row web patientapi::carerequestscontroller_index 1000 0.5 | map
-  assert_eq "$(paths)" "app/controllers/patient_api/care_requests_controller.rb"
+  row web api::orderscontroller_index 1000 0.5 | map
+  assert_eq "$(paths)" "app/controllers/api/orders_controller.rb"
 }
 
 does_not_confuse_a_namespaced_controller_with_a_top_level_one() {
-  row web carerequestscontroller_show 1000 0.5 | map
-  assert_eq "$(paths)" "app/controllers/care_requests_controller.rb"
+  row web orderscontroller_show 1000 0.5 | map
+  assert_eq "$(paths)" "app/controllers/orders_controller.rb"
 }
 
 maps_jobs_under_sidekiq_and_jobs() {
-  { row job fabric::webhook::eventjob 100 2; row job sendreportjob 100 1; } | map
-  assert_eq "$(paths)" "app/sidekiq/fabric/webhook/event_job.rb,app/jobs/send_report_job.rb"
+  { row job acme::webhook::eventjob 100 2; row job sendreportjob 100 1; } | map
+  assert_eq "$(paths)" "app/sidekiq/acme/webhook/event_job.rb,app/jobs/send_report_job.rb"
 }
 
 ranks_by_total_time_with_the_top_weighted_highest() {
-  { row web queuecontroller_queue 100 0.1; row job fabric::webhook::eventjob 50 2; } | map
-  assert_eq "$(paths)" "app/sidekiq/fabric/webhook/event_job.rb,app/controllers/queue_controller.rb"
-  assert_eq "$(weight_of app/sidekiq/fabric/webhook/event_job.rb)" "20"
+  { row web queuecontroller_queue 100 0.1; row job acme::webhook::eventjob 50 2; } | map
+  assert_eq "$(paths)" "app/sidekiq/acme/webhook/event_job.rb,app/controllers/queue_controller.rb"
+  assert_eq "$(weight_of app/sidekiq/acme/webhook/event_job.rb)" "20"
   assert_eq "$(weight_of app/controllers/queue_controller.rb)" "19"
 }
 

@@ -4,13 +4,13 @@ You are helping an on-call engineer triage and solve an engineering request tick
 
 ## Input
 
-A JIRA ER ticket ID (e.g. `ER-1477`), or a free-text problem description. Optionally a target repo (`origami_claims`, `care_platform`, `sana_mobile`); if unspecified, infer it from the ticket.
+An on-call ticket ID (e.g. `OPS-1477`), or a free-text problem description. Optionally a target repo, one of the on-call repos in `$GREYBEARD_DATA/overlays/repos.md`; if unspecified, infer it from the ticket, defaulting to the primary one.
 
 `--unattended` means a watcher started this thread and nobody reads it until the turn ends. Don't stop to ask anything: work all the way to a proposal, and put what you'd have asked in the closing list (see Next). It needs a console runner (below); without one, do everything up to the first snippet and end there.
 
 **Console runner.** `$GREYBEARD_DATA/overlays/consoles.md`, when it exists, names a command that runs a read-only snippet against an app's production console and prints only its `OUT ` lines, a preview mode for fix scripts, a write command that runs only with the engineer's approval, and ticket commands that print a ticket (with its attachments), search tickets, post a comment and mark a ticket done. Read it before Phase 1d. With a runner for the ticket's app you run the read-only snippets yourself; without one the engineer runs them.
 
-Fetch JIRA tickets with `mcp__atlassian__getJiraIssue` using the Jira cloud from `$GREYBEARD_DATA/overlays/trackers.md` as `cloudId`, `responseContentFormat: "adf"`, and `"fields": ["attachment", "comment"]`. The on-call project key is in the same file (`ER` in the examples here). Use ADF format to avoid inline image errors. If the fetch fails or the connector isn't available, use the ticket commands from `consoles.md` when there are any; otherwise, or if the input already contains a description, proceed with what's available.
+Fetch JIRA tickets with `mcp__atlassian__getJiraIssue` using the Jira cloud from `$GREYBEARD_DATA/overlays/trackers.md` as `cloudId`, `responseContentFormat: "adf"`, and `"fields": ["attachment", "comment"]`. The on-call project key is in the same file (`OPS` in the examples here). Use ADF format to avoid inline image errors. If the fetch fails or the connector isn't available, use the ticket commands from `consoles.md` when there are any; otherwise, or if the input already contains a description, proceed with what's available.
 
 For relevant attachments (CSVs, spreadsheets, logs), download with:
 
@@ -18,7 +18,7 @@ For relevant attachments (CSVs, spreadsheets, logs), download with:
 curl -s -L -u "$ATLASSIAN_EMAIL:$ATLASSIAN_API_TOKEN" "<attachment_content_url>" -o /tmp/<filename>
 ```
 
-**Prior analysis.** A previous run may have attached its analysis to the ticket as `ER-<TICKET-ID>.md` (via `publish`). If the ticket's attachment list contains such a file, download and read it **first** — it is the cross-engineer source of truth. Also check `audit/{YYYY}/{MM}/<TICKET-ID>.md` in the data dir for a prior PHI-free audit entry.
+**Prior analysis.** A previous run may have attached its analysis to the ticket as `<TICKET-ID>.md` (via `publish`). If the ticket's attachment list contains such a file, download and read it **first** — it is the cross-engineer source of truth. Also check `audit/{YYYY}/{MM}/<TICKET-ID>.md` in the data dir for a prior PHI-free audit entry.
 
 **Intake rules.** `$GREYBEARD_DATA/overlays/intake.md`, when it exists, says which requests belong in the on-call queue and where the rest go: the buckets, the destination for each redirect, calibration tickets and the tone of a redirect comment. Read it before Phase 0. Without it, skip Phase 0 and triage every ticket.
 
@@ -58,11 +58,11 @@ Then check the runbook INDEX for a matching scenario. **If there is an exact mat
   - `git -C "${GREYBEARD_DATA:-$HOME/.greybeard-data}/sources/{repo}" log --oneline --since="2 weeks ago" -- <paths>`
   - Merged PRs for the keywords: the GitHub MCP PR-list or issue-search tool (fallback: `gh pr list --state merged --search "<keywords>" --limit 5` from the repo clone)
   - If relevant, read the diff; note whether the fix is deployed or only on `main`.
-- **Search similar past tickets** with `mcp__atlassian__searchJiraIssuesUsingJql` (same `cloudId`). Build JQL from summary terms, e.g. `project = ER AND status = Done AND summary ~ "extend plan" ORDER BY created DESC`. Read the resolution (usually in the comments) of the top 2–3. If a match carries an `ER-*.md` attachment, download and read it.
+- **Search similar past tickets** with `mcp__atlassian__searchJiraIssuesUsingJql` (same `cloudId`). Build JQL from summary terms, e.g. `project = OPS AND status = Done AND summary ~ "extend plan" ORDER BY created DESC`. Read the resolution (usually in the comments) of the top 2–3. If a match carries a `<TICKET-ID>.md` attachment, download and read it.
 - **Identify escalation contacts:**
   - Git expertise: `git -C "${GREYBEARD_DATA:-$HOME/.greybeard-data}/sources/{repo}" log --since="6 months ago" --format='%an' -- <paths> | sort | uniq -c | sort -rn | head -5`.
-  - Past handlers: the `assignee` of similar resolved ER tickets.
-  - Static map: `context/ESCALATION-MAP.md` for non-code contacts (finance, ops).
+  - Past handlers: the `assignee` of similar resolved on-call tickets.
+  - Static map: `$GREYBEARD_DATA/overlays/on-call/ESCALATION-MAP.md` for non-code contacts (finance, ops), when it exists.
 
 Calibrate depth to ticket type. An ops change with a runbook match needs minutes, not an hour.
 
@@ -131,10 +131,10 @@ Keep this depth **ready on request** (only applicable ones — don't pad with "N
 
 Hand the analysis to the engineer for review. When `--unattended`, the analysis is: the three-part summary, what each snippet showed (its `OUT ` lines, briefly), the proposed fix with what its preview would change and its approval code (ending with a plain request to approve it) or the self-service path, and a numbered list of anything you would have asked mid-run. Then close with two things, in this order:
 
-1. **A paste-ready reply draft.** Two to four sentences in Devin's voice for the channel the ticket came from (Slack thread or Jira comment): impact first, written to conclude the ticket so it needs no answer back: raise anything the reporter may want to know, then say where to go if more is needed (reply here or open a new ticket). Ask a question only when the ticket cannot be resolved without the answer. Nothing about the fix mechanism, no programming plumbing, no em dashes. Put it in its own code block with no preamble so it can be copied as-is. Don't post it until Devin says "close" (see Close).
+1. **A paste-ready reply draft.** Two to four sentences in the engineer's voice for the channel the ticket came from (Slack thread or Jira comment): impact first, written to conclude the ticket so it needs no answer back: raise anything the reporter may want to know, then say where to go if more is needed (reply here or open a new ticket). Ask a question only when the ticket cannot be resolved without the answer. Nothing about the fix mechanism, no programming plumbing, no em dashes. Put it in its own code block with no preamble so it can be copied as-is. Don't post it until the engineer says "close" (see Close).
 2. **One line:** `Say "close" to post the reply, mark the ticket Done, capture it and file the bug.` Leave out "and file the bug" when Bugs surfaced is empty.
 
-Do not offer `publish` here. Mention it only when Devin asks to put the analysis on the ticket.
+Do not offer `publish` here. Mention it only when the engineer asks to put the analysis on the ticket.
 
 **When Phase 0 redirects the ticket,** the whole output is short:
 

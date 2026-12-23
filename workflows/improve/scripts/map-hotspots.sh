@@ -6,8 +6,8 @@
 #   IMPROVE_BASE  ref to read (default origin/main)
 #
 # Input, one row per APM resource: <web|job> <TAB> <resource_name> <TAB> <hits> <TAB> <p95 seconds>
-#   web resources look like `patientapi::carerequestscontroller_index` (Datadog's normalized resource_name tag),
-#   job resources like `fabric::webhook::eventjob`.
+#   web resources look like `api::orderscontroller_index` (Datadog's normalized resource_name tag),
+#   job resources like `acme::webhook::eventjob`.
 # Output, best first: <path> <TAB> <weight> <TAB> <evidence>
 #   Files are ranked by their busiest resource's total time (hits x p95). The top file weighs 20, the 20th weighs 1.
 #   Resources that match no file are listed on stderr as `unmapped: <resource>`.

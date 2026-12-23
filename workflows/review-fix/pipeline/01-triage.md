@@ -42,7 +42,7 @@ If `review`'s fact-check marked a finding pre-existing — not introduced by thi
 
 ### Step 5: Keep the Earlier Routing of Carried Findings
 
-A finding the review marked `carried` was already routed by an earlier run on this branch. Keep that run's classification. An item the human already saw as `ask-user` does not come back as `auto-fix` because a fresh pass read it differently. On care_platform 2423, a re-review after five new commits auto-fixed seven items, none of them in the new commits.
+A finding the review marked `carried` was already routed by an earlier run on this branch. Keep that run's classification. An item the human already saw as `ask-user` does not come back as `auto-fix` because a fresh pass read it differently. On one branch, a re-review after five new commits auto-fixed seven items, none of them in the new commits.
 
 ### Step 6: Carry Forward Findings from Prior Rounds
 

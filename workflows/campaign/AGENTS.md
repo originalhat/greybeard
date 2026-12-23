@@ -54,7 +54,7 @@ Per-repo, per-campaign living records under `$GREYBEARD_DATA/output/campaigns/{r
 campaign plan <goal> in <repo-name>
 ```
 
-Example: `campaign plan "convert all JS components to TypeScript" in care_platform`
+Example: `campaign plan "convert all JS components to TypeScript" in myapp`
 
 Runs phases 1–3 (Planner → Inventorier → Coordinator). Produces the full strategy, inventory, and plan. Does not make any code changes.
 
@@ -64,7 +64,7 @@ Runs phases 1–3 (Planner → Inventorier → Coordinator). Produces the full s
 campaign continue <campaign-name> in <repo-name>
 ```
 
-Example: `campaign continue js-to-ts in care_platform`
+Example: `campaign continue js-to-ts in myapp`
 
 Runs phases 4–5 (Executor → Verifier) against the current next batch, then re-runs the Coordinator to update the plan and state. This is the recurring heartbeat of an in-progress campaign.
 
@@ -158,7 +158,7 @@ Examples: `js-to-ts`, `design-system-adoption`, `ddd-claims`, `test-coverage`
 
 ```json
 {
-  "repo": "care_platform",
+  "repo": "myapp",
   "campaign": "js-to-ts",
   "goal": "Convert all JS components to TypeScript",
   "execution_mode": "autonomous",

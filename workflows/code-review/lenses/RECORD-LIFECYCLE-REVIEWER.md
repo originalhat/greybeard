@@ -59,4 +59,4 @@ Name the later step that fails and the real event that leads to it: "Once the de
 - Validations of the record's own columns that must hold on every save (presence, format)
 - Future dates the domain uses on purpose (a scheduled start, an upcoming coverage period) when the scopes that read them check the start
 
-On care_platform #1274, a link model validated the linked record on every save, and human review pointed out that ending the link would raise after the record legitimately changed. The same review asked about future start dates in the `active` scope. Round 1 of our own review had found that a future start made `end!` raise, but fixed it with a clamp in `end!` and left the input and the scope unchanged.
+On one PR, a link model validated the linked record on every save, and human review pointed out that ending the link would raise after the record legitimately changed. The same review asked about future start dates in the `active` scope. Round 1 of our own review had found that a future start made `end!` raise, but fixed it with a clamp in `end!` and left the input and the scope unchanged.

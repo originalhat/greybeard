@@ -10,7 +10,7 @@ Take only what the code can't show:
 
 | Kind | Example | Goes to |
 |---|---|---|
-| **Answered question** | the human settles `Q-CNET-011` | `open-questions.md`: status `answered`, the answer, the source |
+| **Answered question** | the human settles `Q-BILL-011` | `open-questions.md`: status `answered`, the answer, the source |
 | **Reason for a rule** | "we hold ID cards until 1/1 because the carrier file only flips then" | the rule's **Why:** in the domain record, confidence raised to `HIGH` (SME) |
 | **Correction** | the thread showed a recorded rule is wrong or gone | the rule, rewritten, with what showed it |
 | **Term** | a word the team uses that the glossary lacks or defines differently | `ubiquitous-language.md` |

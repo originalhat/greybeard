@@ -1,9 +1,9 @@
 ---
 name: on-call
 description: >-
-  Triage engineering on-call (ER) tickets and turn each resolution into durable
+  Triage engineering on-call tickets and turn each resolution into durable
   knowledge. Use when the user says "triage", "triage <Jira ticket URL>", gives
-  a bare ER ticket ID, or pastes an on-call problem description. Investigates
+  a bare ticket ID, or pastes an on-call problem description. Investigates
   the code, confirms the root-cause hypothesis with read-only snippets, and
   proposes a fix. Five verbs: triage, on-call publish, on-call capture, on-call
   curate, on-call sync. Builds a self-improving hierarchy of runbooks plus a
@@ -17,14 +17,15 @@ description: >-
 Triage on-call tickets and turn resolutions into durable runbooks + a PHI-free
 audit trail.
 
-**Trigger:** `triage <Jira ticket URL>` / `triage <ticket-id>` (e.g. `triage ER-1477`)
+**Trigger:** `triage <Jira ticket URL>` / `triage <ticket-id>` (e.g. `triage OPS-1477`)
 / a pasted problem description, optionally `in <repo>`. The other verbs keep the
 `on-call` prefix: `on-call publish|capture|curate|sync`.
 
 **Run:** execute `${CLAUDE_PLUGIN_ROOT}/workflows/on-call/AGENTS.md`.
 
 That file holds the 5-phase `pipeline/` (triage → publish → capture → curate →
-sync), the `context/` authoring standard and escalation map, and `templates/`.
+sync), the `context/` authoring standard, and `templates/`. Team specifics (repos, PHI
+rules, runbook domains, escalation map) are in `$GREYBEARD_DATA/overlays/`.
 Runbooks and audit logs — the source of truth — live in
 `$GREYBEARD_DATA/output/on-call/` (default `~/.greybeard-data/`), kept
 PHI/PII-free; the JIRA ticket ID is the pointer to real identifiers.

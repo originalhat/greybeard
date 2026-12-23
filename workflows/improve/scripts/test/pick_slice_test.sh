@@ -245,9 +245,9 @@ skips_a_file_whose_only_change_since_its_visit_was_an_improve_pr() {
   publish
   visited app/reworked.rb
   echo improved >> app/reworked.rb
-  git add -A && git commit -q -m "Load the page's records together (#1194)"
+  git add -A && git commit -q -m "Load the page's records together (#42)"
   publish
-  echo '{"visits":[],"candidates":{"I-1":{"id":"I-1","pr":"https://github.com/org/app/pull/1194"}}}' \
+  echo '{"visits":[],"candidates":{"I-1":{"id":"I-1","pr":"https://github.com/org/app/pull/42"}}}' \
     | jq --slurpfile s "$STATE_DIR/state.json" '.visits = $s[0].visits' > "$STATE_DIR/state.json.tmp" && mv "$STATE_DIR/state.json.tmp" "$STATE_DIR/state.json"
   pick
   assert_eq "$(anchor)" "app/next.rb"
@@ -259,11 +259,11 @@ revisits_a_file_another_pr_changed_after_an_improve_pr() {
   publish
   visited app/reworked.rb
   echo improved >> app/reworked.rb
-  git add -A && git commit -q -m "Load the page's records together (#1194)"
+  git add -A && git commit -q -m "Load the page's records together (#42)"
   echo feature >> app/reworked.rb
-  git add -A && git commit -q -m "Add a feature (#1200)"
+  git add -A && git commit -q -m "Add a feature (#48)"
   publish
-  echo '{"visits":[],"candidates":[{"id":"I-1","pr":"https://github.com/org/app/pull/1194"}]}' \
+  echo '{"visits":[],"candidates":[{"id":"I-1","pr":"https://github.com/org/app/pull/42"}]}' \
     | jq --slurpfile s "$STATE_DIR/state.json" '.visits = $s[0].visits' > "$STATE_DIR/state.json.tmp" && mv "$STATE_DIR/state.json.tmp" "$STATE_DIR/state.json"
   pick
   assert_eq "$(anchor)" "app/reworked.rb"

@@ -10,8 +10,8 @@ failed=0
 setup() {
   WORK="$(mktemp -d "${TMPDIR:-/tmp}/track-memory-test.XXXXXX")" || exit 1
   export CLAUDE_CONFIG_DIR="$WORK/claude"
-  CHECKOUT="/Users/someone/workspace/care_platform"
-  MEM="$CLAUDE_CONFIG_DIR/projects/-Users-someone-workspace-care-platform/memory"
+  CHECKOUT="/Users/someone/workspace/my_app"
+  MEM="$CLAUDE_CONFIG_DIR/projects/-Users-someone-workspace-my-app/memory"
   mkdir -p "$MEM"
 }
 
@@ -44,29 +44,29 @@ it() {
 }
 
 finds_a_note_named_for_the_ticket() {
-  note "$MEM" project_prod_2387_invite_adults.md "Invite flag still off."
-  run --checkout "$CHECKOUT" --ticket PROD-2387
+  note "$MEM" project_eng_2387_invite_adults.md "Invite flag still off."
+  run --checkout "$CHECKOUT" --ticket ENG-2387
   assert_eq "$(cat "$WORK/code")" 0
-  assert_listed project_prod_2387_invite_adults.md
-  assert_eq "$(reasons_for project_prod_2387_invite_adults.md)" "ticket"
+  assert_listed project_eng_2387_invite_adults.md
+  assert_eq "$(reasons_for project_eng_2387_invite_adults.md)" "ticket"
 }
 
 finds_a_note_that_names_the_ticket_only_in_its_body() {
-  note "$MEM" reference_sidekiq_dev.md "Learned on PROD-2387: local Sidekiq isn't running."
-  run --checkout "$CHECKOUT" --ticket prod-2387
+  note "$MEM" reference_sidekiq_dev.md "Learned on ENG-2387: local Sidekiq isn't running."
+  run --checkout "$CHECKOUT" --ticket eng-2387
   assert_listed reference_sidekiq_dev.md
 }
 
 ignores_a_ticket_number_that_only_shares_a_prefix() {
-  note "$MEM" project_prod_23870_other.md "PROD-23870 is a different ticket."
-  note "$MEM" project_prod_238_old.md "PROD-238 too."
-  run --checkout "$CHECKOUT" --ticket PROD-2387
+  note "$MEM" project_eng_23870_other.md "ENG-23870 is a different ticket."
+  note "$MEM" project_eng_238_old.md "ENG-238 too."
+  run --checkout "$CHECKOUT" --ticket ENG-2387
   assert_eq "$(wc -l < "$WORK/out" | tr -d ' ')" 0
 }
 
 finds_a_note_that_mentions_the_branch() {
-  note "$MEM" reference_restack.md "Rebased d/prod-2387-onboarding-invite-adults onto main."
-  run --checkout "$CHECKOUT" --branch d/prod-2387-onboarding-invite-adults
+  note "$MEM" reference_restack.md "Rebased dev/eng-2387-invite-adults onto main."
+  run --checkout "$CHECKOUT" --branch dev/eng-2387-invite-adults
   assert_listed reference_restack.md
   assert_eq "$(reasons_for reference_restack.md)" "branch"
 }
@@ -83,37 +83,37 @@ finds_notes_changed_since_the_track_started_and_skips_older_ones() {
 }
 
 joins_every_reason_a_note_matched() {
-  note "$MEM" project_prod_2387_stack.md "Branch d/prod-2387-x."
-  run --checkout "$CHECKOUT" --ticket PROD-2387 --branch d/prod-2387-x
-  assert_eq "$(reasons_for project_prod_2387_stack.md)" "ticket,branch"
+  note "$MEM" project_eng_2387_stack.md "Branch dev/eng-2387-x."
+  run --checkout "$CHECKOUT" --ticket ENG-2387 --branch dev/eng-2387-x
+  assert_eq "$(reasons_for project_eng_2387_stack.md)" "ticket,branch"
 }
 
 searches_subfolder_and_sibling_worktree_memory() {
-  note "$CLAUDE_CONFIG_DIR/projects/-Users-someone-workspace-care-platform-client/memory" feedback_yarn.md "PROD-2387: use yarn."
-  note "$CLAUDE_CONFIG_DIR/projects/-Users-someone-workspace-care-platform-2387/memory" project_wt.md "PROD-2387 worktree."
-  note "$CLAUDE_CONFIG_DIR/projects/-Users-someone-workspace-origami-claims/memory" project_oc.md "PROD-2387 in OC."
-  run --checkout "$CHECKOUT" --ticket PROD-2387
+  note "$CLAUDE_CONFIG_DIR/projects/-Users-someone-workspace-my-app-client/memory" feedback_yarn.md "ENG-2387: use yarn."
+  note "$CLAUDE_CONFIG_DIR/projects/-Users-someone-workspace-my-app-2387/memory" project_wt.md "ENG-2387 worktree."
+  note "$CLAUDE_CONFIG_DIR/projects/-Users-someone-workspace-other-app/memory" project_other.md "ENG-2387 in the other app."
+  run --checkout "$CHECKOUT" --ticket ENG-2387
   assert_listed feedback_yarn.md
   assert_listed project_wt.md
-  assert_not_listed project_oc.md
+  assert_not_listed project_other.md
 }
 
 prints_absolute_paths() {
-  note "$MEM" project_prod_2387.md "x"
-  run --checkout "$CHECKOUT" --ticket PROD-2387
-  assert_eq "$(cut -f1 "$WORK/out")" "$MEM/project_prod_2387.md"
+  note "$MEM" project_eng_2387.md "x"
+  run --checkout "$CHECKOUT" --ticket ENG-2387
+  assert_eq "$(cut -f1 "$WORK/out")" "$MEM/project_eng_2387.md"
 }
 
 never_lists_the_index() {
-  note "$MEM" project_prod_2387.md "x"
-  printf -- '- [PROD-2387](project_prod_2387.md) — x\n' > "$MEM/MEMORY.md"
-  run --checkout "$CHECKOUT" --ticket PROD-2387
+  note "$MEM" project_eng_2387.md "x"
+  printf -- '- [ENG-2387](project_eng_2387.md) — x\n' > "$MEM/MEMORY.md"
+  run --checkout "$CHECKOUT" --ticket ENG-2387
   assert_not_listed MEMORY.md
-  assert_listed project_prod_2387.md
+  assert_listed project_eng_2387.md
 }
 
 prints_nothing_when_the_repo_has_no_memory() {
-  run --checkout /Users/someone/workspace/never_opened --ticket PROD-2387
+  run --checkout /Users/someone/workspace/never_opened --ticket ENG-2387
   assert_eq "$(cat "$WORK/code")" 0
   assert_eq "$(wc -c < "$WORK/out" | tr -d ' ')" 0
 }
@@ -124,7 +124,7 @@ refuses_a_call_with_nothing_to_match_on() {
 }
 
 refuses_a_call_without_a_checkout() {
-  run --ticket PROD-2387
+  run --ticket ENG-2387
   assert_eq "$(cat "$WORK/code")" 2
 }
 

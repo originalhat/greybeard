@@ -4,7 +4,7 @@ description: >-
   Clean up what an implementation track left on this machine once it's merged
   or abandoned: worktree, local branch, Docker containers, images, volumes,
   per-worktree databases, dev servers and stray screenshots. Use when the user
-  says "tidy", "/tidy", "tidy PROD-2387", "clean up locally", "tear down the
+  says "tidy", "/tidy", "tidy ENG-2387", "clean up locally", "tear down the
   worktree", "clean up after this ticket", or "remove the stack for <branch>".
   Checks first that nothing unrecoverable or still in use goes; never stashes,
   resets or deletes remote branches. Before removing anything it copies

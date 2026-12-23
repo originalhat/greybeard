@@ -54,8 +54,8 @@ If triage surfaced a **genuine code defect** — not an ops/data mishap, not a s
 **Linear target:** the team ID and the **On-call bugs** project ID from `$GREYBEARD_DATA/overlays/trackers.md`. If that file is missing, ask the engineer which team and project to use.
 
 **Steps:**
-1. **Dedupe first.** Search the project for an existing issue: `mcp__Linear__list_issues` with `project: "<on-call bugs project ID>"` and a `query` of the defect's keywords. If it already exists, add a comment or link the new ER ticket instead of filing a duplicate.
-2. **Draft the issue, PHI-free.** Linear is **not** the BAA'd system JIRA is — so the title, description, and repro must contain **no member/dependent PHI** (no names, subscriber IDs, customer group numbers, UUIDs, emails, DOBs). Describe the defect and repro generically (in terms of record shapes and code paths); put the concrete case behind the ER ticket link.
+1. **Dedupe first.** Search the project for an existing issue: `mcp__Linear__list_issues` with `project: "<on-call bugs project ID>"` and a `query` of the defect's keywords. If it already exists, add a comment or link the new on-call ticket instead of filing a duplicate.
+2. **Draft the issue, PHI-free.** Unless `$GREYBEARD_DATA/overlays/on-call/PHI.md` says the bug tracker may hold PHI, the title, description, and repro must contain **no member/dependent PHI** (no names, subscriber IDs, customer group numbers, UUIDs, emails, DOBs). Describe the defect and repro generically (in terms of record shapes and code paths); put the concrete case behind the on-call ticket link.
    - Title: a crisp defect summary.
    - Description (Markdown): what's wrong, the code location (`file:line`, service/method), a generalized repro, expected vs. actual, and a link to the source JIRA ticket (the ticket URL pattern in `trackers.md`) for the specific case. Note a suspected systemic fix if one is known.
 3. **Confirm before writing.** Show the engineer the drafted title + description and the fact that it'll be filed in On-call bugs. This is an external write — proceed only on explicit approval; let them edit first.

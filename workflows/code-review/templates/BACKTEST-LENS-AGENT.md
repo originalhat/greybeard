@@ -10,7 +10,7 @@ The brief for one lens or context agent in `review --backtest` (steps 5–6 of `
 
 ## The lenses
 
-- A lens named `SANA-*` is `$GREYBEARD_DATA/overlays/code-review/lenses/{LENS}-REVIEWER.md`; any other is `${GREYBEARD_ROOT}/workflows/code-review/lenses/{LENS}-REVIEWER.md`. Apply each by its own file's instructions. A lens with a Scope section the diff touches no file of gets `Out of scope.`
+- A lens with a file in `$GREYBEARD_DATA/overlays/code-review/lenses/` (`{LENS}-REVIEWER.md`) is applied from there; any other is `${GREYBEARD_ROOT}/workflows/code-review/lenses/{LENS}-REVIEWER.md`. Apply each by its own file's instructions. A lens with a Scope section the diff touches no file of gets `Out of scope.`
 - `context` means step 6: evaluate the diff against `${GREYBEARD_ROOT}/workflows/code-review/context/` (`GOTCHYAS.md`, `NITS.md`, `REVIEWER-PRIORS.md`), every `*.md` in `$GREYBEARD_DATA/overlays/code-review/context/`, and the repo docs above as context in their own right: an invariant a doc states that the diff violates is a finding, with the doc's path as its lens.
 - `PR-RISK` has no findings; write its verdict block in its own output format.
 

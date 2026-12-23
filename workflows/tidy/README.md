@@ -4,7 +4,7 @@ Cleans up what an implementation track left on your machine once it's merged or 
 
 ```
 tidy
-tidy PROD-2387
+tidy ENG-2387
 tidy <branch | worktree path> [in <repo>]
 tidy --dry-run
 tidy --ultra [--dry-run] [--yes]

@@ -20,7 +20,7 @@ The team, projects and labels are in `$GREYBEARD_DATA/overlays/trackers.md` (**I
 ## Defect
 
 ```markdown
-**Needs validation first:** {what to check, e.g. "run X in a CP staging console" or "reproduce in the browser"}. {Only when it rests on reading the code, low confidence, or an unrun check. Omit otherwise.}
+**Needs validation first:** {what to check, e.g. "run X in a staging console" or "reproduce in the browser"}. {Only when it rests on reading the code, low confidence, or an unrun check. Omit otherwise.}
 
 {1-3 sentences in user terms: who hits it, what they do, what goes wrong. No code.}
 
@@ -38,7 +38,7 @@ The team, projects and labels are in `$GREYBEARD_DATA/overlays/trackers.md` (**I
 +++
 ```
 
-Title: what the user experiences, not the code (`Refused referral status changes look like nothing happened`, not `422 dropped in useReferralStatus`). A product question can be phrased as one (`Should Escape and Enter cancel and save the title editors?`).
+Title: what the user experiences, not the code (`Refused order status changes look like nothing happened`, not `422 dropped in useOrderStatus`). A product question can be phrased as one (`Should Escape and Enter cancel and save the title editors?`).
 
 ## Refactor
 
@@ -58,11 +58,11 @@ Title: what the user experiences, not the code (`Refused referral status changes
 +++
 ```
 
-Title: what changes (`Split the care request and referral components into their own files`).
+Title: what changes (`Split the order and shipment components into their own files`).
 
 **The bar for a campaign is high** (`pipeline/03-record.md` section 3). Mechanical, behavior-preserving work is one PR however many files it moves.
 
 ## Rules
 
-- **PHI-free.** Linear is not a BAA'd system. No member, patient, or provider names, IDs, DOBs, or production URLs. Describe data by shape.
+- **PHI-free.** No member, patient, or provider names, IDs, DOBs, or production URLs. Describe data by shape.
 - **One ticket per finding**, even when two rounds or validate found it twice.

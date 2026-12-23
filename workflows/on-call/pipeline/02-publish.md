@@ -4,7 +4,7 @@ Publish the results of a concluded triage back to the live JIRA ticket. Run this
 
 ## Input
 
-Ticket ID (e.g. `ER-1477`). The Jira cloud, REST base, and on-call project key are in `$GREYBEARD_DATA/overlays/trackers.md`.
+Ticket ID (e.g. `OPS-1477`). The Jira cloud, REST base, and on-call project key are in `$GREYBEARD_DATA/overlays/trackers.md`.
 
 ## Steps
 
@@ -20,7 +20,7 @@ Show the engineer, before writing anything:
 1. **The comment body** — a concise, public-facing summary: one-line problem restatement, root cause (if found), and the proposed fix. Not the full internal analysis.
 2. **The attachment list** — genuine artifacts a human or a future run needs (a diagnostic CSV, a generated console script, a chart, or the analysis markdown for same-ticket reference).
 
-**PHI is acceptable in JIRA** — the tickets already contain it and a BAA is in place — so do not strip names, UUIDs, or identifiers from the comment or withhold a file on PHI grounds. (This is the one place PHI is allowed; the `$GREYBEARD_DATA` audit log is **not** — keep the two separate.)
+**Whether PHI may go on the ticket** is set by `$GREYBEARD_DATA/overlays/on-call/PHI.md`. When it allows PHI in the on-call tracker, do not strip names, UUIDs, or identifiers from the comment or withhold a file on PHI grounds. Without that file, keep the comment and attachments PHI-free. Either way the `$GREYBEARD_DATA` audit log is PHI-free; keep the two separate.
 
 Ask the engineer to confirm the comment text and the file list. Proceed only on explicit approval. Let them edit either first.
 
@@ -47,7 +47,7 @@ Report the comment URL/ID and which files were attached. If any `curl` upload re
 ## Guidelines
 
 - Every write to the ticket needs explicit confirmation — never post or attach without it.
-- PHI is acceptable in JIRA (BAA in place); do not strip identifiers or withhold files on PHI grounds.
+- PHI on the ticket follows `PHI.md`; when it allows it, do not strip identifiers or withhold files on PHI grounds.
 - If the analysis is missing or empty, stop and point the engineer back to `triage`.
 
 ## Next

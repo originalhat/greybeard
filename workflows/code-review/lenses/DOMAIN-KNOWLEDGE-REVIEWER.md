@@ -67,7 +67,7 @@ TRIAL_DAYS = 14  # See domain docs: billing/trial-period rule
 4. For logic changes, check against documented business rules
 5. For cross-file changes, verify domain boundaries are respected
 
-Name the rule (`claims.md: paperless-eobs-skip-paper-for-opted-in-recipients`) or question (`Q-CLMS-014`) in every finding, so calibration can tell whether domain findings held up. A change that touches an open question isn't a finding by itself; mention the question when the change quietly answers it.
+Name the rule (`billing.md: invoices-skip-paper-for-opted-in-recipients`) or question (`Q-BILL-014`) in every finding, so calibration can tell whether domain findings held up. A change that touches an open question isn't a finding by itself; mention the question when the change quietly answers it.
 
 ## False Positives to Avoid
 

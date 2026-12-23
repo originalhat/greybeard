@@ -1,10 +1,10 @@
 # On-Call
 
-Triages engineering on-call (ER) tickets and turns every resolution into durable knowledge: a hierarchy of short, self-contained runbooks plus a PHI-free audit trail. Each ticket either matches an existing runbook or produces a new one, so the corpus improves itself. Spans `origami_claims`, `care_platform`, and `sana_mobile`.
+Triages engineering on-call tickets and turns every resolution into durable knowledge: a hierarchy of short, self-contained runbooks plus a PHI-free audit trail. Each ticket either matches an existing runbook or produces a new one, so the corpus improves itself. Spans the team's repos listed in `$GREYBEARD_DATA/overlays/repos.md`.
 
 ```
 triage <Jira ticket URL>
-triage ER-1477
+triage OPS-1477
 ```
 
 ## How it works
@@ -21,6 +21,6 @@ triage ER-1477
 
 Runbooks and audit logs live in `$GREYBEARD_DATA/output/on-call/` and are the source of truth. They are PHI/PII-free; the Jira ticket ID is the pointer to real identifiers.
 
-Needs the `atlassian` (Jira) MCP, declared in the plugin's `.mcp.json`. The `/oncall` slash commands inside `origami_claims` are separate and left as-is.
+Needs the `atlassian` (Jira) MCP, declared in the plugin's `.mcp.json`. An app repo's own on-call slash commands are separate and left as-is.
 
 Full agent instructions: [`AGENTS.md`](AGENTS.md).

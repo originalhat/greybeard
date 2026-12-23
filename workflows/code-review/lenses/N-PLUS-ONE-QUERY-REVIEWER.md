@@ -35,7 +35,7 @@ An N+1 query occurs when code:
 - `Foo.call` loops over items and calls `Bar.call` per item; `Bar` calls `Baz.fetch`; `Baz` lists a collection and reads members until one matches. Nothing is shared between iterations, so the list is fetched N times and the members up to N² times. Read the whole chain, not the one file in the diff; the loop is usually two files away from the fetch. The fix is one object holding the shared view (see `OBJECT-DESIGN`), not a cache parameter threaded through each service.
 
 ### Say the Cost as a Formula
-Every finding states calls as a function of a named N (`1 + N list calls + up to N² reads, N = family size`). If it is worse than linear in something a user controls, it is not a nit. A phrase like "one extra call per child" is not a finding; it is what hid a quadratic fan-out on care_platform #980.
+Every finding states calls as a function of a named N (`1 + N list calls + up to N² reads, N = family size`). If it is worse than linear in something a user controls, it is not a nit. A phrase like "one extra call per child" is not a finding; it is what once hid a quadratic fan-out.
 
 ### No-op and Invalid Eager Loads
 - **Unassigned/unchained `.preload` / `.includes` / `.eager_load`** — these return a new relation; if the result isn't assigned back or chained into the query that's actually iterated, the call is a **silent no-op** and associations still lazy-load N+1 style. `tasks = rel; tasks.preload(:foo)` loads nothing — it must be `tasks = rel.preload(:foo)`.
@@ -70,7 +70,7 @@ tasks = record.tasks.order(:created_at)
 tasks.preload(:assigned_to, patient_files: :file)   # <- return value dropped
 
 # GOOD: assigned back, shared list, attachments preloaded correctly
-tasks = record.tasks.order(:created_at).preload(Presenters::Task.preload)
+tasks = record.tasks.order(:created_at).preload(Task::PRELOADS)
 # ...where the shared list uses: patient_files: { file_attachment: :blob }
 ```
 

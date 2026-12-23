@@ -4,31 +4,31 @@
 
 ```json
 {
-  "repo": "care_platform",
+  "repo": "myapp",
   "nextId": 13,
   "visits": [
-    {"path": "app/models/referral.rb", "sha": "8fbfd856cf63f3371f080dba2b5ecc019c9518af", "at": "2026-11-16"}
+    {"path": "app/models/order.rb", "sha": "8fbfd856cf63f3371f080dba2b5ecc019c9518af", "at": "2026-11-16"}
   ],
   "candidates": [
     {
       "id": "I-12",
       "title": "Status chips are built four ways",
-      "fingerprint": "DESIGN-CONSISTENCY:client/src/Referrals/ReferralRow.tsx:ReferralStatus",
+      "fingerprint": "DESIGN-CONSISTENCY:client/src/Orders/OrderRow.tsx:OrderStatus",
       "lens": "DESIGN-CONSISTENCY",
-      "locations": ["client/src/Referrals/ReferralRow.tsx:40-62"],
+      "locations": ["client/src/Orders/OrderRow.tsx:40-62"],
       "consequence": "Each list draws its own chip, so colors drift and a new status needs four edits.",
-      "fix": "Render ReferralStatus with the shared StatusChip.",
-      "evidence": ["design-audit F-005", "duplicate: client/src/CareRequest/Status.tsx:12"],
+      "fix": "Render OrderStatus with the shared StatusChip.",
+      "evidence": ["design-audit F-005", "duplicate: client/src/Shipments/Status.tsx:12"],
       "label": "flagged",
       "kind": null,
-      "userVisible": "Status chips in the referral list match the rest of the app.",
+      "userVisible": "Status chips in the order list match the rest of the app.",
       "value": "high",
       "confidence": "high",
       "size": {"files": 2, "lines": 60},
       "pattern": "status-chip-implementations",
       "perf": null,
       "ref": "8fbfd856cf63f3371f080dba2b5ecc019c9518af",
-      "slice": "slices/2026-11-16-client-src-referrals-referralrow.md",
+      "slice": "slices/2026-11-16-client-src-orders-orderrow.md",
       "status": "open",
       "branch": null,
       "commits": [],
@@ -51,7 +51,7 @@ A fresh file is `{"repo": "{repo}", "nextId": 1, "visits": [], "candidates": []}
 - `kind`: for `out` only. `defect` (wrong behavior a user or caller hits) and `refactor` (structural work too big for a round) are filed in Linear at the finish; `restricted` (structural work in a restricted area) is not. `null` otherwise.
 - `approach`: for `kind: refactor` only. `one-pr` (mechanical and behavior-preserving, however many files) or `campaign` (needs checkpoints; `pipeline/03-record.md` section 3).
 - `run`: the run directory that last built or reopened it (`runs/2026-11-18-1`). `commits`: the SHAs of the round that built it.
-- `ticket`: the Linear ID once filed (`PROD-2576`). A candidate with a ticket is never filed again.
+- `ticket`: the Linear ID once filed (`ENG-2576`). A candidate with a ticket is never filed again.
 - `value`: `high` | `medium`. Low-value candidates are never stored. `confidence`: `high` | `low`.
 - `ref`: the `origin/main` SHA the candidate was last confirmed at. `pick-slice.sh` reads `visits[].sha` the same way: a file is skipped while it hasn't changed since its last visit.
 - `pattern`: the `patterns.md` heading this candidate came from or advances, else `null`.

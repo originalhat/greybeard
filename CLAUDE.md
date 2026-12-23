@@ -12,6 +12,12 @@ $GREYBEARD_DATA/
 │   └── {repo}/
 ├── overlays/code-review/            # Private team lenses/ and context/ the review also runs; README.md says where they came from
 ├── overlays/trackers.md             # The team's Jira cloud and project key, Linear team and project IDs, labels
+├── overlays/repos.md                # The team's repos: shorthand, GitHub slug, Datadog service, CircleCI project, on-call coverage
+├── overlays/on-call/                # PHI.md (which systems may hold PHI), RUNBOOKS.md (domain folders, invariants, app-repo commands), ESCALATION-MAP.md
+├── overlays/agents/                 # Private subagents; agents/sync-local.sh syncs them with the public ones
+├── overlays/public-denylist.txt     # Patterns that must never appear in public greybeard; read by scripts/check-public.py
+├── overlays/{improve,implement,tidy}/context.md  # Per-repo notes those workflows read: linters, logins, CI quirks, shared containers
+├── overlays/validate/context/{repo}.md  # Per-app launch, logins, seed data, known quirks for validate
 ├── overlays/saturation/{repo}.json  # Pinned limits for the saturation gauge, set and changed only by a person
 └── output/                           # Workflow output
     ├── knowledge-extraction/{repo}/  # Domain records, language, questions
@@ -39,6 +45,19 @@ Two repos, split by who may read them:
 
 Before writing anything to this repo, ask whether it would be fine on a public GitHub page. Internal ticket text, quotes from internal threads, who owns what, a team's own review rules, tracker workspaces and IDs, customer or vendor specifics, and proprietary code all go in `$GREYBEARD_DATA` instead (team review rules in `overlays/code-review/`). A general lesson learned from private data can come here once it's rewritten without the specifics.
 
+**No company or project specifics in this repo, ever.** That covers, in files and in commit messages:
+
+- the company's name, its GitHub org, its repo names and their shorthands or nicknames
+- ticket IDs, ticket keys, branch names that carry them, and tracker workspace names
+- real PR numbers, incident stories, Rollbar or Datadog item IDs, dates tied to them
+- people's names and handles, and who owns what
+- vendor and partner names, and the team's own class, module, job, and component names
+- team policy (which tool has a BAA, who approves what, deploy steps)
+
+Public text names the role and reads the value from an overlay: repos, GitHub slugs, Datadog services and CircleCI projects from `$GREYBEARD_DATA/overlays/repos.md`, trackers from `overlays/trackers.md`, on-call specifics from `overlays/on-call/`, review rules from `overlays/code-review/`, private subagents from `overlays/agents/`. Examples use placeholders: repo `myapp`, GitHub `acme/myapp`, on-call ticket `OPS-1477`, Linear ticket `ENG-1234`, vendor `Acme` or "the vendor". A lesson from a real incident is written as "On one PR, …" with no repo, number, or class name; the story itself goes in `$GREYBEARD_DATA/output/`.
+
+`scripts/check-public.py` enforces this. It matches staged lines (pre-commit) and commit messages (commit-msg) against the private denylist in `$GREYBEARD_DATA/overlays/public-denylist.txt`, and `--all` sweeps every tracked file. Turn the hooks on once per clone with `git config core.hooksPath hooks/git`. When it blocks a commit, rewrite the text or move it to `$GREYBEARD_DATA`. Never bypass it with `--no-verify`, and never weaken the denylist to get a commit through. When it misses something specific, add a pattern to the denylist and commit that in `$GREYBEARD_DATA`. Tests: `bash scripts/test/check_public_test.sh`.
+
 `$GREYBEARD_DATA` is a git repo whose `origin` is the private `greybeard-data` repo. Its `.gitignore` tracks only `output/` and `overlays/`, and leaves out `sources/` (cloned proprietary code), screenshots and recordings, and validate's scratch files. Private doesn't relax the PHI/PII rule: everything committed there stays PHI-free.
 
 Every workflow that writes there commits and pushes its own files when the run ends, with `bash ${CLAUDE_PLUGIN_ROOT}/scripts/commit-data.sh "<workflow>: <what>" <paths>`. It stages only the paths given (other runs may have uncommitted output, so never `git add -A`), commits straight to `main`, and pushes; history shows what changed and `git revert` undoes it. It never stashes, rebases, or force-pushes: if the push is rejected, or there is no `origin` or no repo, it says so and leaves things as they are. Relay that line to the user when it isn't a clean push. Tests: `bash scripts/test/commit_data_test.sh`.
@@ -63,9 +82,11 @@ greybeard/
 ├── hooks/hooks.json             # SessionStart hook: creates $GREYBEARD_DATA dirs
 ├── hooks/sync-skills-if-changed.sh  # Stop hook (user settings): re-runs skills/sync-local.sh when a SKILL.md changed
 ├── scripts/commit-data.sh        # Commit a workflow's own files in $GREYBEARD_DATA by path and push (tests in scripts/test/)
+├── scripts/check-public.py       # Blocks company/project specifics from this repo against the private denylist (tests in scripts/test/)
+├── hooks/git/                    # pre-commit and commit-msg hooks that run check-public.py (git config core.hooksPath hooks/git)
 ├── hooks/warn-unreviewed-push.sh    # PreToolUse hook (user settings): warns, never blocks, on a git push with no run record for HEAD or with open review findings (tests in hooks/test/)
 ├── agents/                      # Custom subagents (canonical Claude Code frontmatter)
-│   └── sync-local.sh            # Generates ~/.claude/agents + ~/.pi/agent/agents copies
+│   └── sync-local.sh            # Generates ~/.claude/agents + ~/.pi/agent/agents copies (+ $GREYBEARD_DATA/overlays/agents)
 ├── skills/                      # One skill per workflow — auto-activates on its trigger words
 │   └── <workflow>/SKILL.md      # Thin router → workflows/<workflow>/AGENTS.md
 ├── workflows/                   # Shared instruction tree (lenses, pipelines, templates, context)
@@ -105,7 +126,7 @@ greybeard/
 │   │   └── templates/           # state.json schema, map, patterns, slice record, round brief, run record, Linear tickets
 │   ├── on-call/                 # On-call ticket triage + self-improving runbooks
 │   │   ├── pipeline/            # 5-phase triage → publish → capture → curate → sync
-│   │   ├── context/             # Authoring standard + escalation map
+│   │   ├── context/             # Authoring standard (escalation map lives in $GREYBEARD_DATA/overlays/on-call/)
 │   │   └── templates/           # Runbook, audit entry, and index templates
 │   ├── tidy/                    # Clean up a finished track: worktree, stack, databases; harvest its threads and sweep its memory notes
 │   │   └── scripts/             # track-memory.sh: the track's Claude Code memory notes and why each matched (tests in scripts/test/)
@@ -125,24 +146,24 @@ The leading word routes the request to a workflow. Match on it directly.
 
 | Say | Runs | Skill | Example |
 |-----|------|-------|---------|
-| `review` | Code Review | `gb-review` | `review https://github.com/sana/origami_claims/pull/8842` |
+| `review` | Code Review | `gb-review` | `review https://github.com/acme/myapp/pull/8842` |
 | `review --fix` | Code Review — Auto-Fix | `gb-review` (`--fix`) | `review --fix` (current branch) |
 | `review --interactive` | Code Review — Interactive | `gb-review` (`--interactive`) | `review --interactive` |
-| `review --calibrate` | Code Review — Calibrate | `gb-review` (`--calibrate`) | `review --calibrate https://github.com/origami-medical/care_platform/pull/980` |
+| `review --calibrate` | Code Review — Calibrate | `gb-review` (`--calibrate`) | `review --calibrate https://github.com/acme/myapp/pull/980` |
 | `review --backtest` | Code Review — Backtest | `gb-review` (`--backtest`) | `review --backtest --lens TRIGGER-COVERAGE` |
-| `implement` | Implement | `implement` | `implement https://<your-org>.atlassian.net/browse/ER-1477` |
-| `implement --turbo` | Implement — Prototype | `implement` (`--turbo`) | `implement "show claim totals on the member page" in care_platform --turbo` |
-| `validate` | Validate | `validate` | `validate ER-1477` |
-| `validate --check-only` | Validate — Check Only | `validate` (`--check-only`) | `validate ER-1477 --check-only` |
-| `validate --breadth [N]` | Validate — Breadth | `validate` (`--breadth`) | `validate ER-1477 --breadth`, `validate ER-1477 --breadth 4` |
-| `triage` | On-Call | `on-call` | `triage https://<your-org>.atlassian.net/browse/ER-1477` |
-| `extract knowledge from` | Knowledge Extraction | `knowledge-extraction` | `extract knowledge from care_platform`, `harvest knowledge from thr_abc123` |
-| `pen test` | Security Testing | `security-testing` | `pen test origami_claims` |
-| `design audit` | Design Audit | `design-audit` | `design audit care_platform` |
-| `campaign` | Campaign | `campaign` | `campaign plan "…" in origami_claims` |
+| `implement` | Implement | `implement` | `implement https://<your-org>.atlassian.net/browse/OPS-1477` |
+| `implement --turbo` | Implement — Prototype | `implement` (`--turbo`) | `implement "show claim totals on the member page" in myapp --turbo` |
+| `validate` | Validate | `validate` | `validate OPS-1477` |
+| `validate --check-only` | Validate — Check Only | `validate` (`--check-only`) | `validate OPS-1477 --check-only` |
+| `validate --breadth [N]` | Validate — Breadth | `validate` (`--breadth`) | `validate OPS-1477 --breadth`, `validate OPS-1477 --breadth 4` |
+| `triage` | On-Call | `on-call` | `triage https://<your-org>.atlassian.net/browse/OPS-1477` |
+| `extract knowledge from` | Knowledge Extraction | `knowledge-extraction` | `extract knowledge from myapp`, `harvest knowledge from thr_abc123` |
+| `pen test` | Security Testing | `security-testing` | `pen test myapp` |
+| `design audit` | Design Audit | `design-audit` | `design audit myapp` |
+| `campaign` | Campaign | `campaign` | `campaign plan "…" in myapp` |
 | `improve` | Improve | `improve` | `improve --rounds 10 --pr`, `improve discover --slices 3`, `improve status` |
 | `retro` | Retro | `retro` | `retro`, `retro --days 7`, `retro walkthrough`, `retro rollback S-…` |
-| `tidy` | Tidy | `tidy` | `tidy`, `tidy PROD-2387`, `tidy --dry-run`, `tidy --ultra` |
+| `tidy` | Tidy | `tidy` | `tidy`, `tidy ENG-2387`, `tidy --dry-run`, `tidy --ultra` |
 
 `review` and `triage` are the two single-word entry points: **`review` always means code review** (of a GitHub PR or branch), and **`triage` always means on-call** (of a JIRA ticket). On-call's other phases keep the `on-call` prefix (`on-call publish/capture/curate/sync`); bare `triage` is the shorthand for starting one. `review --fix` and `review --interactive` stay under the `review` verb because they're the same evaluation with a loop bolted on, not a different concern.
 
@@ -183,7 +204,7 @@ Executes large-scale, systematic refactoring campaigns across many files over mu
 Continuous small improvements to an existing codebase. A run is `--rounds N` (default 1), or `--loc N` rounds until the branch reaches N changed lines (20-round cap), on one `improve/<date>-batch` branch, each round in its own subagent while the parent checks every round and steers the next through a shared brief. Preflight pulls production hotspots from Datadog APM (`scripts/map-hotspots.sh` maps the slowest endpoints and jobs by total time to their files). A round scouts one slice of 2-3 related files (`scripts/pick-slice.sh`: most-changed, most review-flagged, and hottest in production first, unchanged visited files skipped) with the code-review lenses applied to existing code, records the results in a per-repo knowledge base (`map.md` conventions, `patterns.md` recurring observations, a `state.json` backlog), and builds the best backlog candidate through `implement` as its own commits, reviewed with `review --since <round base>` and checked by `scripts/scope-gate.sh` (8 files, 250 lines, no migrations, dependencies, CI, routes, or auth paths). The finish catches up with main, runs one `validate` of the combined behavior changes, fixes what the branch broke, files the defects found along the way in the Linear Improvement defects project ("Needs validation first" when unconfirmed), and with `--pr` opens one draft PR. A pattern seen in 3 slices becomes a cross-cutting candidate; work too big for a round becomes a proposed `tech debt` ticket, filed only when the human approves it, recommending one PR, or a campaign only past a high bar (behavior or contract changes at many sites, data, migrations), never started by improve itself. Performance candidates ship with a test that counts the work (queries, requests, renders) before and after, and `improve status` compares production p95 after merge; `--focus perf` runs only on hotspots. Behavior-preserving changes by default; a small behavior change with a big structural payoff is built but flagged, with before/after screenshots. `improve [in <repo>] [--rounds N] [--loc N] [--focus <path> | perf] [--worktree] [--pr] [--no-validate] [--no-file]`, `improve discover [--slices N]`, `improve I-<n> …`, `improve status`, `improve reject I-<n> "<why>"`. Never stacks PRs, never merges. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/improve/AGENTS.md`.
 
 ### On-Call
-Triages engineering on-call (ER) tickets and turns every resolution into durable knowledge — runbooks plus a PHI-free audit trail. Spans `origami_claims` (primary), `care_platform`, and `sana_mobile`. `triage <Jira ticket URL>` / `triage ER-1477`. Five verbs: `triage`, `on-call publish`, `on-call capture`, `on-call curate`, `on-call sync`. Runbooks/audit logs are the source of truth in `$GREYBEARD_DATA/output/on-call/` (PHI/PII-free). Needs the `atlassian` (JIRA) MCP — declared in the plugin's `.mcp.json`. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/on-call/AGENTS.md`.
+Triages engineering on-call tickets and turns every resolution into durable knowledge — runbooks plus a PHI-free audit trail. Spans the on-call repos listed in `$GREYBEARD_DATA/overlays/repos.md`. `triage <Jira ticket URL>` / `triage OPS-1477`. Five verbs: `triage`, `on-call publish`, `on-call capture`, `on-call curate`, `on-call sync`. Runbooks/audit logs are the source of truth in `$GREYBEARD_DATA/output/on-call/` (PHI/PII-free). Needs the `atlassian` (JIRA) MCP — declared in the plugin's `.mcp.json`. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/on-call/AGENTS.md`.
 
 ### Retro
 A retrospective over recent bb threads, synthesized in two independent subagents. The inefficiency track quantifies recurring friction (corrections, steers, failed commands, minutes lost) and proposes the most deterministic fix for each pattern — config and tooling first, structure, skill mechanics, memory, prose rules last — with its before and after impact, placed on a value by confidence 2x2. The feedback-loop track proposes at most three opportunities per run: a miss (work that came out wrong and was caught late, by the user, or not at all) and the loop that would catch the next one (signal, sensor, where it feeds back, cadence, first step); approving one writes a design note and a line in the retro backlog (a ticket only when asked), never builds it. High-confidence fixes that are local and reversible are applied during the run and reported with a rollback; the rest are walked one at a time for approval. `retro` (since last run), `retro --days 7`, `retro --report-only`, `retro walkthrough`, `retro apply S-…`, `retro reject S-…`, `retro rollback S-…`, `retro status`. State, reports, designs, the backlog, and changelog live in `$RETRO_HOME` (default `$GREYBEARD_DATA/output/retro/`; point it at a private repo). Its own threads carry `[retro]`. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/retro/AGENTS.md`.

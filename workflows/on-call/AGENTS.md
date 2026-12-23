@@ -4,7 +4,7 @@ Triage and resolve engineering on-call tickets, and turn every resolution into d
 
 ## Purpose
 
-On-call engineers field a stream of Engineering Request (ER) tickets — ops data changes, data investigations, and bug reports — mostly against `origami_claims` but also `care_platform` and `sana_mobile`. This workflow:
+On-call engineers field a stream of on-call tickets (ops data changes, data investigations, and bug reports) against the team's repos. The repos in scope, and which one is primary (the default when a ticket doesn't say), are the rows with an On-call value in `$GREYBEARD_DATA/overlays/repos.md`; without that file, ask which repo the ticket is about. This workflow:
 
 1. **Triages** a ticket: gathers context, classifies it, matches a runbook, investigates the code, and proposes a fix.
 2. **Publishes** the reviewed analysis back to the live ticket (confirmation-gated).
@@ -12,9 +12,9 @@ On-call engineers field a stream of Engineering Request (ER) tickets — ops dat
 4. **Curates** the runbook corpus over time: keeps the hierarchy organized, dedupes, and re-verifies stale runbooks against the current code.
 5. **Syncs** the runbooks into the app repo at the end of a shift via a branch + pull request (one-directional publish; the canonical store stays the source of truth).
 
-## Relationship to the `origami_claims` `/oncall` commands
+## Relationship to an app repo's own on-call commands
 
-The `origami_claims` repo has its own `/oncall` and `/oncall-publish` slash commands that read `docs/runbooks/` **in that repo**. Those are left as-is — other engineers depend on them. This workflow is the **canonical, cross-repo, self-improving** home for on-call knowledge. Its runbooks and audit logs live in `$GREYBEARD_DATA` (see below), independent of any single app repo, because the app-repo clones are disposable and may eventually be consolidated.
+An app repo may have its own on-call slash commands that read `docs/runbooks/` **in that repo**; `$GREYBEARD_DATA/overlays/on-call/RUNBOOKS.md` names them. Those are left as-is, since other engineers depend on them. This workflow is the **canonical, cross-repo, self-improving** home for on-call knowledge. Its runbooks and audit logs live in `$GREYBEARD_DATA` (see below), independent of any single app repo, because the app-repo clones are disposable and may eventually be consolidated.
 
 ## Data layout (source of truth)
 
@@ -23,13 +23,11 @@ Everything this workflow produces lives **outside this repo**, under `$GREYBEARD
 ```
 $GREYBEARD_DATA/output/on-call/
 ├── runbooks/
-│   ├── origami_claims/
+│   ├── {repo}/
 │   │   ├── INDEX.md                 # router: symptom/keyword → scenario file
 │   │   ├── {domain}/                # domain folders mirror knowledge-extraction
 │   │   │   └── {scenario}.md        # ONE self-contained scenario per file
 │   │   └── ...
-│   ├── care_platform/
-│   ├── sana_mobile/
 │   └── shared/                      # cross-repo scenarios
 ├── audit/
 │   └── {YYYY}/{MM}/{TICKET-ID}.md   # PHI-free record of what on-call did
@@ -40,13 +38,14 @@ Runbook code (models, services) lives in `$GREYBEARD_DATA/sources/{repo}/` — t
 
 ### Domain hierarchy
 
-Runbook domain folders loosely mirror the knowledge-extraction domains (`accounts`, `business-payments`, `eligibility`, `groups`, `underwriting`, …). On-call tickets don't always map cleanly onto code-domain boundaries, so each scenario goes in its **closest operational home**, and the per-repo `INDEX.md` documents the mapping. Keep it stable — when unsure where something goes, check the INDEX for precedent before inventing a new folder.
+Runbook domain folders loosely mirror the knowledge-extraction domains; the team's folder list and the invariants each domain's fixes must respect are in `$GREYBEARD_DATA/overlays/on-call/RUNBOOKS.md` (without it, start from the repo's knowledge-extraction domains). On-call tickets don't always map cleanly onto code-domain boundaries, so each scenario goes in its **closest operational home**, and the per-repo `INDEX.md` documents the mapping. Keep it stable — when unsure where something goes, check the INDEX for precedent before inventing a new folder.
 
 ## Inputs
 
-- A JIRA ticket URL (e.g. `https://<your-org>.atlassian.net/browse/ER-1477`), a bare ER ticket ID, or a free-text problem description. The **`triage`** shorthand starts one.
+- A JIRA ticket URL (e.g. `https://<your-org>.atlassian.net/browse/OPS-1477`), a bare ticket ID, or a free-text problem description. The **`triage`** shorthand starts one.
 - Read access to `$GREYBEARD_DATA/sources/{repo}/` (pull latest before investigating).
 - `$GREYBEARD_DATA/overlays/trackers.md`: the team's Jira cloud, on-call project key, and Linear team and project IDs. Public greybeard never names them.
+- `$GREYBEARD_DATA/overlays/repos.md` (repos in scope, GitHub slugs) and `$GREYBEARD_DATA/overlays/on-call/` (`PHI.md`, `RUNBOOKS.md`, `ESCALATION-MAP.md`).
 - The `atlassian` MCP (JIRA, with the cloud and project key from `trackers.md`). **Setup required** — see below.
 - Optional: `rollbar` MCP for error-item investigation.
 - The `Linear` MCP for logging surfaced bugs to the **On-call bugs** project.
@@ -62,12 +61,12 @@ Runbook domain folders loosely mirror the knowledge-extraction domains (`account
 
 ## PHI / PII policy
 
-**No member/dependent PHI or PII in any file this workflow writes.** Runbooks, audit logs, and Linear bug tickets stay generic; the JIRA ticket (BAA in place) is the pointer to real identifiers.
+**No member/dependent PHI or PII in any file this workflow writes.** Runbooks, audit logs, and Linear bug tickets stay generic; the on-call ticket is the pointer to real identifiers. Which systems may hold PHI (a tracker under a BAA) is in `$GREYBEARD_DATA/overlays/on-call/PHI.md`; without it, treat every system as PHI-free.
 
 - Runbook console snippets use the `var = nil # fill in: …` placeholder convention — never hardcode real IDs.
 - Audit entries record the *shape* of the problem and the fix, keyed by ticket ID — no member names, subscriber IDs, group numbers, UUIDs, emails, or DOBs.
-- **Linear is not the BAA'd system JIRA is** — bug tickets there must be PHI-free too; describe the defect generically and link the JIRA ER ticket for the concrete case.
-- **Internal Sana staff names are allowed** (escalation contacts, git-blame experts). The rule is about members/dependents/customers only.
+- Bug tickets go only where `PHI.md` allows; describe the defect generically and link the on-call ticket for the concrete case.
+- **Internal staff names are allowed** (escalation contacts, git-blame experts). The rule is about members/dependents/customers only.
 - Generalize any real member example in a runbook unless a concrete example is genuinely necessary to explain the scenario.
 
 See `context/RUNBOOK-AUTHORING.md` for the full authoring standard.
@@ -101,7 +100,7 @@ Run `pipeline/05-sync.md`. End-of-shift: copy the canonical runbooks for the rep
 | `pipeline/04-curate.md` | Reorg, dedupe, freshness re-verification |
 | `pipeline/05-sync.md` | End-of-shift branch + PR of runbooks into the app repo |
 | `context/RUNBOOK-AUTHORING.md` | The authoring standard every runbook follows |
-| `context/ESCALATION-MAP.md` | Domain experts and non-code escalation contacts |
+| `$GREYBEARD_DATA/overlays/on-call/ESCALATION-MAP.md` | Domain experts and non-code escalation contacts (private; without it, use git blame and past handlers) |
 | `templates/runbook-scenario.md` | Per-scenario runbook template |
 | `templates/audit-entry.md` | Per-ticket audit entry template |
 | `templates/runbook-index.md` | Per-repo INDEX router template |

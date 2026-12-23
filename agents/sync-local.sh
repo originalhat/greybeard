@@ -3,6 +3,7 @@
 # agent format:
 #   ~/.claude/agents/<name>.md    verbatim (Claude Code frontmatter is canonical)
 #   ~/.pi/agent/agents/<name>.md  frontmatter translated to pi-subagents' schema
+# Also syncs a team's private agents from $GREYBEARD_DATA/overlays/agents/.
 # Re-run after any change under agents/.
 #
 # Pi translation: drops `color:` (no Pi equivalent) and `model:` (let the
@@ -17,9 +18,11 @@ AGENTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_TARGET="$HOME/.claude/agents"
 PI_TARGET="$HOME/.pi/agent/agents"
 
+PRIVATE_AGENTS_DIR="${GREYBEARD_DATA:-$HOME/.greybeard-data}/overlays/agents"
+
 mkdir -p "$CLAUDE_TARGET" "$PI_TARGET"
 
-for agent_file in "$AGENTS_DIR"/*.md; do
+for agent_file in "$AGENTS_DIR"/*.md "$PRIVATE_AGENTS_DIR"/*.md; do
   [ -f "$agent_file" ] || continue
   name="$(basename "$agent_file" .md)"
 

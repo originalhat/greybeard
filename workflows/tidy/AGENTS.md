@@ -4,13 +4,13 @@ Cleans up what an implementation track left on this machine once its work is mer
 
 ## Purpose
 
-`implement --worktree`, `validate` and `improve` start sibling worktrees, per-worktree stacks (`origami_<n>_app`, `_test`, `_redis`), per-worktree databases on the shared Postgres, webpack servers, and seed data. Nothing removes them, so they pile up: a 2.7 GB image per stack, a dozen exited containers, databases nobody uses. Tidy finds everything one track created, checks that nothing unrecoverable goes with it, removes it, and reports what it kept and why.
+`implement --worktree`, `validate` and `improve` start sibling worktrees, per-worktree stacks (`<prefix>_<n>_app`, `_test`, `_redis`), per-worktree databases on the shared Postgres, webpack servers, and seed data. Nothing removes them, so they pile up: a 2.7 GB image per stack, a dozen exited containers, databases nobody uses. Tidy finds everything one track created, checks that nothing unrecoverable goes with it, removes it, and reports what it kept and why.
 
 ## Inputs
 
 **`tidy`** with one of:
 - nothing: the track this thread worked on (its worktree or branch, from the conversation or `bb status`)
-- a ticket ID (`PROD-2387`), a branch (`d/prod-2387-onboarding-invite-adults`), or a worktree path
+- a ticket ID (`ENG-2387`), a branch (`eng-2387-invite-adults`), or a worktree path
 - optionally `in <repo>`, `--dry-run` (list only, remove nothing), `--keep-branch`, `--keep-data` (leave databases and the image)
 - or `--ultra`: a machine-wide reset across every track, not just one (see **Ultra mode** below), optionally with `--yes`
 
@@ -43,7 +43,7 @@ Each check below must pass before its resource is removed. A failed check keeps 
   - The PR merged, and the merge carries the branch's content: `git diff --stat <branch tip> <merge commit> -- $(git diff --name-only $(git merge-base <branch tip> <merge commit>) <branch tip>)` prints nothing. Squash merges need this; `git branch -d` alone can't tell.
   - The PR is closed unmerged, and the user said the track is abandoned.
   - The local tip equals `origin/<branch>` (nothing unpushed). Otherwise keep the branch and say how many commits only exist locally.
-- **Image is unused.** `docker ps -a --filter ancestor=<image id>` lists no container outside this track. Other worktrees reuse each other's images (`app:2387` ran `origami_2658_app`).
+- **Image is unused.** `docker ps -a --filter ancestor=<image id>` lists no container outside this track. Other worktrees reuse each other's images (`app:2387` running `myapp_2658_app`).
 - **A database belongs to this track only.** Its name ends in `_<suffix>`, or the track's containers point at it via `DATABASE_URL`.
 
 ### 3. Inventory
@@ -55,7 +55,7 @@ Find everything the track created. Prefer evidence (mounts, env, names) over gue
 | Repo teardown script | `<worktree>/bin/worktree-teardown`: if it exists, it is the first choice for the stack (step 5) |
 | Containers | `docker ps -a --format '{{.Names}}'` matching `_<suffix>_` or `_<suffix>$`, plus any container whose mounts include the worktree path (`docker inspect -f '{{range .Mounts}}{{.Source}} {{end}}'`) |
 | Images | tags ending `:<suffix>` (`app:2387`), and any image built only for those containers |
-| Volumes / networks | `docker volume ls` and `docker network ls` filtered by the suffix. Never the shared `shared_dev_network` |
+| Volumes / networks | `docker volume ls` and `docker network ls` filtered by the suffix. Never a shared network (the overlay names it) |
 | Databases | `docker exec <shared postgres> psql -U postgres -Atc "select datname from pg_database where datname like '%\_<suffix>' escape '\'"`. Start the shared Postgres if it is stopped, and say so |
 | Dev servers | processes whose command line includes the worktree path (`ps -axo pid,command`), e.g. `webpack serve --port 44` |
 | Notes | `<worktree>/claude_notes/*` (gitignored, so lost with the worktree) |
@@ -63,7 +63,7 @@ Find everything the track created. Prefer evidence (mounts, env, names) over gue
 | Memory notes | `scripts/track-memory.sh --checkout <main> --ticket <ID> --branch <branch> --since <earliest thread createdAt>`: one line per note with why it matched (`ticket`, `branch`, `changed`). Input to step 3c |
 | Screenshots | `<main>/.playwright-mcp/` and `<main>/*.png` named with the branch slug. Copies already in thread storage stay |
 
-Shared infrastructure is never removed: `origami_postgres`, `origami_redis`, `care_postgres`, `care_redis`, the main checkout's `origami_app` / `care_app`, and other tracks' containers. Seed data the track wrote into shared dev databases (for example CP's dev DB) is reported, not deleted.
+Shared infrastructure is never removed: the shared Postgres and Redis containers, each main checkout's app container, and other tracks' containers. Their names are in `$GREYBEARD_DATA/overlays/tidy/context.md`; with no overlay, treat any container without a track suffix as shared. Seed data the track wrote into a shared dev database is reported, not deleted.
 
 ### 3b. Harvest domain knowledge
 
@@ -131,7 +131,7 @@ Left alone: <shared or other-track resources the user might expect gone, and why
 
 Cruft piles up across threads: worktrees for long-merged tickets, exited stacks, orphaned `*_<n>` databases, stale branches, screenshots, forgotten dev servers. `--ultra` runs steps 2–6 for **every** track on the machine at once, then brings the shared dev setup back to a known-good state. It's the same safety gate, applied to more things, plus one rule tidy doesn't need: **anything a live thread is using is kept.**
 
-**Scope:** every repo with a main checkout under `~/workspace` that has sibling worktrees, local branches, or `<repo>_*` / `<prefix>_<n>_*` containers. Today that's `origami_claims` (`origami_*` containers) and `care_platform` (`care_*` containers).
+**Scope:** every repo with a main checkout under `~/workspace` that has sibling worktrees, local branches, or `<repo>_*` / `<prefix>_<n>_*` containers. The overlay lists today's repos and their container prefixes.
 
 ### U1. Find live work. It's kept no matter what
 
@@ -154,7 +154,7 @@ Classify each item as **remove** (stale and passed the step 2 checks), **keep** 
 | Per-track containers (`<prefix>_<n>_*`) | their worktree is gone or being removed, and they're not `Up` |
 | Per-track images (`app:<n>`, `*:<n>test`) | no container in any state references them after the container removals |
 | Dangling images (`docker images -f dangling=true`) | always (`docker image prune`, never `-a`) |
-| Per-track databases (`*_<n>`) on `origami_postgres` / `care_postgres` | no live track has that suffix |
+| Per-track databases (`*_<n>`) on the shared Postgres containers | no live track has that suffix |
 | Dev servers (webpack, rails, vite) whose cwd or arguments point at a missing or removed worktree | always. Stopping them runs outside the sandbox; say so |
 | Screenshots in a main checkout (`.playwright-mcp/`, untracked `*.png` at the root) | untracked and older than 24 hours |
 | `git worktree prune`, `git remote prune origin` | always (bookkeeping only) |
@@ -171,7 +171,7 @@ Classify each item as **remove** (stale and passed the step 2 checks), **keep** 
 ### U4. Back to a good state
 
 After cleanup, make the shared dev setup usable:
-- Start the shared infrastructure if it's stopped: `origami_postgres`, `origami_redis`, `care_postgres`, `care_redis`. Wait for Postgres to accept connections.
+- Start the shared infrastructure (from the overlay) if it's stopped. Wait for Postgres to accept connections.
 - For each main checkout that is on `main`, clean, and behind `origin/main`: `git pull --ff-only`. A checkout on another branch, or with changes, is reported and left as it is, because another thread may be using it.
 - Bring up each main app stack only if it was running before, or the user asked. Report anything that fails to start, with its last log lines.
 
@@ -203,6 +203,6 @@ Ultra doesn't harvest or sweep memory: reading every stale track's threads is sl
 
 ## Notes
 
-- origami_claims worktree stacks so far (no `bin/worktree-setup`, so they're hand-built): containers `origami_<n>_app` / `_test` / `_redis`; image `app:<n>`; databases `origami_claims_development_<n>`, `reverse_etl_development_<n>`, `origami_test_<n>`, `fairhealth_test_<n>`, `pricer_test_<n>`, `ihq_test_<n>`, `reverse_etl_test_<n>` on `origami_postgres`.
+- Hand-built worktree stacks (repos with no `bin/worktree-setup`) and their database names are listed per repo in the overlay.
 - `git worktree remove --force` deletes gitignored files (notes, the `client/node_modules` symlink). That is why step 5 copies notes first.
 - `last-reviewed-sha.sh` and the code-review run records live in `$GREYBEARD_DATA`, not in the worktree, so tidying never loses review history.

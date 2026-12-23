@@ -16,4 +16,4 @@ One section per repo. Keep each entry to what a tester needs to get started and 
 - **Known quirks:** {pre-existing behavior not worth reporting again, with the ticket ID if there is one}
 ```
 
-No entries yet. Runs propose them in the report's **Context** section.
+Entries live in `$GREYBEARD_DATA/overlays/validate/context/{repo}.md`, one file per repo in this format. Runs propose them in the report's **Context** section.

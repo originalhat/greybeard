@@ -132,7 +132,7 @@ a_nit_whose_file_a_later_commit_touched_is_not_listed() {
 }
 
 names_a_data_check_that_never_ran() {
-  EXTRA='\n## Falsifiers\n\n- #1: every closed visit has a report — pending console check (CP prod)\n'
+  EXTRA='\n## Falsifiers\n\n- #1: every closed visit has a report — pending console check (production)\n'
   record 2026-11-01-feature.md feature plain \
     '| 1 | DOMAIN-KNOWLEDGE | report missing | app/models/other.rb:5 | kept | x |'
   check
@@ -140,7 +140,7 @@ names_a_data_check_that_never_ran() {
 }
 
 a_data_check_with_a_result_is_not_pending() {
-  EXTRA='\n## Falsifiers\n\n- #1: every closed visit has a report — pending console check (CP prod); result: 0 rows → kept\n'
+  EXTRA='\n## Falsifiers\n\n- #1: every closed visit has a report — pending console check (production); result: 0 rows → kept\n'
   record 2026-11-01-feature.md feature plain \
     '| 1 | DOMAIN-KNOWLEDGE | report missing | app/models/other.rb:5 | kept | x |'
   check
@@ -172,7 +172,7 @@ lists_a_finding_raised_in_two_rounds_once() {
 }
 
 a_decision_in_any_round_closes_the_finding() {
-  EXTRA='\n## Decisions\n\n- #1 follow-up PROD-99 — retry dedupe ticket\n'
+  EXTRA='\n## Decisions\n\n- #1 follow-up ENG-99 — retry dedupe ticket\n'
   record 2026-11-01-feature.md feature plain \
     '| 1 | IDEMPOTENCY | double send on retry | app/models/other.rb:5 | kept | x |'
   EXTRA=''

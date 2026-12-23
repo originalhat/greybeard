@@ -12,7 +12,7 @@ finding on a PR that merged, looks at the commits the PR added after the reviewe
   unchanged  no later PR commit touched them
   unknown    the location named no file in the repo, or the SHA could not be fetched
 
-A hand audit of 24 care_platform findings (2026-12-04) found changed ones fixed 14 of 16
+A hand audit of 24 findings on one repo found changed ones fixed 14 of 16
 times and unchanged ones not fixed 7 of 8. Unchanged is not the same as wrong: most were
 accepted product calls, ask-user findings nobody answered, falsifiers never run, or
 findings never posted to the author. The sample is for a human to tell which. A finding

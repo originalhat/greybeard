@@ -27,7 +27,7 @@ url: attachment.blob.url
 
 ## Failure Mode 2: helper module not mixed in
 
-A plain **presenter / PORO / serializer / service object / model / background job** does not get route helpers by default. They exist for free only in **controllers, views, mailers, helpers**, or a class that does `include Rails.application.routes.url_helpers` (directly or via a base class such as `Presenters::Base` / `ApplicationSerializer`).
+A plain **presenter / PORO / serializer / service object / model / background job** does not get route helpers by default. They exist for free only in **controllers, views, mailers, helpers**, or a class that does `include Rails.application.routes.url_helpers` (directly or via a base class such as a presenter base class / `ApplicationSerializer`).
 
 Verify the mixin on the class *or an ancestor* before trusting a `*_path`/`*_url` call in these contexts. Prefer generating the URL in the controller/view layer and passing the string in, rather than pulling routing into the domain layer.
 

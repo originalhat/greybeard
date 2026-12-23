@@ -121,19 +121,18 @@ def test_expiry():
 
 ```ruby
 # BAD: the job reads the clock at perform, the matcher reads it again at the
-# expect. Fails whenever a second ticks over in between (care_platform
-# referrals_spec and the fax job specs: 7 assertions that failed main's CI on
-# and off for two weeks before they were frozen).
+# expect. Fails whenever a second ticks over in between (7 such assertions once failed main's CI on and off for two
+# weeks before they were frozen).
 it "checks again later while the fax is still going out" do
   described_class.new.perform(fax.id)
-  expect(described_class).to have_enqueued_sidekiq_job(fax.id).in(ReferralFax::CHECK_EVERY)
+  expect(described_class).to have_enqueued_sidekiq_job(fax.id).in(FaxStatusJob::CHECK_EVERY)
 end
 
 # GOOD: one frozen clock for both reads.
 it "checks again later while the fax is still going out" do
   Timecop.freeze do
     described_class.new.perform(fax.id)
-    expect(described_class).to have_enqueued_sidekiq_job(fax.id).in(ReferralFax::CHECK_EVERY)
+    expect(described_class).to have_enqueued_sidekiq_job(fax.id).in(FaxStatusJob::CHECK_EVERY)
   end
 end
 ```

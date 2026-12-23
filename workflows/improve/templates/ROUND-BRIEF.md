@@ -32,7 +32,7 @@
 ## Branch so far
 | Round | Candidate | Kind | Files |
 |-------|-----------|------|-------|
-| 1 | I-20 | test-only | spec/models/referrals/referral_spec.rb |
+| 1 | I-20 | test-only | spec/models/orders/order_spec.rb |
 Files changed by earlier rounds: read them at HEAD, not at origin/main.
 
 ## Lessons

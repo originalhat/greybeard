@@ -1,6 +1,6 @@
 # Runbook Authoring Standard
 
-Every on-call runbook follows these conventions. They're lifted from the `origami_claims` invoicing runbook — the format that proved out — and generalized for all repos. The goal: a coding agent can pick up any single runbook file cold and produce a specific, correct, actionable answer to a novel-but-related ticket.
+Every on-call runbook follows these conventions. They're lifted from a runbook format that proved out in production and generalized for all repos. The goal: a coding agent can pick up any single runbook file cold and produce a specific, correct, actionable answer to a novel-but-related ticket.
 
 ## Audience: an agent, not a human reading top-to-bottom
 
@@ -69,10 +69,10 @@ Work down this list; stop at the first option that fully solves the problem:
 - **Never hardcode identifying values.** Declare each at the top, set to `nil`, with a comment telling the engineer what to fill in:
 
   ```ruby
-  group_number = nil  # fill in: e.g. "ABC123"
-  period_start = nil  # fill in: e.g. Date.new(2026, 3, 1)
+  account_number = nil  # fill in: e.g. "ABC123"
+  period_start = nil    # fill in: e.g. Date.new(2026, 3, 1)
 
-  company = Groups::Models::Company.find_by(group_number: group_number)
+  account = Account.find_by(account_number: account_number)
   # ...
   ```
 
@@ -91,13 +91,13 @@ If something is out of date, use the **current code as source of truth**, adjust
 
 ## Domain invariants (the "safety check")
 
-Different domains have hard invariants a fix must respect. Spell out in each runbook how the fix honors the relevant ones. Examples:
+Different domains have hard invariants a fix must respect. Spell out in each runbook how the fix honors the relevant ones. The team's are in `$GREYBEARD_DATA/overlays/on-call/RUNBOOKS.md`. General examples:
 
-- **Business payments:** money flows to the right place (everyone owed gets paid, everything owed lands on an invoice); history is never rewritten (correct via new adjustment/credit records, never by editing settled invoices/payments); the fix trues up across all three payment waves (customer invoicing → internal disbursements → broker commissions).
-- **Enrollment / eligibility:** coverage dates and tiers stay consistent with what's billed; COBRA/QLE events transmit to the right vendor with the right qualified beneficiary.
+- **Payments:** money flows to the right place (everyone owed gets paid, everything owed lands on an invoice); history is never rewritten (correct via new adjustment/credit records, never by editing settled invoices/payments); the fix trues up every downstream payment that depends on the corrected one.
+- **Enrollment / eligibility:** coverage dates and tiers stay consistent with what's billed; life events reach the right downstream vendor for the right person.
 
 When a runbook touches money or coverage, make the invariant check explicit — it's the difference between a fix and a new incident.
 
 ## PHI / PII
 
-No member/dependent PHI or PII. Generalize examples; use the `nil # fill in` convention. Internal Sana staff names are fine. See the workflow `AGENTS.md` PHI policy.
+No member/dependent PHI or PII. Generalize examples; use the `nil # fill in` convention. Internal staff names are fine. See the workflow `AGENTS.md` PHI policy.

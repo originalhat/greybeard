@@ -79,7 +79,7 @@ For each finding that survived step 8, the fact that would have made it false an
 
 - #2 accepted by human — {why, one line}
 - #4 not a bug by agent — {what makes it safe}
-- #5 follow-up PROD-123 by human — {what the ticket covers}
+- #5 follow-up ENG-123 by human — {what the ticket covers}
 - #7 left by agent — {why the nit is not worth the change}
 ````
 

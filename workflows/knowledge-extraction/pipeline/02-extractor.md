@@ -47,7 +47,7 @@ For each rule, document:
 **Evidence:** What in the code supports this interpretation? (specific conditionals, constants, comments)  
 **Confidence:** `HIGH` / `MED` / `LOW` (see definitions below)  
 **Domain:** Which business domain does this rule belong to?  
-**Location:** File path + line range, then the method, constant or class the rule lives in, in parentheses: `` `app/models/payment.rb:637-646` (`omit_from_employee_eob?`) ``  
+**Location:** File path + line range, then the method, constant or class the rule lives in, in parentheses: `` `app/models/invoice.rb:120-131` (`overdue?`) ``  
 
 #### Confidence Definitions
 

@@ -3,7 +3,7 @@
 > Resolved: {YYYY-MM-DD} · Repo(s): {repo} · Domain: {domain} · Type: {ops change | investigation | bug}
 > Ticket: {ticket URL, per the pattern in `$GREYBEARD_DATA/overlays/trackers.md`}
 
-**PHI-free.** Describe the shape of the problem, not the identifiers. The ticket link above is the pointer to the real data (JIRA has the BAA). No member/dependent names, subscriber IDs, customer group numbers, UUIDs, emails, or DOBs below.
+**PHI-free.** Describe the shape of the problem, not the identifiers. The ticket link above is the pointer to the real data. No member/dependent names, subscriber IDs, customer group numbers, UUIDs, emails, or DOBs below.
 
 **Symptom (generalized):**
 What was reported, with identifiers removed — "a member's dependents weren't showing invite cards," not the member's name.
@@ -26,10 +26,10 @@ If the fix differed from the triage proposal, what changed and why. High-value s
 - [ ] No runbook impact
 
 **Bugs logged:**
-Genuine code defects surfaced during investigation and filed in the On-call bugs Linear project — list each `PROD-XXXX` (or note "none"). PHI-free, like everything else here.
+Genuine code defects surfaced during investigation and filed in the On-call bugs Linear project — list each issue ID, e.g. `ENG-1234` (or note "none"). PHI-free, like everything else here.
 
 **Risk / outcome:**
 Risk level of the fix and how it played out (confirmed working / awaiting vendor / monitoring).
 
 **Escalation contacts used:**
-Internal staff / teams consulted (names OK here). Useful for building out `context/ESCALATION-MAP.md`.
+Internal staff / teams consulted (names OK here). Useful for building out `$GREYBEARD_DATA/overlays/on-call/ESCALATION-MAP.md`.

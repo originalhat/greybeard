@@ -4,7 +4,7 @@ A housekeeping sweep over the runbook corpus for a repo. Runbooks drift as the c
 
 ## Input
 
-A target repo (`origami_claims`, `care_platform`, `sana_mobile`). Reads `runbooks/{repo}/` and `.oncall-state.json`.
+A target repo, one of the on-call repos in `$GREYBEARD_DATA/overlays/repos.md`. Reads `runbooks/{repo}/` and `.oncall-state.json`.
 
 ## Steps
 
