@@ -32,7 +32,7 @@ Leave out:
 - The agent's own claims, unless a human confirmed them, or they correct a record and the thread checked them in code at `origin/main`. A catch-up only re-reads changed files, so a record that's wrong about unchanged code stays wrong until something like this fixes it.
 - Anything about how the work was done: tooling, review findings, test setup, steers about style.
 - Threads already harvested, unless they have log events after their `harvested_at` (see State).
-- On-call threads (triage of an ER ticket). Those go through `on-call capture` into runbooks.
+- From on-call threads, the incident itself: who or what was affected, counts, dates, record IDs, the investigation, console snippets and the fix. Those go through `on-call capture` into runbooks. The business rules a triage settled or relied on, and the reasons behind them, are taken like any other thread's.
 
 ## Steps
 
