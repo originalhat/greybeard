@@ -4,6 +4,17 @@ A code catch-up reads what the code does. It can't read why. The why is often sa
 
 `tidy` runs it for the track it is tidying. It also runs on its own: `harvest knowledge from <thread id>…` (or `--self` for this thread), optionally `--dry-run`.
 
+## PHI first
+
+Everything harvested lands in `$GREYBEARD_DATA`, which stays PHI-free, and the threads richest in domain knowledge are often the Bedrock ones started for PHI work. So before any fact is taken, strip it to the rule and drop the case it came from. A candidate never carries:
+
+- a member's or patient's name, date of birth, address, phone, or email
+- member, subscriber, claim, or other production record IDs, or a vendor's patient ID
+- a production URL that names a record
+- a diagnosis, medication, amount, or date tied to one person
+
+Write the general fact: "a member whose coverage ends mid-month keeps access until month end", not who it happened to. Staff roles and ticket IDs are fine. When a fact only makes sense with the identifier in it, drop it.
+
 ## What it takes, and what it leaves
 
 Take only what the code can't show:
@@ -29,20 +40,43 @@ Leave out:
 
 - Given ids, or `--self`: those threads.
 - From `tidy`: the threads in `bb thread list --json` and `bb thread list --archived --json` whose `environmentPath` is the track's worktree or whose `environmentBranchName` is its branch, plus the current thread when tidy was run with no target.
-- Skip Bedrock threads (`providerId` is `acp-claude-bedrock`), even when named: they are the ones started for PHI work. Don't read their logs; say how many were skipped.
+- Split off Bedrock threads (`providerId` is `acp-claude-bedrock`), even when named: they hold PHI, so only a model on Bedrock reads them (**Bedrock threads** below). Take only their ids from the list, never their titles or logs.
+- Skip the harvest's own Bedrock children (title starts `harvest:`).
 - Skip any thread already in State with no newer events (`bb thread log <id> --format json --all`, last `createdAt` ≤ `harvested_at`).
 
 **Cheap filter.** Read the human's messages only (`bb thread log <id> --format minimal --all`, user turns). If none carry domain content (they only start the work, approve, or steer the code), record the thread as harvested with nothing taken and stop there for it. Most threads end here.
 
+### Bedrock threads
+
+When this thread is itself on Bedrock (its own `providerId` in `bb thread list --json`), read them like any other thread.
+
+Otherwise hand them to one child thread on Bedrock, so their logs never reach this thread. Write the prompt to `$TMPDIR/harvest-bedrock-prompt.md`:
+
+```
+Run greybeard's knowledge harvest in Bedrock mode on threads <id>, <id>…
+Greybeard root: <GREYBEARD_ROOT>. Follow <GREYBEARD_ROOT>/workflows/knowledge-extraction/HARVEST.md: PHI first, the State skip and cheap filter in step 1, and step 2.
+Repo knowledge base: <path>. Track notes: <claude_notes/ and agent-summary.md paths, if any>.
+```
+
+```sh
+bb thread spawn --project "$BB_PROJECT_ID" --parent-self --environment "$BB_ENVIRONMENT_ID" \
+  --provider acp-claude-bedrock --model sonnet \
+  --title "harvest: Bedrock threads" --prompt-file "$TMPDIR/harvest-bedrock-prompt.md" --json
+```
+
+Start it before reading the other threads, then `bb thread wait <id> --timeout 1h` and take its candidates from `bb thread output <id>`. Its candidates go through step 3 with the rest. If it can't start (no `bb`, no Bedrock provider) or fails, skip the Bedrock threads and say how many.
+
+**In the child (Bedrock mode).** Read each thread as step 2 does, then go through every candidate against **PHI first** once more before answering: reword it to the general rule or drop it. Write nothing and commit nothing. The final answer goes back to a thread that isn't on Bedrock, so it holds the candidate list, the ids of threads with nothing domain-level, and nothing else: no quotes from the logs, no thread titles, no counts of members or records.
+
 ### 2. Read each remaining thread
 
-One mid-tier subagent per thread, all started together in the foreground (RUNTIME.md, Subagents). Give it: the thread id, the repo, this file's **What it takes** table and **Leave out** list, the paths to that repo's `domains/`, `open-questions.md` and `ubiquitous-language.md`, and the track's `agent-summary.md` and `claude_notes/` if they exist (they record the human's steers and answers in one place). It reads `bb thread log <id> --format minimal --all`, and returns a list of candidates and nothing else, each as:
+One mid-tier subagent per thread, all started together in the foreground (RUNTIME.md, Subagents). Give it: the thread id, the repo, this file's **PHI first** section, **What it takes** table and **Leave out** list, the paths to that repo's `domains/`, `open-questions.md` and `ubiquitous-language.md`, and the track's `agent-summary.md` and `claude_notes/` if they exist (they record the human's steers and answers in one place). It reads `bb thread log <id> --format minimal --all`, and returns a list of candidates and nothing else, each as:
 
 ```
 - kind: answered | why | correction | term | question
   repo: <repo the fact is about; may differ from the track's>
   target: <domain record file + rule name | Q-id | term>
-  says: <the fact, in one or two plain sentences, no identifiers>
+  says: <the general fact, in one or two plain sentences, with nothing PHI first rules out>
   source: thread <id> msg <seq> (<human | verified in code at path:line>)
 ```
 
@@ -54,7 +88,7 @@ The parent, not the subagent:
 - Open the target. Drop the candidate if the record already says it. If the record says something different, it's a **correction**; say what changed.
 - No knowledge base for the repo (`$GREYBEARD_DATA/output/knowledge-extraction/<repo>/` missing): drop it and say so.
 - No domain record fits: don't create one. List it as **unplaced** in the report.
-- **PHI.** The candidate carries no member or patient identifiers, production record IDs, or names other than staff roles. Ticket IDs are fine. Reword or drop.
+- **PHI.** Check every candidate against **PHI first**, including those from the Bedrock child. Reword or drop.
 
 ### 4. Apply
 
@@ -88,7 +122,7 @@ A thread that touched two repos is recorded in both. The state change goes in th
 ## Report
 
 ```
-Knowledge harvest: <n> threads read · <n> skipped (nothing domain-level)
+Knowledge harvest: <n> threads read (<n> on Bedrock) · <n> skipped (nothing domain-level)
 <repo>: <n> answered (Q-…) · <n> reasons · <n> corrections · <n> terms · <n> new questions · commit <sha>
 Unplaced: <fact>: <why no record fits> (one line each, or "None")
 ```

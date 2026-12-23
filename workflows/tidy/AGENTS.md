@@ -67,7 +67,7 @@ Shared infrastructure is never removed: the shared Postgres and Redis containers
 
 ### 3b. Harvest domain knowledge
 
-Run steps 1–3 of `${GREYBEARD_ROOT}/workflows/knowledge-extraction/HARVEST.md` on the track's threads: pick, read, check. That yields the candidates without writing anything. It reads the worktree's `claude_notes/` and `agent-summary.md`, so it runs before anything is removed. It finds nothing for most tracks, and says so in one line.
+Run steps 1–3 of `${GREYBEARD_ROOT}/workflows/knowledge-extraction/HARVEST.md` on the track's threads: pick, read, check. That yields the candidates without writing anything. Its **PHI first** rule comes before everything else: nothing that identifies a member or patient goes into the records. Bedrock threads are harvested too, read by a child thread on Bedrock that returns only PHI-free candidates (HARVEST.md, Bedrock threads); the `tidy` request is the go-ahead to start it. It reads the worktree's `claude_notes/` and `agent-summary.md`, so it runs before anything is removed. It finds nothing for most tracks, and says so in one line.
 
 ### 3c. Sweep memory
 
