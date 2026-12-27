@@ -191,7 +191,7 @@ The run's one stop for the human, outside the scope questions in steps 1 and 2. 
 First, the **before-live checklist**: what the human has to do between this branch and users seeing the change (a backfill for existing records, a production setting, a flag, deploy order, a heads-up). Build it from `$GREYBEARD_DATA/overlays/checklists/before-live.md` per that folder's `README.md`, decide every item against the diff (a new column or changed default with existing rows means a backfill item), and show it as the summary's first block. Skip it only when the library is missing; say so in one line.
 
 ```
-::inline-vis{source="thread-storage" file="checklists/{ticket-or-branch}.md"}
+::docs{vault="personal" path="checklists/{ticket-or-branch}.md" title="{what ships}"}
 
 ## Done
 {1-3 sentences: what the user can do now} · {N} commits · review: {N} auto-fixed ({scoped | full}) · validate: {N}/{N} criteria pass, {N} bugs fixed, {N} open
