@@ -42,8 +42,9 @@ Some steps run git worktree commands, Docker, or reads of other processes, which
 
 ## Hooks
 
-Greybeard wires three scripts as Claude Code hooks:
+Greybeard wires these scripts as Claude Code hooks:
 - `hooks/warn-unreviewed-push.sh` warns before a push that has no review record.
+- `hooks/deny-wide-find.sh` refuses a `find` that starts at `/` or the home directory.
 - `hooks/sync-skills-if-changed.sh` re-syncs the skills.
 - `hooks/hooks.json` creates the data directories.
 

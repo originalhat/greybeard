@@ -86,6 +86,7 @@ greybeard/
 ├── scripts/check-public.py       # Blocks company/project specifics from this repo against the private denylist (tests in scripts/test/)
 ├── hooks/git/                    # pre-commit and commit-msg hooks that run check-public.py (git config core.hooksPath hooks/git)
 ├── hooks/warn-unreviewed-push.sh    # PreToolUse hook (user settings): warns, never blocks, on a git push with no run record for HEAD or with open review findings (tests in hooks/test/)
+├── hooks/deny-wide-find.sh          # PreToolUse hook (user settings): refuses a find that starts at / or ~ and points at the container or node_modules instead (tests in hooks/test/)
 ├── agents/                      # Custom subagents (canonical Claude Code frontmatter)
 │   └── sync-local.sh            # Generates ~/.claude/agents + ~/.pi/agent/agents copies (+ $GREYBEARD_DATA/overlays/agents)
 ├── skills/                      # One skill per workflow — auto-activates on its trigger words
