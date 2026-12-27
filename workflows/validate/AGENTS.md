@@ -68,6 +68,8 @@ These steps are **strictly sequential**. With `--breadth`, steps 5 to 8 run insi
 
    Before you drive anything that sends a message or calls an outside vendor, confirm the local environment routes it to a stub or a sandbox. If you can't confirm that, ask. Stop only if nothing in the change can be exercised locally, and say what it would take (a vendor sandbox, a device, seed data).
 3. **Launch.** When `implement` passes a running app, use it. Otherwise use a project launch skill if one exists, else the repo's conventions. Log in with what `context/APPS.md` gives. If it gives nothing, ask once, then propose an `APPS.md` entry in the report.
+
+   Before building an image, starting a stack, or copying a volume, check free disk: `df -g /System/Volumes/Data` on macOS (`df -BG /` elsewhere). Under 20 GB free, don't: other threads' stacks share this disk, and a full one damages the Docker VM for all of them. Say so in one line, launch nothing, and mark the criteria that needed the app `couldn't verify`.
 4. **Change map.** Built once by the frontier model, used by every later step:
    - **Surfaces:** where users or callers meet the change, and through which interface.
    - **Entities:** the things the change creates, reads, updates, or deletes, with their key attributes and what they belong to or contain.
