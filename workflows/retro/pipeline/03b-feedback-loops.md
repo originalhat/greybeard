@@ -8,7 +8,7 @@ A mechanism that takes the outcome of work after it is done, without a person re
 
 - **Signal:** the outcome that says whether the work was right (a human review comment, a bug found after merge, an on-call ticket, a rewritten draft, a p95 after deploy, an answer the user always gives the same way)
 - **Sensor:** where and how the signal is captured automatically (a script over PR threads, a hook, a step at the end of a skill, a scheduled job)
-- **Destination:** what it changes (a lens, a golden case, a skill default, a test, a runbook, a voice profile, a memory)
+- **Destination:** what it changes (a lens, a golden case, a skill default, a test, a runbook, a voice profile, a memory, a hand-off checklist item in `$GREYBEARD_DATA/overlays/checklists/` when the miss was a step the human had to take outside the code)
 - **Cadence:** when it runs (every merge, every run of a skill, weekly)
 
 Loops that already exist, so do not propose them again; a loop that exists but never runs, or whose output nobody reads, is a fair opportunity and often the cheapest:

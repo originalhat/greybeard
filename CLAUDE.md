@@ -11,6 +11,7 @@ $GREYBEARD_DATA/
 ├── sources/                          # Cloned repositories
 │   └── {repo}/
 ├── overlays/code-review/            # Private team lenses/ and context/ the review also runs; README.md says where they came from
+├── overlays/checklists/            # Hand-off checklists per pause point (before-live, after-live); README.md says how agents use and grow them
 ├── overlays/trackers.md             # The team's Jira cloud and project key, Linear team and project IDs, labels
 ├── overlays/repos.md                # The team's repos: shorthand, GitHub slug, Datadog service, CircleCI project, on-call coverage
 ├── overlays/on-call/                # PHI.md (which systems may hold PHI), RUNBOOKS.md (domain folders, invariants, app-repo commands), ESCALATION-MAP.md
