@@ -3,7 +3,7 @@
 #
 # Usage: review-scope.sh <repo> <branch> [head-sha]
 #   Run from inside the target repo checkout.
-#   REVIEW_BASE=origin/<parent> for a stacked branch (default origin/main).
+#   REVIEW_BASE=origin/<parent> for a stacked branch; when unset, the record's **Base:** line, else origin/main.
 #   SCOPE_MAX_PERCENT caps the delta's share of the branch diff for a scoped review (default 30).
 #
 # First line of output, then a `reason:` line:
@@ -30,6 +30,8 @@ case "$status" in
 esac
 
 reviewed="$(printf '%s\n' "$last" | sed -n 's/^last reviewed: \([0-9a-f]*\).*/\1/p')"
+base_ref="${REVIEW_BASE:-$(printf '%s\n' "$last" | sed -n 's/^base: *//p' | head -1)}"
+base_ref="${base_ref:-origin/main}"
 
 branch_patch_id() {
   local base

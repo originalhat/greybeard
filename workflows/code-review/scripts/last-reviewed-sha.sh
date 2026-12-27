@@ -3,7 +3,7 @@
 #
 # Usage: last-reviewed-sha.sh <repo> <branch> [head-sha]
 #   Run from inside the target repo checkout when head-sha is omitted.
-#   For a stacked branch, set REVIEW_BASE=origin/<parent> (default origin/main).
+#   For a stacked branch, REVIEW_BASE=origin/<parent>; when unset, the newest record's **Base:** line, else origin/main.
 #
 # Exit 0: HEAD is the last reviewed SHA, or has the same branch diff (a clean rebase),
 #         or adds and removes the same lines from the record's **Base:** (a replay onto a rewritten parent).
@@ -17,8 +17,13 @@ head="${3:-$(git rev-parse HEAD)}"
 data="${GREYBEARD_DATA:-$HOME/.greybeard-data}/output/code-review/$repo"
 slug="$(printf '%s' "$branch" | tr '/' '-')"
 
+SHA_LINE_RE='^[-*[:space:]]*(\*\*)?(HEAD SHA|Final SHA):(\*\*)?[[:space:]`]*[0-9a-f]{7,40}'
 record_sha() {
-  grep -h -o -E '^\*\*(HEAD SHA|Final SHA):\*\* *[0-9a-f]{7,40}' "$1" | tail -1 | grep -o -E '[0-9a-f]{7,40}$' || true
+  grep -h -o -E "$SHA_LINE_RE" "$1" | tail -1 | grep -o -E '[0-9a-f]{7,40}$' || true
+}
+# The base a stacked branch was reviewed against, from the record's **Base:** line.
+record_base_ref() {
+  grep -h -o -E '^\*\*Base:\*\* *[^ @(]+ *@' "$1" | tail -1 | sed -E 's/^\*\*Base:\*\* *//; s/ *@$//' || true
 }
 
 # A record that reviewed HEAD itself counts whatever branch it was filed under;
@@ -39,9 +44,9 @@ for f in "$data"/runs/*.md "$data"/fix-runs/*.md; do
     *"$slug"*) ;;
     *) grep -q -F -- "$branch" "$f" || continue ;;
   esac
-  sha="$(grep -h -o -E '^\*\*(HEAD SHA|Final SHA):\*\* *[0-9a-f]{7,40}' "$f" | tail -1 | grep -o -E '[0-9a-f]{7,40}$' || true)"
+  sha="$(record_sha "$f")"
   [ -n "$sha" ] || continue
-  if [ -z "$newest" ] || [ "$f" -nt "$newest" ]; then
+  if [ -z "$newest" ] || [ "$f" -nt "$newest" ] || { ! [ "$newest" -nt "$f" ] && [[ "$f" > "$newest" ]]; }; then
     newest="$f"
     newest_sha="$sha"
   fi
@@ -51,6 +56,14 @@ if [ -z "$newest_sha" ]; then
   echo "no reviewed SHA recorded for $repo $branch under $data"
   exit 2
 fi
+
+if [ -z "${REVIEW_BASE:-}" ]; then
+  ref="$(record_base_ref "$newest")"
+  for cand in "$ref" "origin/$ref"; do
+    if [ -n "$ref" ] && git rev-parse --verify -q "$cand^{commit}" >/dev/null; then REVIEW_BASE="$cand"; break; fi
+  done
+fi
+echo "base:          ${REVIEW_BASE:-origin/main}"
 
 echo "last reviewed: $newest_sha ($(basename "$newest"))"
 echo "head:          $head"

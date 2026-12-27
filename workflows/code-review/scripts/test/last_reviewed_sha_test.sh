@@ -77,10 +77,37 @@ fails_when_head_has_an_extra_commit() {
   assert_eq "$(check)" 1
 }
 
+passes_without_review_base_when_the_record_names_the_parent() {
+  unset REVIEW_BASE
+  rewrite_parent_and_replay_child 's/^line 19$/parent fixup 19/'
+  assert_eq "$(check)" 0
+}
+
+reads_a_final_sha_line_without_bold_markers() {
+  rm "$RUNS"/*.md
+  printf '# Review Run\n\n- Final SHA: `%s`\n' "$(git rev-parse HEAD)" > "$RUNS/2026-12-21-child.md"
+  assert_eq "$(check)" 0
+}
+
+the_later_record_wins_when_two_have_the_same_time() {
+  unset REVIEW_BASE
+  local reviewed; reviewed="$(git rev-parse HEAD)"
+  printf '# Review Run\n\n**Base:** origin/parent @ %s\n**HEAD SHA:** %s\n' \
+    "$(git rev-parse origin/parent)" "$(git rev-parse HEAD~1)" > "$RUNS/2026-12-20-child.md"
+  printf '# Review Run\n\n**Base:** origin/parent @ %s\n**HEAD SHA:** %s\n' \
+    "$(git rev-parse origin/parent)" "$reviewed" > "$RUNS/2026-12-21-child.md"
+  touch -t 202612211200 "$RUNS"/*.md
+  git commit -q --amend -m "child, message reworded"
+  assert_eq "$(check)" 0
+}
+
 it "passes when the child is replayed unchanged onto a squashed parent" passes_when_the_child_is_replayed_unchanged_onto_a_squashed_parent
 it "fails when the replayed child changes an added line" fails_when_the_replayed_child_changes_an_added_line
 it "passes when only the child's context lines changed in the parent" passes_when_only_the_childs_context_lines_changed_in_the_parent
 it "fails when HEAD has an extra commit" fails_when_head_has_an_extra_commit
+it "passes without REVIEW_BASE when the record names the parent" passes_without_review_base_when_the_record_names_the_parent
+it "reads a Final SHA line without bold markers" reads_a_final_sha_line_without_bold_markers
+it "the later record wins when two have the same time" the_later_record_wins_when_two_have_the_same_time
 
 echo "$passed passed, $failed failed"
 [ "$failed" -eq 0 ]

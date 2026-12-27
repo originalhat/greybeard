@@ -136,6 +136,24 @@ stacked_branch_measures_against_its_parent() {
   assert_eq "$(REVIEW_BASE=origin/parent SCOPE_MAX_PERCENT=10 scope)" "full"
 }
 
+scoped_after_a_clean_restack_onto_a_moved_parent_without_review_base() {
+  git checkout -q -b parent main
+  commit_file parent.rb 20
+  git update-ref refs/remotes/origin/parent HEAD
+  git checkout -q -B feature parent
+  commit_file feature.rb 50
+  sleep 1
+  printf '# Review Run\n\n**Base:** origin/parent @ %s\n**HEAD SHA:** %s\n' \
+    "$(git rev-parse origin/parent)" "$(git rev-parse HEAD)" > "$RUNS/2026-10-30-feature.md"
+  git checkout -q parent
+  commit_file other.rb 20
+  git update-ref refs/remotes/origin/parent HEAD
+  git checkout -q feature
+  git rebase -q parent
+  sed -i.bak 's/^feature.rb 1$/feature.rb one/' feature.rb && rm feature.rb.bak && git commit -qam "small fix"
+  assert_eq "$(scope)" "scoped $(git rev-parse HEAD~1)"
+}
+
 it "full when the branch was never reviewed" full_when_the_branch_was_never_reviewed
 it "reviewed when HEAD is the reviewed SHA" reviewed_when_head_is_the_reviewed_sha
 it "scoped to the new commits when the delta is small" scoped_to_the_new_commits_when_the_delta_is_small
@@ -146,6 +164,7 @@ it "full when the delta touches config" full_when_the_delta_touches_config
 it "scoped to the rebased copy of the reviewed commit" scoped_to_the_rebased_copy_of_the_reviewed_commit
 it "full when the reviewed commit was rewritten" full_when_the_reviewed_commit_was_rewritten
 it "stacked branch measures against its parent" stacked_branch_measures_against_its_parent
+it "scoped after a clean restack onto a moved parent, without REVIEW_BASE" scoped_after_a_clean_restack_onto_a_moved_parent_without_review_base
 
 echo
 echo "$passed passed, $failed failed"
