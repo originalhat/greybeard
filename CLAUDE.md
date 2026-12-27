@@ -105,6 +105,7 @@ greybeard/
 │   │   ├── PERSONA.md           # Tester mindset, observation, user personas, oracles
 │   │   ├── pipeline/            # Check → charter → explore loop → confirm
 │   │   ├── lenses/              # Exploratory heuristics: where to look, what to try
+│   │   ├── scripts/             # browser-run.sh: runs a browser script file in a bb browser-automation session
 │   │   ├── context/             # Per-app launch, logins, seed data, known quirks
 │   │   └── templates/           # Report and run record
 │   ├── knowledge-extraction/    # Business logic documentation pipeline

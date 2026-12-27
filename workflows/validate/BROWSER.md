@@ -16,12 +16,14 @@ bb browser-automation open --backend local --headless --machine "$HOST" --json
 
 - Keep the returned `id`. Print its `previewDirective` (`::browser-preview{session="<id>"}`) once, as a standalone line in your next message, so the human can watch.
 - A subagent opens its own session and closes it before returning. Sessions belong to the thread, so the main thread can `bb browser-automation list` to find any left open.
-- Drive it with short scripts. The page is a Puppeteer page plus DevBrowser's `snapshot()` and `shot()`:
+- Drive it with short scripts. The page is a Puppeteer page plus DevBrowser's `snapshot()` and `shot()`.
+- Write each script to a `.js` file with the Write tool, never a shell heredoc or a long inline `--script`: the removal safety check can't read inline JS and denies the command. Run it with the shared wrapper, which prints the decoded return value and any image paths:
 
 ```sh
-bb browser-automation run <id> --script 'const p = await browser.getPage("main"); await p.goto("http://localhost:3000/queue"); return await p.snapshot()' --json
-bb browser-automation run <id> --script 'const p = await browser.getPage("main"); await p.click("ref/e6"); return await p.snapshot()' --json
+bash ${GREYBEARD_ROOT}/workflows/validate/scripts/browser-run.sh <id> <file.js> [timeout]
 ```
+
+- Keep inline `--script` for one-liners with no regex or quotes, e.g. `bb browser-automation run <id> --script 'return await (await browser.getPage("main")).snapshot()' --json`.
 
 - Take a fresh `snapshot()` before using refs after any navigation or DOM change. Use only refs from that snapshot.
 - `--timeout 2m` for slow pages (default 30s, max 120s). A timed-out run stops the session; open a new one.
