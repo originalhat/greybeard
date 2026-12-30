@@ -6,6 +6,7 @@ Extracts business logic from code into living documentation. Not API docs: the d
 extract knowledge from <repo-name>
 catch up knowledge for <repo-name>
 harvest knowledge from <bb thread id>
+answer questions for <repo-name>
 ```
 
 ## How it works
@@ -19,6 +20,8 @@ harvest knowledge from <bb thread id>
 `catch up` re-runs only on what changed since the last extraction.
 
 **Harvest** takes what a bb thread settled that the code can't show (answered open questions, the reasons behind rules, corrections, terms) into the records and commits it. [Tidy](../tidy/) runs it for every track. See [`HARVEST.md`](HARVEST.md).
+
+**Answer** works down the open questions without waiting for a person. It tries a batch against code, history, sibling repos, tickets, docs and observability, closes only what it can cite (marked as an unreviewed agent answer), and parks the rest by who or what can settle them. See [`ANSWER.md`](ANSWER.md).
 
 ## Output
 

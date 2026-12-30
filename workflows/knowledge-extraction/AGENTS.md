@@ -8,6 +8,8 @@ A multi-agent pipeline for extracting business logic from code into a living kno
 knowledge-extraction/
 ├── AGENTS.md                  ← You are here
 ├── HARVEST.md                 ← Domain knowledge from bb threads (run by tidy)
+├── ANSWER.md                  ← Work down the open questions from code, history, tickets and observability
+├── scripts/question-queue.py  ← The open questions to try next, and which were tried (tests in scripts/test/)
 ├── scripts/domain-context.py  ← The rules, open questions and terms for a set of files (tests in scripts/test/)
 ├── scripts/domain-load.py     ← How much change each domain took per month: breadth and crowding (tests in scripts/test/)
 ├── pipeline/
@@ -26,6 +28,9 @@ Output lives at `$GREYBEARD_DATA/output/knowledge-extraction/{repo}/`:
 ```
 {repo}/
 ├── .extraction-state.json  ← Last extracted SHA for incremental updates, and harvested threads
+├── question-attempts.json  ← Which open questions an answer run tried, and how each ended
+├── questions-for-people.md ← Open questions only a person can settle, by audience (written by answer runs)
+├── data-checks/            ← Read-only production checks an answer run parked
 ├── domains/           ← One file per business domain
 ├── ubiquitous-language.md  ← Domain vocabulary for this repo
 └── open-questions.md  ← Compiled SME questions
@@ -125,6 +130,7 @@ Cross-repo insights should be noted in:
 - SME answers should be added directly to domain records
 - Tag each domain record with the last date it was reviewed
 - When a thread settles something the code can't show (an answer, the reason for a rule, a correction, a term), harvest it: `harvest knowledge from <thread id>…`, run by `tidy` for every track it cleans up. See `HARVEST.md`
+- Work down the open questions without waiting for a person: `answer questions for <repo>`, built to run on a schedule. It closes only what it can cite, marks its answers `answered (agent, unreviewed)`, and parks the rest by who or what can settle them. See `ANSWER.md`
 
 ### Using the knowledge: `domain-context.py`
 
