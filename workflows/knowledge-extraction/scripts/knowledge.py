@@ -10,6 +10,16 @@ Usage:
   knowledge.py stats
   knowledge.py build
   knowledge.py eval
+  knowledge.py quality [--repo r] [--record]
+  knowledge.py quality sample <repo> --seed <s> [--n 20]
+  knowledge.py quality verified <repo> --holds n --partly n --wrong n --gone n [--rules id,...] [--seed s]
+
+quality scores how far to trust each repo's records. Grounding is the live rules backed by written
+intent, freshness the anchored rules whose code at origin/main hasn't moved since extraction or
+verification, open unknowns the priority-weighted open questions per 100 rules (lower is better),
+accuracy the share found true in the last 3 verified samples, and trusted accuracy times freshness.
+History is appended to output/knowledge-extraction/quality.jsonl. In `quality verified`, --rules names
+the rules found to still hold; freshness counts those as verified from that commit.
 
 Every command takes --json. A hit line is: id, kind, status or confidence, path:line, title,
 tab separated, with paths relative to $GREYBEARD_DATA. The markdown records stay the source
@@ -20,16 +30,19 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import math
 import os
+import random
 import re
 import sqlite3
 import subprocess
 import sys
 import tempfile
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 KINDS = ["rule", "question", "term", "section", "runbook"]
 RETIRED_RE = re.compile(r"\((removed|superseded|retired|deprecated)\b", re.I)
 RETIRED_WEIGHT = 0.5
@@ -53,6 +66,25 @@ COLUMNS = ["id", "kind", "repo", "domain", "title", "status", "priority", "confi
 STOPWORDS = set("""a an and are as at be but by can could did do does for from get gets had has have how i
 if in into is it its may me my no not of on or our should so than that the their them then there these they
 this to us was we were what when where which who why will with would you your""".split())
+PERSON_RE = re.compile(
+    r"(?<!not )(?<!not yet )(?:\bSME(?=\s*(?:confirmed|-confirmed|statement|decision|on PR|[:,(]))"
+    r"|(?<=\()SME\b|\+ SME\b)")
+TICKET_OR_PR_RE = re.compile(
+    r"(?<![\w-])(?!(?:ICD|UTF|SHA|ISO|RFC)-)[A-Z]{2,}-[1-9]\d+\b"
+    r"|(?<![\w&])#\d{2,}\b|\bPRs? #?\d+|\bPR (?:body|description)")
+PROVENANCE_RE = re.compile(r"^(?:> )?\**(?:Confidence|Source)\b")
+PRIORITY_WEIGHTS = {"critical": 4, "high": 2, "medium": 1, "low": 0.5}
+UNRATED_WEIGHT = 1
+AGENT_ANSWERED = "answered (agent, unreviewed)"
+POOLED_SAMPLES = 3
+Z_90 = 1.6449
+TREND_LENGTH = 6
+VERDICTS = ("holds", "partly", "wrong", "gone")
+TRENDS = {
+    "grounding": ("grounding", "share"), "person-confirmed": ("person_confirmed", "share"),
+    "freshness": ("freshness", "share"), "open unknowns": ("open_unknowns", "score"),
+    "accuracy": ("accuracy", "share"), "trusted": ("trusted_share",),
+}
 
 
 def load_domain_context():
@@ -535,6 +567,301 @@ def cmd_eval(args, db, data):
         print(f"miss: {miss['query']}\n  expected: {', '.join(miss['expect'])}\n  got: {', '.join(miss['got'])}")
 
 
+def history_path(data):
+    return data / "output" / "knowledge-extraction" / "quality.jsonl"
+
+
+def read_history(data, repo, kind):
+    path = history_path(data)
+    entries = []
+    for text in path.read_text().splitlines() if path.exists() else []:
+        try:
+            entry = json.loads(text)
+        except json.JSONDecodeError:
+            continue
+        if entry.get("repo") == repo and entry.get("kind") == kind:
+            entries.append(entry)
+    return entries
+
+
+def append_history(data, entry):
+    path = history_path(data)
+    unterminated = path.exists() and path.read_bytes()[-1:] not in (b"", b"\n")
+    with path.open("a") as history:
+        history.write(("\n" if unterminated else "") + json.dumps(entry) + "\n")
+
+
+def git_head(checkout, ref):
+    return (records.git(checkout, "rev-parse", "--verify", "--quiet", ref) or "").strip()
+
+
+def measurement(data, repo, kind):
+    return {"kind": kind, "date": date.today().isoformat(), "repo": repo,
+            "data_head": git_head(data, "HEAD"), "app_sha": git_head(data / "sources" / repo, "origin/main")}
+
+
+def all_rules(data, kb):
+    return unique_ids(list(rule_rows(data, kb)))
+
+
+def live(rules):
+    return [r for r in rules if r["status"] == "current"]
+
+
+def share(count, total):
+    return {"share": count / total if total else None, "count": count, "rules": total}
+
+
+def written_intent(rule):
+    """The parts of a rule that say where it came from."""
+    cited = [l for l in rule["body"].splitlines() if PROVENANCE_RE.match(l)]
+    return "\n".join([rule["sources"], *cited])
+
+
+class AppHistory:
+    """What the app's origin/main holds, and what changed on it since a commit."""
+
+    def __init__(self, checkout, sha):
+        self.checkout, self.sha = checkout, sha
+        self.files = (records.git(checkout, "ls-tree", "-r", "--name-only", sha) or "").splitlines()
+        self.resolved, self.changed, self.sources = {}, {}, {}
+
+    def matching(self, anchor):
+        if anchor not in self.resolved:
+            self.resolved[anchor] = [f for f in self.files if records.matches(anchor, f)]
+        return self.resolved[anchor]
+
+    def source(self, path):
+        if path not in self.sources:
+            self.sources[path] = records.git(self.checkout, "show", f"{self.sha}:{path}") or ""
+        return self.sources[path]
+
+    def changed_since(self, base):
+        if base not in self.changed:
+            log = records.git(self.checkout, "log", "--no-renames", "--name-only", "--format=", f"{base}..{self.sha}")
+            self.changed[base] = set((log or "").split("\n"))
+        return self.changed[base]
+
+    def is_after(self, later, earlier):
+        return records.git(self.checkout, "merge-base", "--is-ancestor", earlier, later) is not None
+
+    def verdict(self, anchors, base):
+        files = []
+        for anchor in anchors:
+            path, _, symbol = anchor.partition("#")
+            found = self.matching(path)
+            if not found or symbol and not any(records.symbol_line(self.source(f), symbol) for f in found):
+                return "gone"
+            files += found
+        return "changed" if self.changed_since(base).intersection(files) else "fresh"
+
+
+def freshness(data, repo, rules):
+    anchored = [r for r in rules if r["anchors"]]
+    unanchored = len(rules) - len(anchored)
+    checkout = data / "sources" / repo
+    head = git_head(checkout, "origin/main")
+    extracted = records.extraction_state(data / "output" / "knowledge-extraction" / repo).get("last_extracted_sha", "")
+    if not (head and extracted and git_head(checkout, f"{extracted}^{{commit}}")):
+        return {**share(0, 0), "changed": 0, "gone": 0, "unanchored": unanchored}
+    app = AppHistory(checkout, head)
+    verified = {}
+    for sample in read_history(data, repo, "verification"):
+        for ident in sample["rules"]:
+            if sample["app_sha"] and app.is_after(sample["app_sha"], extracted):
+                verified[ident] = sample["app_sha"]
+    verdicts = Counter(app.verdict(r["anchors"].splitlines(), verified.get(r["id"], extracted)) for r in anchored)
+    return {**share(verdicts["fresh"], len(anchored)), "changed": verdicts["changed"], "gone": verdicts["gone"],
+            "unanchored": unanchored}
+
+
+def open_unknowns(data, kb, rule_count):
+    weight, still_open, unreviewed = 0, 0, 0
+    for q in records.parse_questions(kb, include_closed=True):
+        status = q["status"].lower()
+        unreviewed += status.startswith(AGENT_ANSWERED)
+        if not records.CLOSED_RE.match(status):
+            priority = q["priority"].lower().split()
+            weight += PRIORITY_WEIGHTS.get(priority[0] if priority else "", UNRATED_WEIGHT)
+            still_open += 1
+    return {"score": 100 * weight / rule_count, "weight": weight, "open": still_open, "rules": rule_count,
+            "agent_unreviewed": unreviewed}
+
+
+def wilson(proportion, total):
+    spread = Z_90 ** 2 / total
+    centre = proportion + spread / 2
+    margin = Z_90 * math.sqrt(proportion * (1 - proportion) / total + spread / (4 * total))
+    return max(0.0, (centre - margin) / (1 + spread)), min(1.0, (centre + margin) / (1 + spread))
+
+
+def accuracy(data, repo):
+    samples = read_history(data, repo, "verification")[-POOLED_SAMPLES:]
+    pooled = {v: sum(s[v] for s in samples) for v in VERDICTS}
+    total = sum(pooled.values())
+    if not total:
+        return None
+    proportion = (pooled["holds"] + pooled["partly"] / 2) / total
+    low, high = wilson(proportion, total)
+    return {"share": proportion, "low": low, "high": high, **pooled, "rules": total, "samples": len(samples)}
+
+
+def score(data, kb):
+    rules = live(all_rules(data, kb))
+    person = [r for r in rules if PERSON_RE.search(written_intent(r))]
+    grounded = [r for r in rules if PERSON_RE.search(written_intent(r)) or TICKET_OR_PR_RE.search(written_intent(r))]
+    fresh = freshness(data, kb.name, rules)
+    measured = accuracy(data, kb.name)
+    return {
+        **measurement(data, kb.name, "scores"),
+        "grounding": share(len(grounded), len(rules)),
+        "person_confirmed": share(len(person), len(rules)),
+        "freshness": fresh,
+        "open_unknowns": open_unknowns(data, kb, len(rules)),
+        "accuracy": measured,
+        "trusted_share": measured["share"] * fresh["share"] if measured and fresh["share"] is not None else None,
+    }
+
+
+def scored_repos(data, wanted=None):
+    repos = [kb for kb in repo_dirs(data) if (not wanted or kb.name == wanted) and live(all_rules(data, kb))]
+    if wanted and not repos:
+        print(f"No recorded rules for {wanted}.", file=sys.stderr)
+    return repos
+
+
+def percent(value):
+    return "-" if value is None else f"{value:.0%}"
+
+
+def trend_value(entry, keys):
+    for key in keys:
+        entry = (entry or {}).get(key)
+    return entry
+
+
+def quality_table(scores):
+    rows = [["repo", "rules", "grounded", "person", "fresh", "unanchored", "unknowns/100", "agent-unreviewed",
+             "accuracy (90%)", "trusted"]]
+    for s in scores:
+        measured = s["accuracy"]
+        rows.append([
+            s["repo"], str(s["grounding"]["rules"]), percent(s["grounding"]["share"]),
+            percent(s["person_confirmed"]["share"]),
+            "not measured" if s["freshness"]["share"] is None else percent(s["freshness"]["share"]),
+            str(s["freshness"]["unanchored"]), f"{s['open_unknowns']['score']:.1f}",
+            str(s["open_unknowns"]["agent_unreviewed"]),
+            "not measured" if not measured else
+            f"{measured['share']:.0%} ({measured['low'] * 100:.0f}-{measured['high'] * 100:.0f})",
+            percent(s["trusted_share"]),
+        ])
+    widths = [max(map(len, column)) for column in zip(*rows)]
+    return "\n".join("  ".join(cell.ljust(w) for cell, w in zip(row, widths)).rstrip() for row in rows)
+
+
+def trend_lines(scores):
+    lines = []
+    for s in scores:
+        for label, keys in TRENDS.items():
+            values = [trend_value(entry, keys) for entry in s["history"]]
+            if any(v is not None for v in values):
+                shown = [f"{v:.1f}" if v is not None and keys[0] == "open_unknowns" else percent(v) for v in values]
+                lines.append(f"{s['repo']}  {label}: {' > '.join(shown)}")
+    return lines
+
+
+def cmd_quality(args, data):
+    repos = scored_repos(data, args.repo)
+    if args.repo and not repos:
+        return 2
+    scores = [score(data, kb) for kb in repos]
+    if args.record:
+        for s in scores:
+            append_history(data, s)
+    for s in scores:
+        s["history"] = read_history(data, s["repo"], "scores")[-TREND_LENGTH:]
+    if args.json:
+        print(json.dumps(scores, indent=2))
+        return
+    print(quality_table(scores))
+    trends = trend_lines(scores)
+    if trends:
+        print(f"\nLast {TREND_LENGTH} recorded, oldest first:")
+        print("\n".join(trends))
+
+
+def spread_sample(rules, size, seed):
+    """Every rule equally likely, and each domain within one of its proportional share."""
+    rng = random.Random(seed)
+    domains = {}
+    for r in sorted(rules, key=lambda r: r["id"]):
+        domains.setdefault(r["domain"], []).append(r)
+    order = list(domains)
+    rng.shuffle(order)
+    lined_up = [r for d in order for r in rng.sample(domains[d], len(domains[d]))]
+    size = min(size, len(lined_up))
+    if size <= 0:
+        return []
+    start = rng.randrange(len(lined_up))
+    picked = [lined_up[(start + i * len(lined_up)) // size % len(lined_up)] for i in range(size)]
+    return sorted(picked, key=lambda r: r["id"])
+
+
+def cmd_quality_sample(args, data):
+    repos = scored_repos(data, args.name)
+    if not repos:
+        return 2
+    picked = spread_sample(live(all_rules(data, repos[0])), args.n, args.seed)
+    if args.json:
+        as_json(picked)
+        return
+    for r in picked:
+        print(f"{r['id']}\t{r['path']}:{r['line']}")
+
+
+def cmd_quality_verified(args, data):
+    repos = scored_repos(data, args.name)
+    if not repos:
+        return 2
+    counts = {v: getattr(args, v) for v in VERDICTS}
+    if min(counts.values()) < 0 or not sum(counts.values()):
+        print("Counts must be zero or more, and add up to at least one rule.", file=sys.stderr)
+        return 2
+    rules = [i.strip() for i in args.rules.split(",") if i.strip()]
+    unknown = sorted(set(rules) - {r["id"] for r in all_rules(data, repos[0])})
+    if unknown:
+        print(f"No rule with id {', '.join(unknown)}.", file=sys.stderr)
+        return 2
+    entry = {**measurement(data, args.name, "verification"), "seed": args.seed, **counts, "rules": rules}
+    append_history(data, entry)
+    print(json.dumps(entry) if args.json else f"Recorded {sum(counts.values())} verified rules for {args.name}.")
+
+
+def add_quality_parser(commands):
+    quality = commands.add_parser("quality")
+    quality.add_argument("--repo")
+    quality.add_argument("--json", action="store_true")
+    quality.add_argument("--record", action="store_true")
+    quality.set_defaults(handler=cmd_quality, needs_index=False)
+    actions = quality.add_subparsers()
+
+    def action(name, handler):
+        sub = actions.add_parser(name)
+        sub.add_argument("name", metavar="repo")
+        sub.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+        sub.set_defaults(handler=handler)
+        return sub
+
+    sub = action("sample", cmd_quality_sample)
+    sub.add_argument("--n", type=int, default=20)
+    sub.add_argument("--seed", required=True)
+    sub = action("verified", cmd_quality_verified)
+    for verdict in VERDICTS:
+        sub.add_argument(f"--{verdict}", type=int, required=True)
+    sub.add_argument("--rules", default="")
+    sub.add_argument("--seed", default="")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -564,12 +891,15 @@ def main():
     command("stats", cmd_stats)
     command("build", cmd_build)
     command("eval", cmd_eval)
+    add_quality_parser(commands)
 
     args = parser.parse_args()
     data = data_dir()
     if not source_files(data):
         print(f"No knowledge under {data / 'output'}.")
         return 0
+    if not getattr(args, "needs_index", True):
+        return args.handler(args, data) or 0
     db = open_index(data, force=args.command == "build")
     return args.handler(args, db, data) or 0
 

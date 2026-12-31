@@ -20,8 +20,10 @@ from pathlib import Path
 
 EXTENSIONS = "rb|rake|erb|haml|slim|js|jsx|ts|tsx|py|yml|yaml|json|sql|sh|css|scss|html|md|txt|csv"
 BARE_FILES = "Gemfile|Gemfile\\.lock|Procfile|Dockerfile|Rakefile|Brewfile"
+# Includes file-router segments: (group)/ and [param].
+SEGMENT = r"(?:[\w.*+-]|\[[\w.]+\]|\([\w-]+\)(?=/))+"
 PATH_RE = re.compile(
-    rf"^(/?[\w.*/-]+?\.(?:{EXTENSIONS})|/?(?:[\w.*-]+/)*(?:{BARE_FILES})|/?[\w.*-]+(?:/[\w.*-]+)*/)(?::.*)?$"
+    rf"^(/?(?:{SEGMENT}/)*?{SEGMENT}?\.(?:{EXTENSIONS})|/?(?:{SEGMENT}/)*(?:{BARE_FILES})|/?(?:{SEGMENT}/)+)(?::.*)?$"
 )
 LINES_ONLY_RE = re.compile(r"^:L?\d")
 SYMBOL_RE = re.compile(r"^(?:[A-Z][\w]*(?:::[A-Z][\w]*)*[#.])?[A-Za-z_][\w]*[?!=]?$")
@@ -61,6 +63,8 @@ def location_refs(line):
 def matches(record_path, file):
     if not record_path:
         return False
+    if file == record_path:
+        return True
     if record_path.endswith("/"):
         return file.startswith(record_path)
     if any(c in record_path for c in "*?["):

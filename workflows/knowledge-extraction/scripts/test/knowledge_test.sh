@@ -449,6 +449,258 @@ says_so_when_there_is_no_knowledge() {
   assert_out_contains "exit 0"
 }
 
+# --- quality ---
+
+rule() { # name, location, evidence, [confidence]
+  printf '\n### Rule: %s\n**Confidence:** %s\n**Location:** %s\n\n**The rule:**\nSomething holds.\n\n**Evidence:**\n- %s\n' \
+    "$1" "${4:-\`HIGH\`}" "$2" "$3"
+}
+
+commit_source() { git -C "$SRC" add -A && git -C "$SRC" commit -q -m "$1" && git -C "$SRC" update-ref refs/remotes/origin/main HEAD; }
+
+extracted_now() {
+  echo "{ \"last_extracted_sha\": \"$(git -C "$SRC" rev-parse HEAD)\" }" > "$KB/.extraction-state.json"
+}
+
+quality_fixture() {
+  rm -rf "$KE/web" "$KB/open-questions.md" "$KB/domains/billing.md"
+  mkdir -p "$SRC/app/jobs"
+  printf 'class Refund\n  def refundable?\n  end\nend\n' > "$SRC/app/models/refund.rb"
+  printf 'class Dunning\nend\n' > "$SRC/app/jobs/dunning.rb"
+  commit_source "more files" && extracted_now
+  {
+    echo "# Domain: Billing"
+    rule asked-for '`app/models/payment.rb` (`omit_from_statement?`)' 'SME confirmed (2026-03-30)'
+    rule ticketed '`app/models/refund.rb`' 'Commit abc1234; ENG-1234'
+    rule from-a-pr '`app/jobs/`' 'PR #512'
+    rule code-only '`refund.rb` (`refundable?`)' 'Spec "a role SME assigned by name"; ICD-10, UTF-8, ABC-009'
+    rule unanchored 'the whole app' 'Code comment'
+    rule "gone-rule (removed 2026-12-03)" '`app/models/payment.rb`' 'ENG-99'
+  } > "$KB/domains/billing.md"
+}
+
+question() { # id, priority, status
+  printf '\n### %s: Something?\n**Domain:** billing\n**Priority:** %s\n**Status:** %s\n' "$1" "$2" "$3"
+}
+
+json_is() { # python expression over q (the first repo's scores), expected
+  local got
+  got="$(sed '/^exit /d' "$WORK/out" | python3 -c "import json,sys; q=json.load(sys.stdin)[0]; print(($1))" 2>&1)"
+  [ "$got" = "$2" ] || fail "expected $1 to be [$2] but got [$got]"
+}
+
+history() { echo "$KE/quality.jsonl"; }
+
+grounding_counts_live_rules_backed_by_written_intent() {
+  quality_fixture
+  knowledge quality --json
+  json_is 'q["grounding"]["rules"], q["grounding"]["count"]' "(5, 3)"
+  json_is 'round(q["grounding"]["share"], 2)' "0.6"
+  json_is 'q["person_confirmed"]["count"]' "1"
+}
+
+a_person_confirmation_on_the_confidence_or_source_line_counts() {
+  quality_fixture
+  {
+    rule on-confidence '`app/models/refund.rb`' 'Specs' '`HIGH` (SME: Finance)'
+    rule on-source '`app/models/refund.rb`' 'Specs'
+    printf '\n**Source:** SME: a lead\n'
+    rule not-confirmed '`app/models/refund.rb`' 'Specs' '`MEDIUM` (not yet SME-confirmed)'
+  } >> "$KB/domains/billing.md"
+  knowledge quality --json
+  json_is 'q["person_confirmed"]["count"], q["grounding"]["count"]' "(3, 5)"
+}
+
+freshness_is_the_share_of_anchored_rules_whose_code_has_not_moved() {
+  quality_fixture
+  knowledge quality --json
+  json_is 'q["freshness"]["count"], q["freshness"]["rules"], q["freshness"]["unanchored"]' "(4, 4, 1)"
+  echo "# tweak" >> "$SRC/app/jobs/dunning.rb"
+  commit_source "change a job"
+  knowledge quality --json
+  json_is 'q["freshness"]["count"], q["freshness"]["changed"], q["freshness"]["gone"]' "(3, 1, 0)"
+}
+
+a_rule_whose_symbol_or_file_is_gone_is_not_fresh() {
+  quality_fixture
+  printf 'class Refund\nend\n' > "$SRC/app/models/refund.rb"
+  git -C "$SRC" rm -q app/jobs/dunning.rb
+  commit_source "remove things" && extracted_now
+  knowledge quality --json
+  json_is 'q["freshness"]["count"], q["freshness"]["changed"], q["freshness"]["gone"]' "(2, 0, 2)"
+}
+
+a_verified_rule_is_fresh_from_when_it_was_verified() {
+  quality_fixture
+  echo "# tweak" >> "$SRC/app/jobs/dunning.rb"
+  commit_source "change a job"
+  knowledge quality verified app --holds 1 --partly 0 --wrong 0 --gone 0 --rules app/billing/rule/from-a-pr
+  assert_out_contains "exit 0"
+  knowledge quality --json
+  json_is 'q["freshness"]["count"]' "4"
+  echo "# again" >> "$SRC/app/jobs/dunning.rb"
+  commit_source "change it again"
+  knowledge quality --json
+  json_is 'q["freshness"]["count"]' "3"
+}
+
+freshness_is_not_measured_without_a_checkout() {
+  quality_fixture
+  rm -rf "$SRC"
+  knowledge quality --json
+  json_is 'q["freshness"]["share"], q["app_sha"]' "(None, '')"
+  knowledge quality
+  assert_out_contains "not measured"
+}
+
+open_unknowns_weigh_open_questions_by_priority_per_hundred_rules() {
+  quality_fixture
+  {
+    question Q-001 '`Critical`' '`open`'
+    question Q-002 'High (was Medium)' 'Open'
+    question Q-003 'Medium' 'partially answered'
+    question Q-004 'Low' 'open'
+    question Q-005 '' 'open'
+    question Q-006 'Critical' 'answered'
+    question Q-007 'High' 'answered (agent, unreviewed)'
+    question Q-008 'High' 'moot'
+  } > "$KB/open-questions.md"
+  knowledge quality --json
+  json_is 'q["open_unknowns"]["weight"], q["open_unknowns"]["open"], q["open_unknowns"]["score"]' "(8.5, 5, 170.0)"
+  json_is 'q["open_unknowns"]["agent_unreviewed"]' "1"
+}
+
+accuracy_is_not_measured_before_any_sample() {
+  quality_fixture
+  knowledge quality --json
+  json_is 'q["accuracy"], q["trusted_share"]' "(None, None)"
+  knowledge quality
+  assert_out_contains "not measured"
+}
+
+accuracy_pools_the_last_three_samples_with_a_wilson_interval() {
+  quality_fixture
+  knowledge quality verified app --holds 0 --partly 0 --wrong 20 --gone 0
+  knowledge quality verified app --holds 18 --partly 2 --wrong 0 --gone 0
+  knowledge quality verified app --holds 16 --partly 0 --wrong 3 --gone 1
+  knowledge quality verified app --holds 20 --partly 0 --wrong 0 --gone 0 --seed 7
+  echo "# tweak" >> "$SRC/app/jobs/dunning.rb"
+  commit_source "change a job"
+  knowledge quality --json
+  # 55 of 60; Wilson 90% of that is 0.839 to 0.959
+  json_is 'q["accuracy"]["holds"], q["accuracy"]["rules"], q["accuracy"]["samples"]' "(54, 60, 3)"
+  json_is '[round(q["accuracy"][k], 3) for k in ("share", "low", "high")]' "[0.917, 0.839, 0.959]"
+  json_is 'round(q["trusted_share"], 4)' "0.6875"
+  knowledge quality
+  assert_out_contains "92% (84-96)"
+}
+
+record_appends_a_line_per_repo_and_never_rewrites() {
+  quality_fixture
+  git -C "$GREYBEARD_DATA" init -q -b main
+  git -C "$GREYBEARD_DATA" -c user.email=t@example.com -c user.name=T -c commit.gpgsign=false commit -q --allow-empty -m one
+  printf '{"kind": "scores", "repo": "app", "date": "2026-01-01", "grounding": {"share": 0.2}}' > "$(history)"
+  local first; first="$(cat "$(history)")"
+  knowledge quality --record
+  knowledge quality --record
+  [ "$(wc -l < "$(history)" | tr -d ' ')" = 3 ] || fail "expected three lines, got: $(cat "$(history)")"
+  [ "$(head -1 "$(history)")" = "$first" ] || fail "earlier line rewritten"
+  tail -1 "$(history)" > "$WORK/line"
+  python3 - "$WORK/line" "$(git -C "$GREYBEARD_DATA" rev-parse HEAD)" "$(git -C "$SRC" rev-parse HEAD)" <<'PY' || fail "recorded line is incomplete: $(cat "$WORK/line")"
+import json, sys
+line = json.load(open(sys.argv[1]))
+assert line["kind"] == "scores" and line["repo"] == "app" and line["date"]
+assert line["data_head"] == sys.argv[2] and line["app_sha"] == sys.argv[3]
+assert line["grounding"] == {"share": 0.6, "count": 3, "rules": 5}
+assert line["freshness"]["count"] == 4 and line["open_unknowns"]["score"] == 0
+assert line["accuracy"] is None and line["trusted_share"] is None
+PY
+  assert_out_contains "grounding: 20% > 60% > 60%"
+}
+
+router_paths_with_groups_and_parameters_are_read_as_paths() {
+  quality_fixture
+  mkdir -p "$SRC/app/(tabs)/care"
+  printf 'export function CareScreen() {}\n' > "$SRC/app/(tabs)/care/[id].tsx"
+  commit_source "a screen" && extracted_now
+  rule screen '`app/models/payment.rb` (`omit_from_statement?`), `app/(tabs)/care/[id].tsx:1` (`CareScreen`)' x >> "$KB/domains/billing.md"
+  knowledge quality --json
+  json_is 'q["freshness"]["count"], q["freshness"]["gone"]' "(5, 0)"
+  knowledge file app 'app/(tabs)/care/[id].tsx'
+  assert_out_contains "app/billing/rule/screen"
+  assert_out_contains 'Symbol: `CareScreen` at app/(tabs)/care/[id].tsx:1'
+}
+
+the_trend_shows_the_last_six_recorded_values() {
+  quality_fixture
+  for share in 0.11 0.12 0.13 0.14 0.15 0.16 0.17; do
+    echo "{\"kind\": \"scores\", \"repo\": \"app\", \"grounding\": {\"share\": $share}}" >> "$(history)"
+  done
+  knowledge quality
+  assert_out_contains "grounding: 12% > 13% > 14% > 15% > 16% > 17%"
+  assert_out_lacks "11%"
+  [ "$(wc -l < "$(history)" | tr -d ' ')" = 7 ] || fail "wrote without --record"
+}
+
+quality_scores_one_repo_when_asked() {
+  quality_fixture
+  mkdir -p "$KE/web/domains"
+  rule banner '`app/banner.js`' 'PR #9' > "$KE/web/domains/banners.md"
+  knowledge quality
+  assert_out_contains "web"
+  knowledge quality --repo app --record
+  assert_out_lacks "web"
+  grep -q '"web"' "$(history)" && fail "recorded another repo"
+  knowledge quality --repo nope
+  assert_out_contains "exit 2"
+}
+
+sample_is_reproducible_and_spread_by_domain_size() {
+  quality_fixture
+  local i
+  { for i in $(seq 1 25); do rule "a$i" '`app/models/refund.rb`' x; done; } >> "$KB/domains/billing.md"
+  { for i in $(seq 1 10); do rule "b$i" '`app/models/refund.rb`' x; done; } > "$KB/domains/dunning.md"
+  knowledge quality sample app --n 8 --seed 3
+  cp "$WORK/out" "$WORK/first"
+  knowledge quality sample app --n 8 --seed 3
+  cmp -s "$WORK/first" "$WORK/out" || fail "same seed gave a different sample"
+  [ "$(grep -c '/billing/rule/' "$WORK/out")" = 6 ] || fail "expected 6 billing rules"
+  [ "$(grep -c '/dunning/rule/' "$WORK/out")" = 2 ] || fail "expected 2 dunning rules"
+  [ "$(cut -f1 "$WORK/out" | grep / | sort -u | wc -l | tr -d ' ')" = 8 ] || fail "repeated a rule"
+  assert_out_lacks "gone-rule"
+  assert_out_contains $'\toutput/knowledge-extraction/app/domains/'
+  grep -qE $'billing\\.md:[0-9]+$' "$WORK/out" || fail "expected path:line"
+  knowledge quality sample app --n 8 --seed 4
+  cmp -s "$WORK/first" "$WORK/out" && fail "another seed gave the same sample"
+  knowledge quality sample app --n 500 --seed 3
+  [ "$(grep -c '/rule/' "$WORK/out")" = 40 ] || fail "expected every live rule"
+}
+
+verified_records_a_sample() {
+  quality_fixture
+  knowledge quality verified app --holds 1 --partly 1 --wrong 0 --gone 0 --seed 5 \
+    --rules app/billing/rule/ticketed,app/billing/rule/code-only
+  python3 - "$(history)" "$(git -C "$SRC" rev-parse HEAD)" <<'PY' || fail "bad record: $(cat "$(history)")"
+import json, sys
+line = json.loads(open(sys.argv[1]).read())
+assert line["kind"] == "verification" and line["repo"] == "app" and line["app_sha"] == sys.argv[2]
+assert (line["holds"], line["partly"], line["wrong"], line["gone"], line["seed"]) == (1, 1, 0, 0, "5")
+assert line["rules"] == ["app/billing/rule/ticketed", "app/billing/rule/code-only"]
+PY
+}
+
+verified_refuses_a_result_it_cannot_use() {
+  quality_fixture
+  knowledge quality verified app --holds 1 --partly 0 --wrong 0 --gone 0 --rules app/billing/rule/no-such
+  assert_out_contains "no-such"
+  assert_out_contains "exit 2"
+  knowledge quality verified app --holds 0 --partly 0 --wrong 0 --gone 0
+  assert_out_contains "exit 2"
+  knowledge quality verified app --holds 3 --partly -1 --wrong 0 --gone 0
+  assert_out_contains "exit 2"
+  [ ! -e "$(history)" ] || fail "recorded a bad result"
+}
+
 it "finds a rule and cites where it is" finds_a_rule_and_cites_where_it_is
 it "ranks a title match above a body mention" ranks_a_title_match_above_a_body_mention
 it "narrows a search by repo, kind, status and limit" narrows_a_search_by_repo_kind_status_and_limit
@@ -474,6 +726,22 @@ it "replaces an index it cannot read" replaces_an_index_it_cannot_read
 it "build names any rule or question heading it missed" build_names_any_rule_or_question_heading_it_missed
 it "scores the eval queries by hit@3" scores_the_eval_queries_by_hit_at_three
 it "says so when there is no knowledge" says_so_when_there_is_no_knowledge
+it "counts live rules backed by written intent" grounding_counts_live_rules_backed_by_written_intent
+it "counts a person confirmation on the confidence or source line" a_person_confirmation_on_the_confidence_or_source_line_counts
+it "measures the anchored rules whose code has not moved" freshness_is_the_share_of_anchored_rules_whose_code_has_not_moved
+it "treats a missing symbol or file as not fresh" a_rule_whose_symbol_or_file_is_gone_is_not_fresh
+it "measures a verified rule from when it was verified" a_verified_rule_is_fresh_from_when_it_was_verified
+it "does not measure freshness without a checkout" freshness_is_not_measured_without_a_checkout
+it "weighs open questions by priority per hundred rules" open_unknowns_weigh_open_questions_by_priority_per_hundred_rules
+it "does not measure accuracy before any sample" accuracy_is_not_measured_before_any_sample
+it "pools the last three samples with a Wilson interval" accuracy_pools_the_last_three_samples_with_a_wilson_interval
+it "records a line per repo and never rewrites" record_appends_a_line_per_repo_and_never_rewrites
+it "shows the last six recorded values as a trend" the_trend_shows_the_last_six_recorded_values
+it "reads router paths with groups and parameters" router_paths_with_groups_and_parameters_are_read_as_paths
+it "scores one repo when asked" quality_scores_one_repo_when_asked
+it "samples reproducibly, spread by domain size" sample_is_reproducible_and_spread_by_domain_size
+it "records a verified sample" verified_records_a_sample
+it "refuses a sample result it cannot use" verified_refuses_a_result_it_cannot_use
 
 echo "$passed passed, $failed failed"
 [ "$failed" -eq 0 ]
