@@ -150,11 +150,11 @@ With `--dry-run`, skip this step.
 question-queue.py next <repo> --limit <N> [--with-parked needs-data] [--source-added <name>]
 ```
 
-It lists open questions by priority, skipping those tried in the last 30 days and those parked, unless their text changed since. Add `--with-parked needs-data` when the broker is up, and `--source-added` when the run was given one, which brings back parked questions that never tried that source. Nothing ready: say so and carry on to the next repo.
+It lists open questions by priority, skipping those tried in the last 30 days and those parked, unless their text changed since. A batch takes at most one question only a person may close (Critical, or a legal, compliance, security or finance audience), so a night isn't spent on questions the run can't close; the rest wait for later batches. Questions the file says to answer together count as one toward the limit. Add `--with-parked needs-data` when the broker is up, and `--source-added` when the run was given one, which brings back parked questions that never tried that source. Nothing ready: say so and carry on to the next repo.
 
 ### 4. Research
 
-One question at a time, finished before the next starts, down the **Sources** order. Questions the file says to answer together, or that share a code location, are one unit.
+One question at a time, finished before the next starts, down the **Sources** order. When only one source can settle a question (a flag's state, whether any record is in a state), go to that source first and record the others as not tried. Questions the file says to answer together, or that share a code location, are one unit.
 
 For each, hold these notes (a helper, if used, gets the question as written, **What counts as an answer**, **Sources** and **PHI**, never edits a file, and returns only this):
 

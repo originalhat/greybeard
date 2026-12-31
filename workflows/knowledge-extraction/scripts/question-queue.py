@@ -2,7 +2,7 @@
 """Pick the open questions to work on next, and remember which were tried.
 
 Usage:
-  question-queue.py next <repo> [--limit N] [--cooldown-days D] [--with-parked needs-data] [--source-added NAME]
+  question-queue.py next <repo> [--limit N] [--max-reserved M] [--cooldown-days D] [--with-parked needs-data] [--source-added NAME]
   question-queue.py record <repo> <Q-id> <outcome> [--settled-by NAME] [--sources-tried a,b,c]
   question-queue.py list <repo> --outcome <outcome>
   question-queue.py status [<repo>] | status --scorecard
@@ -32,6 +32,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 PRIORITIES = ["Critical", "High", "Medium", "Low"]
+RESERVED_AUDIENCE = re.compile(r"legal|compliance|security|finance", re.IGNORECASE)
 OUTCOMES = ["answered", "partial", "moot", "needs-data", "needs-person", "no-change"]
 PARKED = {"needs-data", "needs-person"}
 PAUSE_FILE = ".answer-paused"
@@ -155,6 +156,23 @@ def print_rows(questions):
         ]))
 
 
+def only_a_person_may_close(question):
+    return question["priority"] == "Critical" or bool(RESERVED_AUDIENCE.search(question["audience"]))
+
+
+def pick_batch(ready, limit, max_reserved):
+    picked, reserved = [], 0
+    for question in ready:
+        if len(picked) == limit:
+            break
+        if only_a_person_may_close(question):
+            if reserved == max_reserved:
+                continue
+            reserved += 1
+        picked.append(question)
+    return picked
+
+
 def cmd_next(args, questions, attempts, kb):
     queued = {e["id"] for e in queue_entries(args.repo)}
     ready = [
@@ -163,7 +181,7 @@ def cmd_next(args, questions, attempts, kb):
                            or brought_back(q, attempts, queued, args))
     ]
     ready.sort(key=priority_rank)
-    picked = ready[: args.limit] if args.limit else ready
+    picked = ready if not args.limit else pick_batch(ready, args.limit, args.max_reserved)
     print(f"# {len(picked)} of {len(ready)} ready ({sum(map(is_open, questions))} open) in {kb / 'open-questions.md'}")
     print_rows(picked)
 
@@ -374,6 +392,7 @@ def main():
     sub = command("next", on_questions(cmd_next))
     sub.add_argument("--limit", type=int, default=0)
     sub.add_argument("--cooldown-days", type=int, default=30)
+    sub.add_argument("--max-reserved", type=int, default=1)
     sub.add_argument("--with-parked", action="append", choices=sorted(PARKED), default=[])
     sub.add_argument("--source-added")
     takes_today(sub)

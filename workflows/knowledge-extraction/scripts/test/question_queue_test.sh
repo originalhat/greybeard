@@ -277,7 +277,7 @@ leaves_a_question_that_is_still_queued_to_the_queue() {
 
 reads_a_priority_with_a_reason_after_it() {
   printf '\n## More\n\n### Q-CLMS-009: Explained\n\n**Priority:** Critical (if the flag is on)\n**Status:** `open`\n**Audience:** Engineering — current team (with Compliance input)\n' >> "$KB/open-questions.md"
-  queue next app --limit 2
+  queue next app --limit 2 --max-reserved 2
   assert_ids "Q-CLMS-003 Q-CLMS-009"
   assert_out_contains "with Compliance input"
 }
@@ -408,7 +408,19 @@ says_when_the_scorecard_has_no_runs_to_rate() {
   assert_out_contains "paused: no"
 }
 
+takes_at_most_one_question_only_a_person_may_close() {
+  printf '\n## Legal\n\n### Q-LGL-001: Second critical\n\n**Priority:** `Critical`\n**Status:** `open`\n**Audience:** Product\n\n### Q-LGL-002: Legal high\n\n**Priority:** `High`\n**Status:** `open`\n**Audience:** Legal/Compliance\n' >> "$KB/open-questions.md"
+  queue next app --limit 3
+  assert_ids "Q-CLMS-003 Q-CLMS-004 Q-017"
+  queue next app --limit 3 --max-reserved 2
+  assert_ids "Q-CLMS-003 Q-LGL-001 Q-CLMS-004"
+  queue next app
+  assert_out_contains "Q-LGL-001"
+  assert_out_contains "Q-LGL-002"
+}
+
 it "lists open questions, highest priority first" lists_open_questions_highest_priority_first
+it "takes at most one question only a person may close" takes_at_most_one_question_only_a_person_may_close
 it "shows what the researcher needs to find each one" shows_what_the_researcher_needs_to_find_each_one
 it "leaves out settled, tracked and resolved questions" leaves_out_settled_tracked_and_resolved_questions
 it "stops at the limit" stops_at_the_limit
