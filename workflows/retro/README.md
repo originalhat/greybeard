@@ -6,6 +6,7 @@ A retrospective on how the agent has been working. It reads recent bb threads an
 retro
 retro --days 7
 retro --report-only
+retro --ooo
 retro walkthrough
 retro apply S-…
 retro reject S-… "<why>"
@@ -21,7 +22,7 @@ retro status
    - **Inefficiencies:** recurring patterns, each with a quantified cost (count, minutes lost) and a proposed fix at the most deterministic rung available: config and tooling first, then structure, skill mechanics, memory, and prose rules last
    - **Feedback loops:** at most three misses, each with the loop that would catch it (signal, sensor, where it feeds back, cadence) and a first step
 4. **Report** every suggestion with its before and after impact, placed on a value by confidence 2x2
-5. **Apply.** High-confidence fixes that are local and reversible are applied during the run and reported with a rollback. The rest are walked one at a time for your approval. An approved feedback loop gets a design note and a line in the retro backlog (or a ticket, if you ask); building it is a separate follow-up.
+5. **Apply.** High-confidence fixes that are local and reversible are applied during the run and reported with a rollback. The rest are walked one at a time for your approval. With `--ooo` (you're out of office) it never asks. It applies what passes a stricter bar (at most three a run, no guardrail loosened, one change per file) and leaves the rest for your first walkthrough back, which opens with what changed while you were out. An approved feedback loop gets a design note and a line in the retro backlog (or a ticket, if you ask); building it is a separate follow-up.
 
 ## Output
 

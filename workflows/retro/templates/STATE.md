@@ -5,6 +5,7 @@
 ```json
 {
   "lastRunAt": 1789747213000,
+  "lastWalkthroughAt": null,
   "reviewedThreadIds": ["thr_…"],
   "suggestions": [
     {
@@ -75,6 +76,7 @@
 ## Rules
 
 - Ids are `S-YYYYMMDD-n` for suggestions and `O-YYYYMMDD-n` for feedback-loop opportunities, unique forever; `n` restarts each day per prefix.
+- `ooo: true` marks an entry decided by a `retro --ooo` run, and `oooReason` says why it was left for the user. The top-level `lastWalkthroughAt` (epoch ms, null until the first walkthrough) separates the out-of-office changes the user has seen from those they haven't (`pipeline/05-apply.md` § Out of office).
 - `track` is `inefficiency` (the default when missing, for entries written before the field existed) or `loop`. Opportunities use `proposed`, `accepted` (a design note written, a ticket if one was opened), `rejected`, and `deferred`; they are never auto-applied and carry no `rollback`, `ladder`, `value`, or `confidence`.
 - `reviewedThreadIds` is a set. A thread is re-read only when its `updatedAt` passes `lastRunAt`.
 - `commits` maps a repo nickname to the short sha, one entry per repo touched.

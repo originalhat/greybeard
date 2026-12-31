@@ -47,6 +47,8 @@ The user reads this and nothing else. It is short and scannable: cards, not tabl
 
 With `--report-only`, end instead with: `Say "retro walkthrough" to go through these one at a time.`
 
+With `--ooo`, the cards show `applied (ooo)` or `waiting for you`, and each waiting card names its `oooReason` in one clause. Don't add the walkthrough line. End with: `Out of office: applied {n}, left {m} for you. Say "retro walkthrough" when you're back.`
+
 A reader who only sees this message should know what happened, what changed, and what is being asked of them, without opening the report.
 
 Nothing new is applied in this phase; auto-apply ran before it.

@@ -12,7 +12,7 @@ description: >-
   automatically, each with a one-step rollback, and reported; the rest wait for
   approval. Use when the user says "retro", "/retro", "retrospective", "what
   should we improve", "review recent threads", or when a scheduled automation
-  runs it. Verbs: retro (run), retro walkthrough (approve one at a time), retro
+  runs it, or "retro --ooo" / "I'm out of office" for an autonomous run. Verbs: retro (run), retro walkthrough (approve one at a time), retro
   apply <ids>, retro reject <ids>, retro rollback <ids>, retro status. Needs
   the bb CLI.
 ---
@@ -32,7 +32,9 @@ catch the next one, approved into a design note and a line in the retro backlog.
 14 days), applies the high-confidence suggestions itself (local, checkable,
 one-step rollback), reports them, then walks the rest one at a time for
 approve / skip / change. `--report-only` applies nothing and stops at the
-report. `retro walkthrough` resumes a parked walkthrough in any thread. `retro
+report. `--ooo` (out of office) runs fully autonomously: it applies what
+passes a stricter bar, leaves the rest for the user, never asks, and the next
+walkthrough opens with what changed while they were out. `retro walkthrough` resumes a parked walkthrough in any thread. `retro
 apply S-… [S-…]` and `retro reject S-… [reason]` act on ids directly; `retro rollback S-…` undoes
 an applied one. `retro
 status` prints open suggestions and acceptance counts.
@@ -49,7 +51,7 @@ run and every applied suggestion is committed there. Point `RETRO_HOME` at a
 **private** repo; reports describe internal threads.
 
 **Scheduled use:** a bb automation whose prompt is
-`[retro] /retro` runs the retrospective daily; the `[retro]` marker keeps its
+`[retro] /retro` (`[retro] /retro --ooo` while the user is away) runs the retrospective daily; the `[retro]` marker keeps its
 own threads out of the next window. The spawned thread is titled `Retro · YYYY-MM-DD`,
 lists what it applied, and parks on the first remaining suggestion; the user
 approves by replying there, or runs `retro walkthrough` anywhere.

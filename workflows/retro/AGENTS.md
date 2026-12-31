@@ -53,6 +53,7 @@ Removing friction is not the same as getting better outcomes over time. The seco
 
 - **`retro`** (default, typed or scheduled): phases 1–3, then auto-apply (phase 5) for the high-confidence quadrants, then the report (phase 4), then the walkthrough over what is left. The run ends by presenting the first remaining suggestion and waiting for approve / skip / change, so a scheduled run parks there until the user opens the thread. Everything auto-applied is listed in the report with its rollback.
 - **`retro --report-only`**: phases 1–4 only, with no auto-apply. Ends on the report and the open list. For when the user wants to read first and decide later.
+- **`retro --ooo`** (out of office): fully autonomous. It runs like `retro`, but a few extra gates (pick the recommended option, never loosen a guardrail, one change per target, at most three a run) decide what is applied now and what waits. It never asks or parks; it ends on the report. When the user is back, the walkthrough opens with what was applied while they were out (`05-apply.md` § Out of office).
 - **`retro walkthrough`**: phase 5 alone, over every `proposed` suggestion, in any thread. Use it to resume a parked run or to work through suggestions from several runs.
 - **`retro apply <ids>` / `retro reject <ids> [reason]`**: phase 5 for the named ids, no presentation.
 - **`retro rollback <ids> [reason]`**: undo applied suggestions with their recorded rollback step (`05-apply.md` § Rollback).
@@ -68,7 +69,7 @@ Phases are sequential. Read each pipeline file when you reach it.
 3a. **Refresh interactive voice examples** (`pipeline/03-synthesize.md` § 3): update the private examples interactive review reads before drafting, from the draft → posted pairs in this window's review run records. Skipped with `--report-only`.
 3b. **Auto-apply** (`pipeline/05-apply.md` § Auto-apply): apply the high-confidence suggestions that are local, checkable, and reversible; verify, commit, record the rollback. Skipped with `--report-only`.
 4. **Report** (`pipeline/04-report.md`): write the report and state, verify links, commit, list what was applied and what needs the user's hands.
-5. **Walkthrough** (`pipeline/05-apply.md`): present the remaining suggestions one at a time; apply each only on the user's approval, exactly as approved; record; commit; present the next.
+5. **Walkthrough** (`pipeline/05-apply.md`), skipped with `--ooo`: present the remaining suggestions one at a time; apply each only on the user's approval, exactly as approved; record; commit; present the next.
 
 ### Model tiers
 
@@ -84,7 +85,7 @@ Phases are sequential. Read each pipeline file when you reach it.
 - **Fix ladder.** Prefer the change that makes the mistake impossible over the one that asks the agent to remember. Prose in CLAUDE.md or AGENTS.md is the last rung, not the first. Details in `03a-inefficiencies.md`.
 - **Evidence is read, not inferred.** Before a suggestion goes in the report, the top evidence threads are checked against the actual log turns. A bb `steer` is guidance sent mid-turn, not a stall. A tool that fails inside the sandbox may work outside it. A count the user could challenge with "did this really happen seven times?" must survive that question.
 - **Loops are proposed, never built.** A feedback-loop opportunity is a design for a follow-up. Approving one writes a design note and a line in `BACKLOG.md` (or a ticket, when asked for); retro does not build it.
-- **High confidence ships, low confidence waits.** High-confidence suggestions that are local, checkable, and reversible in one step are applied during the run and reported with their rollback; the user reviews and rolls back. Everything else waits for approval. Nothing outward-facing is ever automatic. Rejected and rolled-back suggestions are never re-applied automatically. Deferred ones wait for new evidence.
+- **High confidence ships, low confidence waits.** High-confidence suggestions that are local, checkable, and reversible in one step are applied during the run and reported with their rollback; the user reviews and rolls back. Everything else waits for approval, even under `--ooo`. Nothing outward-facing is ever automatic. Rejected and rolled-back suggestions are never re-applied automatically. Deferred ones wait for new evidence.
 - **PHI-free.** Summaries, reports, and state describe situations generically. No member names, identifiers, dates of birth, credentials, or test-data values, even from staging.
 - **Finish the turn.** Subagents run in the foreground. The run ends once, on the report. No status lines between batches.
 
