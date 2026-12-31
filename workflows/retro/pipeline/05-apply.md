@@ -28,14 +28,13 @@ When the sandbox or the permission classifier refuses a write, do not route arou
 
 `retro --ooo` is for when the user is away. Starting it is their standing OK to run to the end without asking. Nobody reads the run until they're back, so it does not ask, park on a card, or wait for a reply, and it makes every call the walkthrough would otherwise ask about. The scheduled automation takes it as `[retro] /retro --ooo` while the user is out. `--ooo` cannot be combined with `--report-only`.
 
-It runs auto-apply as above with every gate unchanged, plus these, because no one will check a change until days later:
+It runs auto-apply as above with every gate unchanged, plus three more, because no one will check a change until days later:
 
 - **Pick the open choice.** When the only thing stopping a high-confidence suggestion is an open choice in its change, take the recommended option, apply it, and record the pick in `reason` (`ooo: took {option}`). If the suggestion names no recommendation, leave it for the user.
 - **Nothing that loosens a guardrail.** Leave for the user any change that widens permissions or the sandbox, removes a confirmation or approval step, weakens a denylist, PHI check, or review gate, or changes what may run against staging or production. A change that tightens one of these may be applied.
 - **One change per target.** Leave a suggestion for the user if its target file already has an unreviewed out-of-office change (`ooo: true`, `accepted`, and `resolvedAt` after `lastWalkthroughAt`, or any time when that is null). Unreviewed changes should not pile up on one file.
-- **At most three a run.** Apply in quadrant order and leave the rest for the user, with `oooReason: "over the run cap"`.
 
-Everything else waits until the user is back, and stays `proposed` with an `oooReason` that names the rule: low confidence, large effort, an open choice with no recommendation, a guardrail, a target that already has a change, the cap, anything outward-facing, and every feedback-loop opportunity (no design note is written, since approving one is the user's call). A `handed-off` item stays handed off. Set `ooo: true` on every suggestion and opportunity this run decides, applied or not.
+Everything else waits until the user is back, and stays `proposed` with an `oooReason` that names the rule: low confidence, large effort, an open choice with no recommendation, a guardrail, a target that already has a change, anything outward-facing, and every feedback-loop opportunity (no design note is written, since approving one is the user's call). A `handed-off` item stays handed off. Set `ooo: true` on every suggestion and opportunity this run decides, applied or not.
 
 The run ends on the report (`04-report.md` § Final message, out-of-office variant). It does not open a walkthrough.
 
