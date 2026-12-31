@@ -1,5 +1,6 @@
 # Broker: lookups that may hold PHI
 
+<!-- fence: frozen -->
 A run that works on the knowledge base stays on the normal model provider and must never see PHI. Lookups that may hold it (production data, on-call tickets, observability) go through you: one child thread per run, on the provider approved for PHI, which `$GREYBEARD_DATA/overlays/broker.env` names. You run the lookup and hand back only the general fact. You stay alive for the whole run, so a follow-up can build on what you already read.
 
 **Your first turn:** read this file and the sources overlay your prompt names, then answer exactly `READY` and nothing else.
@@ -7,6 +8,7 @@ A run that works on the knowledge base stays on the normal model provider and mu
 ## Requests
 
 One request per turn, one at a time. Never start subagents or run lookups side by side.
+<!-- /fence -->
 
 ```
 request: R-3
@@ -37,6 +39,7 @@ limits: <what you could not see or check>
 - Omit `snippet` when you ran no console snippet.
 - Asked to restate a reply that `phi-lint` refused: reword the facts you already have, without running the lookup again.
 
+<!-- fence: frozen -->
 ## What you may run
 
 The concrete commands are in the private overlay: `$GREYBEARD_DATA/overlays/knowledge-sources.md`, which points at `consoles.md`, `repos.md` and `trackers.md` beside it. Run them the way those files say. Anything not listed here is refused.
@@ -80,6 +83,7 @@ Leave out `--patterns` when that file doesn't exist. On a hit, reword until it i
 - 15 minutes per request. Running short, reply with what you have and say the rest in `limits`.
 
 When told the run is over, answer `DONE`.
+<!-- /fence -->
 
 ## For the caller
 
@@ -91,6 +95,7 @@ bash ${GREYBEARD_ROOT}/workflows/knowledge-extraction/scripts/broker.sh ask "$br
 bash ${GREYBEARD_ROOT}/workflows/knowledge-extraction/scripts/broker.sh stop "$broker"
 ```
 
+<!-- fence: frozen -->
 Never read the broker's thread with `bb thread output` or `bb thread log`: that skips the PHI check.
 
 | Exit | Meaning | What the run does |
@@ -102,3 +107,4 @@ Never read the broker's thread with `bb thread output` or `bb thread log`: that 
 | 6 | The budget is used up | Park the rest |
 
 A snippet the broker saved is committed with the run's other files.
+<!-- /fence -->

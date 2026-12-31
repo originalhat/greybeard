@@ -2,12 +2,15 @@
 
 A catch-up raises questions faster than people answer them, and many don't need a person. The code changed since, a ticket states the intent, production shows whether the state ever occurs, or the other repo holds the other half. Answer takes a few open questions, tries each against the sources below, and writes back what it found. What still needs a person leaves sharper, with the evidence attached and sorted by who to ask.
 
+<!-- fence: frozen -->
 `answer questions for <repo>… [--limit N] [--dry-run] [--source-added <name>] [--scorecard]`. The limit is per repo and defaults to 5. It is built to run unattended on a schedule: it never stops to ask, and it never posts to a tracker, chat or PR.
 
 Speed doesn't matter; load does. Questions are researched one at a time in this thread, never by parallel subagents. When context calls for it, hand one question to one helper and wait for it before the next. One broker request is out at a time.
+<!-- /fence -->
 
 `question-queue.py`, `broker.sh`, `knowledge.py`, `phi-lint.py` and `commit-data.sh` below are greybeard's: the first three under `${GREYBEARD_ROOT}/workflows/knowledge-extraction/scripts/`, the last two under `${GREYBEARD_ROOT}/scripts/`.
 
+<!-- fence: frozen -->
 ## What counts as an answer
 
 An answer cites something another person can open: a path and line at a named SHA on `origin/main`, a PR number, a ticket ID, a doc URL, a production read (the broker's saved snippet and the date), or a monitor or metric query with the date it was read. A claim with no citation is not an answer.
@@ -22,6 +25,7 @@ Three limits on what an agent may close:
 - An agent's answer is written as `answered (agent, unreviewed)`, never as an SME answer. A person's review turns it into `answered`.
 - A question rated `Critical`, or whose audience is legal, compliance, security or finance, is never closed by the agent, whatever it found. Attach the evidence and park it `needs-person`: accepting that risk is a person's call.
 - A likely defect is not filed anywhere. Note it in the question (`**Likely defect (agent, <date>):** …`) and list it in the report.
+<!-- /fence -->
 
 ## Sources, in order
 
@@ -43,6 +47,7 @@ Stop at the first source that settles a question. A question is parked `needs-pe
 
 Read code as `git show origin/main:<path>` after a `git fetch origin` in `$GREYBEARD_DATA/sources/<repo>` (fetch only; never pull, reset, stash or clean). Record what was searched and came back empty in the question's **Evidence gathered**, so the next attempt doesn't repeat it.
 
+<!-- fence: frozen -->
 ## The broker
 
 One per run. Start it once, at the start, and keep the id and the time:
@@ -68,6 +73,7 @@ Keep `--timeout 9m`, which fits inside a foreground shell call, or run a longer 
 | Exit 4 | Ask once more, as a follow-up, for the same facts restated. Refused again: the question is `needs-person`, with a note that the reply was refused twice. Never write the reply, or any part of it, anywhere |
 | Exit 5 | Queue the request and park the question `needs-data` |
 | Exit 6 | Queue the rest |
+<!-- /fence -->
 
 ### The queue
 
@@ -83,7 +89,9 @@ draft_snippet:
   <read-only snippet, when production data is needed>
 ```
 
+<!-- fence: frozen -->
 The draft follows the snippet rules in `$GREYBEARD_DATA/overlays/consoles.md`: read-only, counts, booleans, flag states and IDs only, every table and column checked against `origin/main`, and `ruby -c` clean. The queue holds questions and code, never results, and no PHI.
+<!-- /fence -->
 
 ## Outcomes
 
@@ -104,6 +112,7 @@ Everything written lands in `$GREYBEARD_DATA`, which stays PHI-free. Follow **PH
 
 ## Steps
 
+<!-- fence: frozen -->
 ### 0. Gate
 
 ```bash
@@ -133,6 +142,7 @@ Take this run's repos, oldest first, one request at a time. Stop when the queue 
 - Once a reply has come back (a refused one too), move the file to `broker-queue/done/`. A request that got none stays queued.
 
 With `--dry-run`, skip this step.
+<!-- /fence -->
 
 ### 3. Pick
 
@@ -162,6 +172,7 @@ For each, hold these notes (a helper, if used, gets the question as written, **W
   defect: <one line, if the evidence shows a likely defect; else omit>
 ```
 
+<!-- fence: frozen -->
 ### 5. Check
 
 Every `answered`, `moot` and `partial` verdict is checked before it is written:
@@ -173,6 +184,7 @@ Every `answered`, `moot` and `partial` verdict is checked before it is written:
 - Check every block against **PHI**.
 
 Count the verdicts, and how many of them this step demoted.
+<!-- /fence -->
 
 ### 6. Apply and park
 
@@ -198,6 +210,7 @@ question-queue.py record <repo> <Q-id> <outcome> --sources-tried code,history,tr
 
 `--sources-tried` lists only what was really tried: a source left for the queue isn't one.
 
+<!-- fence: frozen -->
 ### 8. Close the run
 
 In this order:
@@ -218,6 +231,7 @@ In this order:
 
 5. Commit (below).
 6. `broker.sh stop <broker>`.
+<!-- /fence -->
 
 ### 9. Commit
 
@@ -231,6 +245,7 @@ Name both the old and the new path of a moved request. The run-wide files go wit
 
 `git -C "$GREYBEARD_DATA" revert <sha>` undoes a run. Relay the script's last line when it says it skipped or the push failed.
 
+<!-- fence: frozen -->
 ## Kill switch
 
 While `output/knowledge-extraction/.answer-paused` exists, every answer run stops at step 0. `question-queue.py` writes it, after too many demotions (`finish`) or a lint hit (`pause`). A person deletes it once the cause is fixed.
@@ -245,6 +260,7 @@ With `--scorecard` (every other Sunday's run), in this order:
    ```bash
    { question-queue.py status --scorecard; knowledge.py quality; } >> "$GREYBEARD_DATA/output/knowledge-extraction/scorecard.md"
    ```
+<!-- /fence -->
 
 ## State
 
