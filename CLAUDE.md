@@ -17,6 +17,7 @@ $GREYBEARD_DATA/
 ├── overlays/on-call/                # PHI.md (which systems may hold PHI), RUNBOOKS.md (domain folders, invariants, app-repo commands), ESCALATION-MAP.md
 ├── overlays/agents/                 # Private subagents; agents/sync-local.sh syncs them with the public ones
 ├── overlays/public-denylist.txt     # Patterns that must never appear in public greybeard; read by scripts/check-public.py
+├── overlays/phi-patterns.txt        # Team ID formats and hosts scripts/phi-lint.py also flags, and spans it may ignore
 ├── overlays/{improve,implement,tidy}/context.md  # Per-repo notes those workflows read: linters, logins, CI quirks, shared containers
 ├── overlays/validate/context/{repo}.md  # Per-app launch, logins, seed data, known quirks for validate
 ├── overlays/saturation/{repo}.json  # Pinned limits for the saturation gauge, set and changed only by a person
@@ -84,6 +85,7 @@ greybeard/
 ├── hooks/sync-skills-if-changed.sh  # Stop hook (user settings): re-runs skills/sync-local.sh when a SKILL.md changed
 ├── scripts/commit-data.sh        # Commit a workflow's own files in $GREYBEARD_DATA by path and push (tests in scripts/test/)
 ├── scripts/check-public.py       # Blocks company/project specifics from this repo against the private denylist (tests in scripts/test/)
+├── scripts/phi-lint.py           # Flags text that looks like PHI by file, line and rule, never the text; private patterns in $GREYBEARD_DATA/overlays/phi-patterns.txt (tests in scripts/test/)
 ├── hooks/git/                    # pre-commit and commit-msg hooks that run check-public.py (git config core.hooksPath hooks/git)
 ├── hooks/warn-unreviewed-push.sh    # PreToolUse hook (user settings): warns, never blocks, on a git push with no run record for HEAD or with open review findings (tests in hooks/test/)
 ├── hooks/deny-wide-find.sh          # PreToolUse hook (user settings): refuses a find that starts at / or ~ and points at the container or node_modules instead (tests in hooks/test/)
