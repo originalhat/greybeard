@@ -28,7 +28,7 @@ It compares this thread's `providerId` with `BROKER_PROVIDER` in `$GREYBEARD_DAT
 
 Use the ticket reader: the ticket commands in `$GREYBEARD_DATA/overlays/consoles.md`, with the reading command only, run as that file says. Read the description, every comment and every attachment. Download attachments into `$TMPDIR/<KEY>` and delete that directory before the run ends. If the reader fails, or the ticket isn't closed, stop with a `failed` line.
 
-**Resolution time.** Take the reader's `Resolved:` line. If it prints none, take the latest timestamp it does print (the newest comment's, else the created time). Then:
+**Resolution time.** Take the reader's `Resolved:` line. If it prints none, or `Resolved: no`, take the latest timestamp it does print (the newest comment's, else the created time). Then:
 
 ```bash
 python3 …/ticket-harvest.py check <KEY> --resolved-at <time>
