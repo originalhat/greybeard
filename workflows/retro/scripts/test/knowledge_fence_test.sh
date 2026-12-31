@@ -400,7 +400,7 @@ Read the newest report first."
 }
 
 keeps_the_retros_own_guardrails_frozen() {
-  for pair in "At most 1 change a night|At most 9 changes a night" "roll it back|keep it" "Never push|Always push" \
+  for pair in "At most 2 changes a night|At most 9 changes a night" "roll it back|keep it" "Never push|Always push" \
       "wait-idle|true"; do
     git -C "$REPO" checkout -q -- .
     edit "$REPO/workflows/retro/KNOWLEDGE.md" "${pair%|*}" "${pair#*|}"
@@ -539,24 +539,25 @@ judges_a_change_to_the_retro_by_how_often_its_changes_hold() {
   assert_out_contains "worse"
 }
 
-allows_one_change_a_night_counting_self_changes() {
+allows_two_changes_a_night_counting_self_changes() {
   changes 2026-12-16:rolled-back:worse:self
+  fence budget --state "$STATE" --today 2026-12-16
+  assert_out_contains "1 left tonight"
+  assert_out_contains "exit 0"
+  changes 2026-12-16:rolled-back:worse:self 2026-12-16:accepted:pending
   fence budget --state "$STATE" --today 2026-12-16
   assert_out_contains "0 left tonight"
   assert_out_contains "exit 1"
   fence budget --state "$STATE" --today 2026-12-17
-  assert_out_contains "1 left tonight"
-  assert_out_contains "exit 0"
+  assert_out_contains "2 left tonight"
 }
 
-allows_four_changes_in_any_seven_days() {
-  changes 2026-12-11:accepted:pending 2026-12-12:accepted:pending 2026-12-14:accepted:pending 2026-12-16:accepted:pending
+has_no_weekly_limit() {
+  changes 2026-12-13:accepted:pending 2026-12-13:accepted:pending 2026-12-14:accepted:pending \
+    2026-12-14:accepted:pending 2026-12-15:accepted:pending 2026-12-15:accepted:pending 2026-12-16:accepted:pending
   fence budget --state "$STATE" --today 2026-12-17
-  assert_out_contains "0 left tonight"
-  assert_out_contains "4 of 4 in the last 7 days"
-  assert_out_contains "exit 1"
-  fence budget --state "$STATE" --today 2026-12-18
-  assert_out_contains "1 left tonight"
+  assert_out_contains "2 left tonight"
+  assert_out_contains "exit 0"
 }
 
 sums_up_its_own_track_record() {
@@ -620,7 +621,7 @@ stops_at_the_gate_when_search_gets_worse() {
 
 stops_at_the_gate_when_tonight_is_used_up() {
   gate_fixture
-  changes 2026-12-27:accepted:pending
+  changes 2026-12-27:accepted:pending 2026-12-27:accepted:pending
   gate
   assert_out_contains "exit 1"
   assert_out_contains "0 left tonight"

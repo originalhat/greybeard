@@ -35,7 +35,7 @@ $RETRO_HOME/knowledge/
 These hold in every run. The retro may never change this section, the other marked sections, or `scripts/`.
 
 - **Skip if busy.** Before anything else, run `$FENCE wait-idle` as a background command and wait for it. It waits up to 2 hours while any `[knowledge]` run is active, the answer run that started it included. Exit 3 means skip this run: record a `skipped` run, say so, and stop. `--report-only` doesn't wait.
-- **At most 1 change a night and 4 in any 7 days**, changes to the retro itself included. `$FENCE budget --state $STATE` says how many are left.
+- **At most 2 changes a night**, and only ones worth making; none is a fine night. Changes to the retro itself count. `$FENCE budget --state $STATE` says how many are left.
 - **One change, one path-scoped commit**, with its rollback recorded in state and the changelog.
 - **The fence decides.** `$FENCE check` allows or refuses every file and line. A refusal is final: don't reword to get past it, don't split the change to hide it, and don't edit by another route. It goes under **For Devin**.
 - **The gate runs before every commit** and must pass: `$FENCE gate` (fence, cap, every suite in `workflows/*/scripts/test`, the public-text check or `phi-lint`, and index hit@3 no lower than before the change). Never `--no-verify`.

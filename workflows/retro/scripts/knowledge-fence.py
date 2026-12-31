@@ -28,9 +28,7 @@ from pathlib import Path
 
 GREYBEARD = Path(__file__).resolve().parents[3]
 
-NIGHTLY_CAP = 1
-WEEKLY_CAP = 4
-CAP_WINDOW_DAYS = 7
+NIGHTLY_CAP = 2
 HELD_AFTER_DAYS = 7
 COMPARE_WINDOW_DAYS = 28
 
@@ -288,11 +286,9 @@ def age(change, today):
 
 
 def budget(state, today):
-    ages = [age(c, today) for c in knowledge_changes(state)]
-    tonight = sum(a == 0 for a in ages)
-    week = sum(0 <= a < CAP_WINDOW_DAYS for a in ages)
-    left = max(0, min(NIGHTLY_CAP - tonight, WEEKLY_CAP - week))
-    return left, f"{left} left tonight ({tonight} of {NIGHTLY_CAP} tonight, {week} of {WEEKLY_CAP} in the last {CAP_WINDOW_DAYS} days)"
+    tonight = sum(age(c, today) == 0 for c in knowledge_changes(state))
+    left = max(0, NIGHTLY_CAP - tonight)
+    return left, f"{left} left tonight ({tonight} of {NIGHTLY_CAP} used)"
 
 
 def cmd_budget(args):

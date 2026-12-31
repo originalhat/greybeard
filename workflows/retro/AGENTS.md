@@ -8,7 +8,7 @@ A retrospective over recent bb threads. It reads what the agent did and looks fo
 retro/
 ├── AGENTS.md              # You are here
 ├── KNOWLEDGE.md           # `retro knowledge`: the nightly hands-off retro over the knowledge flow
-├── scripts/knowledge-fence.py  # Its guardrails: what it may change, the gate, the nightly and 7-day caps, before/after compare (tests in scripts/test/)
+├── scripts/knowledge-fence.py  # Its guardrails: what it may change, the gate, the nightly cap, before/after compare (tests in scripts/test/)
 ├── lenses/                # One file per thing phase 2 looks for; add a file to extend
 │   ├── AGENTS.md          # Lens shape and the table of general lenses
 │   ├── {NAME}.md          # CORRECTIONS, STEERS, TOOL-FAILURES, WAITING, …
