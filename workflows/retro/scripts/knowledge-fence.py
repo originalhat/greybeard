@@ -28,9 +28,9 @@ from pathlib import Path
 
 GREYBEARD = Path(__file__).resolve().parents[3]
 
-WEEKLY_CAP = 3
-# Six days, so a run that slipped past midnight doesn't use up the next week's changes.
-CAP_WINDOW_DAYS = 6
+NIGHTLY_CAP = 1
+WEEKLY_CAP = 4
+CAP_WINDOW_DAYS = 7
 HELD_AFTER_DAYS = 7
 COMPARE_WINDOW_DAYS = 28
 
@@ -287,14 +287,17 @@ def age(change, today):
     return (today - date.fromisoformat(change["appliedOn"])).days
 
 
-def left_this_week(state, today):
-    used = sum(1 for c in knowledge_changes(state) if 0 <= age(c, today) < CAP_WINDOW_DAYS)
-    return max(0, WEEKLY_CAP - used)
+def budget(state, today):
+    ages = [age(c, today) for c in knowledge_changes(state)]
+    tonight = sum(a == 0 for a in ages)
+    week = sum(0 <= a < CAP_WINDOW_DAYS for a in ages)
+    left = max(0, min(NIGHTLY_CAP - tonight, WEEKLY_CAP - week))
+    return left, f"{left} left tonight ({tonight} of {NIGHTLY_CAP} tonight, {week} of {WEEKLY_CAP} in the last {CAP_WINDOW_DAYS} days)"
 
 
 def cmd_budget(args):
-    left = left_this_week(load_json(args.state, {}), args.today)
-    print(f"{left} of {WEEKLY_CAP} left this week")
+    left, line = budget(load_json(args.state, {}), args.today)
+    print(line)
     return 0 if left else 1
 
 
@@ -329,8 +332,9 @@ def cmd_gate(args):
     else:
         if not decide(repo, paths, public):
             return 1
-        if not left_this_week(state, args.today):
-            print(f"0 of {WEEKLY_CAP} left this week")
+        left, line = budget(state, args.today)
+        if not left:
+            print(line)
             return 1
 
     if public:
@@ -508,7 +512,7 @@ def cmd_wait_idle(args):
             print("no knowledge run is active")
             return 0
         if time.monotonic() + args.poll > deadline:
-            print("skip this week: " + ("threads could not be listed" if active is None else
+            print("skip this run: " + ("threads could not be listed" if active is None else
                                         f"still running after {args.timeout}s: {', '.join(active)}"))
             return 3
         time.sleep(args.poll)
@@ -546,7 +550,7 @@ def main():
     command("history", cmd_history, "--state", "--lenses")
     sub = command("wait-idle", cmd_wait_idle)
     sub.add_argument("--timeout", type=int, default=7200)
-    sub.add_argument("--poll", type=int, default=300)
+    sub.add_argument("--poll", type=int, default=60)
 
     args = parser.parse_args()
     return args.handler(args)

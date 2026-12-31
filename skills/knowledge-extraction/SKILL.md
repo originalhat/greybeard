@@ -3,11 +3,9 @@ name: knowledge-extraction
 description: >-
   Extract business logic from a codebase into living documentation. Use when
   the user says "extract knowledge from <repo>" or "catch up knowledge for
-  <repo>". Runs a 5-phase pipeline — crawl, extract, research, interrogate,
-  synthesize — to produce domain records, ubiquitous language, and open
-  questions. Not API docs: surfaces the decisions, constraints, and rules that
-  explain why the code does what it does. Aligns terminology across related
-  repos at integration points. Also "harvest knowledge from <thread id>" (or
+  <repo>". A 5-phase pipeline produces domain records, ubiquitous language,
+  and open questions: the decisions, constraints, and rules that explain why
+  the code does what it does, not API docs. Also "harvest knowledge from <thread id>" (or
   "harvest this thread"): takes what a bb thread settled that the code can't
   show (answered open questions, reasons behind rules, corrections, terms)
   into the domain records and commits it; `tidy` runs this for each track.

@@ -10,7 +10,7 @@ Runs read: {N} ({n} answer, {n} catch-up, {n} other) · {n} Bedrock threads skip
 Result: {changed: N | no easy wins | skipped: why}
 Index hit@3: {hits}/{total} · kill switch: {clear | paused: why} · broker queue: {n, oldest date}
 
-## Last week's changes
+## Changes judged tonight
 | id | self | metric | before → after | verdict | action |
 |----|------|--------|----------------|---------|--------|
 
@@ -19,7 +19,7 @@ Index hit@3: {hits}/{total} · kill switch: {clear | paused: why} · broker queu
 Evidence: {two or more runs, one line each}
 Change: {files, and what differs}
 Fence: {allowed | refused: reason}
-Metric: {metric to judge next week}
+Metric: {metric to judge in 7 days}
 {Commit and rollback, or "not applied: why"}
 
 ## Not yet easy wins

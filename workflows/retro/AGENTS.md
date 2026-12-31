@@ -7,8 +7,8 @@ A retrospective over recent bb threads. It reads what the agent did and looks fo
 ```
 retro/
 ├── AGENTS.md              # You are here
-├── KNOWLEDGE.md           # `retro knowledge`: the weekly hands-off retro over the knowledge flow
-├── scripts/knowledge-fence.py  # Its guardrails: what it may change, the gate, the weekly cap, before/after compare (tests in scripts/test/)
+├── KNOWLEDGE.md           # `retro knowledge`: the nightly hands-off retro over the knowledge flow
+├── scripts/knowledge-fence.py  # Its guardrails: what it may change, the gate, the nightly and 7-day caps, before/after compare (tests in scripts/test/)
 ├── lenses/                # One file per thing phase 2 looks for; add a file to extend
 │   ├── AGENTS.md          # Lens shape and the table of general lenses
 │   ├── {NAME}.md          # CORRECTIONS, STEERS, TOOL-FAILURES, WAITING, …
@@ -61,7 +61,7 @@ Removing friction is not the same as getting better outcomes over time. The seco
 - **`retro walkthrough`**: phase 5 alone, over every `proposed` suggestion, in any thread. Use it to resume a parked run or to work through suggestions from several runs.
 - **`retro apply <ids>` / `retro reject <ids> [reason]`**: phase 5 for the named ids, no presentation.
 - **`retro rollback <ids> [reason]`**: undo applied suggestions with their recorded rollback step (`05-apply.md` § Rollback).
-- **`retro knowledge`** (weekly, hands off): a retro over the knowledge flow only, which applies its own small changes inside a scripted fence, judges them the next week and rolls back the worse ones. `--report-only` changes nothing. Its own file: `KNOWLEDGE.md`. Skip the five phases below and follow it.
+- **`retro knowledge`** (nightly, hands off, started by the answer run): a retro over the knowledge flow only, which applies its own small changes inside a scripted fence, judges them a week later and rolls back the worse ones. `--report-only` changes nothing. Its own file: `KNOWLEDGE.md`. Skip the five phases below and follow it.
 - **`retro status`**: read `state.json`, print open and handed-off suggestions with quadrant, effort, and ladder rung, open feedback-loop opportunities with size and design note, and the open lines in `BACKLOG.md`, plus accepted (auto and approved), rejected, deferred, and rolled-back counts. No changes.
 
 ## Two retros

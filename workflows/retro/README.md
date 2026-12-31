@@ -16,7 +16,7 @@ retro knowledge
 retro knowledge --report-only
 ```
 
-`retro knowledge` is a weekly, hands-off retro over knowledge extraction only. It applies up to three small changes inside a scripted fence, checks them the next week, and rolls back the ones that made things worse. See [`KNOWLEDGE.md`](KNOWLEDGE.md).
+`retro knowledge` is a nightly, hands-off retro over knowledge extraction only, started by the nightly answer run. It applies at most one small change a night (four in any 7 days) inside a scripted fence, checks each a week later, and rolls back the ones that made things worse. See [`KNOWLEDGE.md`](KNOWLEDGE.md).
 
 ## How it works
 

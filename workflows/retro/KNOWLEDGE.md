@@ -1,11 +1,13 @@
 # Knowledge retro (`retro knowledge`)
 
-A weekly, hands-off retro over one flow: knowledge extraction, answer runs, the broker, the index and `/ask`. It finds small improvements and ships them itself. No walkthrough, no questions, nobody waiting. It also reviews its own process.
+A nightly, hands-off retro over one flow: knowledge extraction, answer runs, the broker, the index and `/ask`. It finds small improvements and ships them itself. No walkthrough, no questions, nobody waiting. It also reviews its own process.
+
+The nightly answer run starts it in its own thread as its last step (`workflows/knowledge-extraction/runs/nightly.md`), so it reads that night's run while it's fresh. It can also be run by hand.
 
 It is a mode of this workflow, not a copy of it. State, changelog, backlog, reports and rollback have the retro's own shapes (`templates/STATE.md`, `pipeline/04-report.md`, `pipeline/05-apply.md`), kept in their own folder. Where this file differs from `pipeline/`, this file wins for this mode.
 
 ```
-retro knowledge                 # judge last week's changes, then apply up to the cap
+retro knowledge                 # judge changes a week old, then apply up to the cap
 retro knowledge --report-only   # report and fence decisions; changes nothing
 ```
 
@@ -32,11 +34,11 @@ $RETRO_HOME/knowledge/
 
 These hold in every run. The retro may never change this section, the other marked sections, or `scripts/`.
 
-- **Skip if busy.** Before anything else, run `$FENCE wait-idle` as a background command and wait for it. It waits up to 2 hours while any `[knowledge]` run is active. Exit 3 means skip the week: record a `skipped` run, say so, and stop. `--report-only` doesn't wait.
-- **At most 3 changes a week**, changes to the retro itself included. `$FENCE budget --state $STATE` says how many are left.
+- **Skip if busy.** Before anything else, run `$FENCE wait-idle` as a background command and wait for it. It waits up to 2 hours while any `[knowledge]` run is active, the answer run that started it included. Exit 3 means skip this run: record a `skipped` run, say so, and stop. `--report-only` doesn't wait.
+- **At most 1 change a night and 4 in any 7 days**, changes to the retro itself included. `$FENCE budget --state $STATE` says how many are left.
 - **One change, one path-scoped commit**, with its rollback recorded in state and the changelog.
 - **The fence decides.** `$FENCE check` allows or refuses every file and line. A refusal is final: don't reword to get past it, don't split the change to hide it, and don't edit by another route. It goes under **For Devin**.
-- **The gate runs before every commit** and must pass: `$FENCE gate` (fence, weekly count, every suite in `workflows/*/scripts/test`, the public-text check or `phi-lint`, and index hit@3 no lower than before the change). Never `--no-verify`.
+- **The gate runs before every commit** and must pass: `$FENCE gate` (fence, cap, every suite in `workflows/*/scripts/test`, the public-text check or `phi-lint`, and index hit@3 no lower than before the change). Never `--no-verify`.
 - **Never push** the public greybeard repo. Its commits stay local; the runs read the local checkout.
 - **Nothing outward:** no tracker, chat or PR posts, no automation or settings changes, no production reads, and Bedrock threads are never read.
 - **PHI-free.** Reports, state and changes describe situations, never a person, a record ID or a value.
@@ -63,6 +65,7 @@ Set the thread title to `Knowledge retro · YYYY-MM-DD`.
 | Index eval | `knowledge.py eval --json`. Keep the hit count: it is the gate's `--baseline-hits` |
 | Scorecard | `$DATA/output/knowledge-extraction/scorecard.md` |
 | Queue from the daily retro | `$KR/queue/*.md` |
+| Recent reports | `$KR/reports/` from the last 7 days: their **Not yet easy wins**, so a pattern one night saw counts when it comes back |
 | Own record | `$STATE`, `$KR/CHANGELOG.md`, `$KR/BACKLOG.md`, and `$FENCE history --state $STATE --lenses ${GREYBEARD_ROOT}/workflows/retro/lenses/knowledge` |
 
 An input that doesn't exist yet is reported as missing, not guessed at.
@@ -71,7 +74,7 @@ An input that doesn't exist yet is reported as missing, not guessed at.
 
 As `pipeline/02-summarize.md` (one `retro-summarizer` subagent per thread, all in the foreground), with two differences: the lenses are `lenses/knowledge/*.md` (not its `AGENTS.md`) plus `$RETRO_HOME/lenses/knowledge/*.md`, and only the threads above are read.
 
-## Judge last week's changes
+## Judge changes a week old
 
 Do this before looking for new ones. For each `mode: knowledge` change in `$STATE` that is `accepted`, was applied at least 7 days ago, and has `judgement` `pending` or `too-early`:
 
@@ -85,7 +88,7 @@ Record the verdict as `judgement` (`too early` is stored as `too-early`). The ve
 **Auto-rollback.** On `worse`, roll it back without asking:
 
 1. `git -C <repo> revert --no-commit <sha>`. A conflict: `git -C <repo> revert --abort` and list it under **For Devin**.
-2. `$FENCE gate --repo <repo> --state $STATE --baseline-hits <n> --rollback <sha>` (add `--paths` in the data repo). It allows only an exact restore of a commit this retro recorded, and doesn't count against the week.
+2. `$FENCE gate --repo <repo> --state $STATE --baseline-hits <n> --rollback <sha>` (add `--paths` in the data repo). It allows only an exact restore of a commit this retro recorded, and doesn't count against the cap.
 3. Commit (`Roll back {id}: {metric} got worse`), set `status: rolled-back` with the two numbers in `reason`, and add the changelog line.
 
 A rolled-back change is not proposed again without new evidence that answers why it got worse.
@@ -97,7 +100,7 @@ A rolled-back change is not proposed again without new evidence that answers why
 
 Cluster the lens lines the way `pipeline/03a-inefficiencies.md` steps 1 to 4 do, then keep a candidate only when all of these hold:
 
-- **Evidence from at least two runs**, verified against the log or the file. One bad night is an observation.
+- **Evidence from at least two runs**, verified against the log or the file. One bad night is an observation; it goes under **Not yet easy wins**, and the next nights' retros read it from the report.
 - A fix that is small, local, and reversible with one revert.
 - A metric the script can compare: `demotion-rate`, `answers-per-attempt`, `quality:<score>`, `hit-at-3`. Data hygiene (a duplicate ID, a stale tally, a duplicate term) moves none of them: record `metric: none` and `judgement: none`, which is never compared and doesn't count toward `held-and-improved`.
 - No open choice. A change that needs a decision goes under **For Devin**.
@@ -111,9 +114,9 @@ No candidate is a fine result: say which lenses came up empty or short of two ru
 
 ## Look at the retro itself
 
-Apply the `SELF-PROCESS` lens to the retro's own record: its lenses, what it gathers, which metric it picks and how it reads a verdict, and its report (`templates/KNOWLEDGE-REPORT.md`). A change to those is a **self change**: same fence, same gate, same weekly count, `self: true` in state, `self` in the changelog, judged the following week with the metric `held-and-improved` (the share of the retro's other changes that held and improved their target).
+Apply the `SELF-PROCESS` lens to the retro's own record: its lenses, what it gathers, which metric it picks and how it reads a verdict, and its report (`templates/KNOWLEDGE-REPORT.md`). A change to those is a **self change**: same fence, same gate, same cap, `self: true` in state, `self` in the changelog, judged a week later with the metric `held-and-improved` (the share of the retro's other changes that held and improved their target).
 
-A proposal that touches the guardrails, the weekly count, the auto-rollback rule, the never-push rule, the skip-if-busy check, or the fence script goes under **For Devin**, never into a commit.
+A proposal that touches the guardrails, the cap, the auto-rollback rule, the never-push rule, the skip-if-busy check, or the fence script goes under **For Devin**, never into a commit.
 
 <!-- fence: frozen -->
 ## Apply
@@ -129,7 +132,7 @@ For each change:
    Data repo: the same gate with `--repo $DATA --paths <paths>`. It runs every suite, so give it a 10-minute timeout.
 4. Passed: public, `git commit -m "{id}: {summary}" -- <paths>`; data, `bash ${GREYBEARD_ROOT}/scripts/commit-data.sh "{id}: {summary}" <paths>`.
    Refused or failed: put back only the files this change edited, and list it under **For Devin** with what the gate printed.
-5. Record it in `$STATE` before starting the next, so the weekly count is right.
+5. Record it in `$STATE` before starting the next, so the cap is right.
 <!-- /fence -->
 
 ## Record

@@ -9,7 +9,7 @@ knowledge-extraction/
 ├── AGENTS.md                  ← You are here
 ├── HARVEST.md                 ← Domain knowledge from bb threads (run by tidy)
 ├── TICKET-HARVEST.md          ← Domain knowledge from a closed on-call ticket and its related changes
-├── runs/                      ← The prompt each scheduled run follows (nightly answer run, weekly catch-up)
+├── runs/                      ← The prompt each scheduled run follows (nightly answer run, which then starts the knowledge retro; weekly catch-up)
 ├── ANSWER.md                  ← Work down the open questions from code, history, tickets, production and observability
 ├── BROKER.md                  ← The Bedrock child that does the lookups that may hold PHI
 ├── scripts/broker.sh          ← Start, ask and stop the broker; a reply is printed only after phi-lint (tests in scripts/test/)

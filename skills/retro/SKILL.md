@@ -12,7 +12,7 @@ description: >-
   when a scheduled automation runs it, or "retro --ooo" / "I'm out of office"
   for an autonomous run. Verbs: retro (run), retro walkthrough, retro apply
   <ids>, retro reject <ids>, retro rollback <ids>, retro status, and "retro
-  knowledge" (the weekly hands-off retro over knowledge extraction, answer
+  knowledge" (the nightly hands-off retro over knowledge extraction, answer
   runs, the broker, the index and ask). Needs the bb CLI.
 ---
 
@@ -38,9 +38,9 @@ apply S-… [S-…]` and `retro reject S-… [reason]` act on ids directly; `ret
 an applied one. `retro
 status` prints open suggestions and acceptance counts.
 
-**Knowledge retro:** `retro knowledge [--report-only]` is a weekly, hands-off
-retro over the knowledge flow only. It applies its own small changes inside a
-scripted fence, judges them the next week and rolls back the worse ones. It
+**Knowledge retro:** `retro knowledge [--report-only]` is a nightly, hands-off
+retro over the knowledge flow only, started by the nightly answer run. It
+applies its own small changes inside a scripted fence, judges them a week later and rolls back the worse ones. It
 follows `${CLAUDE_PLUGIN_ROOT}/workflows/retro/KNOWLEDGE.md` instead of the
 five phases, and keeps its files in `$RETRO_HOME/knowledge/`.
 
