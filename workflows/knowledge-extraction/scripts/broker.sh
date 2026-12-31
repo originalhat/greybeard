@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The one way a run talks to its broker (BROKER.md): a child thread on the provider approved for PHI that does the lookups that may hold it.
 # That provider and model come from $GREYBEARD_DATA/overlays/broker.env (BROKER_PROVIDER=, BROKER_MODEL=).
-# Usage: broker.sh start [--title T] | ask <broker-id> <request-file> [--timeout 15m] | stop <broker-id>
+# Usage: broker.sh start [--title T] [--budget N] | ask <broker-id> <request-file> [--timeout 15m] | stop <broker-id>
 # A reply is printed only after it passes phi-lint. Nothing else the broker wrote is ever printed.
 # Exit: 0 ok, 2 usage, 3 broker unavailable, 4 refused by phi-lint, 5 timed out, 6 over budget.
 set -uo pipefail
@@ -15,7 +15,7 @@ POLL="${BROKER_POLL_SECONDS:-5}"
 BUDGET=20
 
 die() { local code="$1"; shift; echo "$*"; exit "$code"; }
-usage() { die 2 "usage: broker.sh start [--title T] | ask <broker-id> <request-file> [--timeout 15m] | stop <broker-id>"; }
+usage() { die 2 "usage: broker.sh start [--title T] [--budget N] | ask <broker-id> <request-file> [--timeout 15m] | stop <broker-id>"; }
 
 seconds() {
   case "$1" in
@@ -83,10 +83,11 @@ overlay_value() {
 }
 
 start() {
-  local title="broker: knowledge lookups"
+  local title="broker: knowledge lookups" budget="$BUDGET"
   while [ $# -gt 0 ]; do
     case "$1" in
       --title) [ $# -ge 2 ] || usage; title="$2"; shift 2 ;;
+      --budget) [ $# -ge 2 ] && [[ "$2" =~ ^[1-9][0-9]*$ ]] || usage; budget="$2"; shift 2 ;;
       *) usage ;;
     esac
   done
@@ -122,6 +123,8 @@ PROMPT
     bb thread stop "$id" >/dev/null 2>&1
     die 3 "broker unavailable: $id did not answer READY (${reason:-it said something else})"
   fi
+  mkdir -p "$STATE"
+  echo "$budget" > "$STATE/$id.budget"
   echo "$id"
 }
 
@@ -156,7 +159,7 @@ lint_refusal() {
 
 ask() {
   [ $# -ge 2 ] || usage
-  local id="$1" file="$2" timeout=15m limit request asked deadline mark status rules
+  local id="$1" file="$2" timeout=15m limit request asked budget deadline mark status rules
   shift 2
   while [ $# -gt 0 ]; do
     case "$1" in
@@ -173,7 +176,8 @@ ask() {
   take_turn "$STATE/$id.lock" "$deadline" || die 5 "$request timed out waiting for the request ahead of it"
 
   asked="$(cat "$STATE/$id.asks" 2>/dev/null || echo 0)"
-  [ "$asked" -lt "$BUDGET" ] || die 6 "$request not sent: broker $id has had its $BUDGET requests"
+  budget="$(cat "$STATE/$id.budget" 2>/dev/null || echo "$BUDGET")"
+  [ "$asked" -lt "$budget" ] || die 6 "$request not sent: broker $id has had its $budget requests"
 
   mark="$(last_seq "$id")"
   [ -n "$mark" ] || die 3 "$request not sent: broker $id is unavailable"

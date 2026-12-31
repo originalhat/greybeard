@@ -12,9 +12,9 @@ description: >-
   show (answered open questions, reasons behind rules, corrections, terms)
   into the domain records and commits it; `tidy` runs this for each track.
   Also "answer questions for <repo>" ("burn down the open questions", "work
-  the question backlog"): tries a batch of open questions against code,
-  history, sibling repos, tickets, docs and observability, writes back what it
-  can cite, and parks the rest by who or what can settle them.
+  the question backlog"): tries a few open questions against code, history,
+  trackers, production data and observability, writes back what it can cite,
+  and parks the rest by who or what can settle them.
 ---
 
 > Greybeard root: `${CLAUDE_PLUGIN_ROOT}`. Read `${GREYBEARD_ROOT}` in the workflow files as this path, and follow `${CLAUDE_PLUGIN_ROOT}/workflows/RUNTIME.md` for model tiers, subagents and tool names.
@@ -24,7 +24,7 @@ description: >-
 Multi-phase pipeline that turns a codebase into a structured, living knowledge
 base of business rules.
 
-**Trigger:** `extract knowledge from <repo-name>` / `catch up knowledge for <repo-name>` / `harvest knowledge from <thread id>… [--dry-run]` (or `--self`) / `answer questions for <repo-name> [--limit N] [--dry-run] [--data-checks]`.
+**Trigger:** `extract knowledge from <repo-name>` / `catch up knowledge for <repo-name>` / `harvest knowledge from <thread id>… [--dry-run]` (or `--self`) / `answer questions for <repo-name>… [--limit N] [--dry-run] [--source-added <name>] [--scorecard]`.
 
 A harvest runs `${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/HARVEST.md`, not the pipeline. An answer run runs `${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/ANSWER.md`.
 

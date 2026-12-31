@@ -258,6 +258,22 @@ stops_asking_after_twenty_requests() {
   assert_nothing_told
 }
 
+takes_as_many_requests_as_the_run_asked_for_at_start() {
+  broker start --budget 21
+  assert_exit 0
+  good_reply
+  for _ in $(seq 21); do broker ask thr_broker "$WORK/request"; done
+  assert_exit 0
+  broker ask thr_broker "$WORK/request"
+  assert_exit 6
+  assert_out_contains "21 requests"
+}
+
+refuses_a_budget_that_is_not_a_number() {
+  broker start --budget lots
+  assert_exit 2
+}
+
 waits_for_the_new_turn_when_the_broker_still_looks_idle() {
   reply 'request: R-2\nstatus: done\nfacts:\n  - the previous answer\n' ready_reply
   broker start
@@ -340,6 +356,8 @@ it "withholds the reply when the lint cannot run" withholds_the_reply_when_the_l
 it "lints with the private patterns when there are some" lints_with_the_private_patterns_when_there_are_some
 it "gives up on a reply that takes too long" gives_up_on_a_reply_that_takes_too_long
 it "stops asking after twenty requests" stops_asking_after_twenty_requests
+it "takes as many requests as the run asked for at start" takes_as_many_requests_as_the_run_asked_for_at_start
+it "refuses a budget that is not a number" refuses_a_budget_that_is_not_a_number
 it "waits for the new turn when the broker still looks idle" waits_for_the_new_turn_when_the_broker_still_looks_idle
 it "waits past an earlier turn for its own reply" waits_past_an_earlier_turn_for_its_own_reply
 it "withholds a reply to some other request" withholds_a_reply_to_some_other_request

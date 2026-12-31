@@ -16,7 +16,7 @@ sources: production <app>
 follow_up_of: R-1   (optional)
 ```
 
-`need` is the question to settle. `sources` names where to look. `follow_up_of` points at an earlier request whose context you already have.
+`need` is the question to settle. `sources` names where to look. `follow_up_of` points at an earlier request whose context you already have. A queued request also carries `queued` (the date it was written) and sometimes `draft_snippet`, written without a sign-in: check it like your own code before you run it.
 
 ## Replies
 
@@ -75,7 +75,7 @@ Leave out `--patterns` when that file doesn't exist. On a hit, reword until it i
 
 ## Budget
 
-- At most 20 requests in a run.
+- At most 20 requests in a run, unless the caller started the broker with a higher `--budget`.
 - One production read per request. A snippet the runner refuses before connecting doesn't count; rewrite it and never work around the runner.
 - 15 minutes per request. Running short, reply with what you have and say the rest in `limits`.
 
@@ -86,7 +86,7 @@ When told the run is over, answer `DONE`.
 `scripts/broker.sh` is the only way to talk to the broker:
 
 ```bash
-broker=$(bash ${GREYBEARD_ROOT}/workflows/knowledge-extraction/scripts/broker.sh start)
+broker=$(bash ${GREYBEARD_ROOT}/workflows/knowledge-extraction/scripts/broker.sh start [--budget N])
 bash ${GREYBEARD_ROOT}/workflows/knowledge-extraction/scripts/broker.sh ask "$broker" <request-file>
 bash ${GREYBEARD_ROOT}/workflows/knowledge-extraction/scripts/broker.sh stop "$broker"
 ```
@@ -99,6 +99,6 @@ Never read the broker's thread with `bb thread output` or `bb thread log`: that 
 | 3 | Broker unavailable or the request failed (Bedrock sign-in expired, for one) | Carry on without it; park broker questions as `needs-data` |
 | 4 | `<request> refused by phi-lint: <rules>` | Ask it to restate, under a follow-up request |
 | 5 | No reply in time | Park the question |
-| 6 | The 20 requests are used up | Park the rest |
+| 6 | The budget is used up | Park the rest |
 
 A snippet the broker saved is committed with the run's other files.
