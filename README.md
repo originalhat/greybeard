@@ -23,6 +23,7 @@ Greybeard turns each of those habits into a repeatable workflow, built from focu
 | [Improve](workflows/improve/) | Rounds of small, reviewed improvements to an existing codebase, guided by churn, past review findings, and production hotspots | `improve --rounds 5 --pr` |
 | [Campaign](workflows/campaign/) | Large refactors and migrations across many files and sessions, in reviewable batches | `campaign plan "convert JS to TypeScript" in my-repo` |
 | [Knowledge Extraction](workflows/knowledge-extraction/) | Turns code into living documentation of business rules, domain language, and open questions, which the other workflows then use | `extract knowledge from my-repo` |
+| [Ask](workflows/ask/) | Answers a question about how your apps work from the recorded knowledge, with a citation for every claim | `ask how does my-repo handle refunds` |
 | [Security Testing](workflows/security-testing/) | Whole-repo scan against 17 security lenses, ranked Critical to Low | `pen test my-repo` |
 | [Design Audit](workflows/design-audit/) | Inventories a frontend's visual tokens and patterns and writes a living design spec | `design audit my-repo` |
 | [On-Call](workflows/on-call/) | Triages on-call tickets and turns every resolution into a runbook and a PHI-free audit trail | `triage OPS-1477` |

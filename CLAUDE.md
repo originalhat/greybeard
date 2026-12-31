@@ -110,6 +110,7 @@ greybeard/
 │   │   ├── scripts/             # browser-run.sh: runs a browser script file in a bb browser-automation session
 │   │   ├── context/             # Per-app launch, logins, seed data, known quirks
 │   │   └── templates/           # Report and run record
+│   ├── ask/                     # Cited answers from the domain knowledge index, falling back to code at origin/main
 │   ├── knowledge-extraction/    # Business logic documentation pipeline
 │   │   ├── pipeline/            # 5-phase extraction process
 │   │   ├── scripts/             # domain-context.py: rules, open questions and terms for a set of files; knowledge.py: search over every rule, question, term and runbook through a generated index; question-queue.py: the open questions to try next and which were tried; broker.sh: start, ask and stop the Bedrock child that does PHI-bearing lookups (BROKER.md), printing only replies that pass phi-lint; domain-load.py: how much change each domain took per month, breadth and crowding, the saturation gauge for one change, and proposed limits from a calm period (tests in scripts/test/)
@@ -163,6 +164,7 @@ The leading word routes the request to a workflow. Match on it directly.
 | `validate --breadth [N]` | Validate — Breadth | `validate` (`--breadth`) | `validate OPS-1477 --breadth`, `validate OPS-1477 --breadth 4` |
 | `triage` | On-Call | `on-call` | `triage https://<your-org>.atlassian.net/browse/OPS-1477` |
 | `extract knowledge from` | Knowledge Extraction | `knowledge-extraction` | `extract knowledge from myapp`, `harvest knowledge from thr_abc123`, `answer questions for myapp` |
+| `ask` | Ask | `ask` | `ask how does myapp handle refunds`, `ask "…" in myapp --record`, `what do we know about …` |
 | `pen test` | Security Testing | `security-testing` | `pen test myapp` |
 | `design audit` | Design Audit | `design-audit` | `design audit myapp` |
 | `campaign` | Campaign | `campaign` | `campaign plan "…" in myapp` |
@@ -195,6 +197,9 @@ General-purpose QA, done the way a creative human tester would do it. Checks eac
 
 ### Knowledge Extraction
 Extracts business logic from code into structured documentation. `extract knowledge from <repo>` / `catch up knowledge for <repo>`. 5-phase pipeline → domain records, ubiquitous language, open questions. `harvest knowledge from <thread id>…` takes what a bb thread settled that the code can't show (answered open questions, reasons behind rules, corrections, terms) into those records and commits it; `tidy` runs it for every track. `answer questions for <repo> [--limit N]` works down the open questions unattended: it tries a batch (`scripts/question-queue.py` picks by priority and skips those tried lately or parked) against code, history, sibling repos, tickets, docs and observability, closes only what it can cite as `answered (agent, unreviewed)`, never closes a Critical, legal, compliance, security or finance question, and parks the rest in `questions-for-people.md` or as read-only production checks in `data-checks/`, which `--data-checks` runs where the team's console runner allows. Other workflows read the knowledge through `scripts/domain-context.py <repo> <files>`, which prints only the rules, open questions and terms for those files, flags rules whose anchored symbol is gone, and counts commits since extraction: the review `DOMAIN-KNOWLEDGE` lens, improve's slice scouting, implement's investigation (open questions it touches go in the closing list), and validate's change map (recorded rules become Never and Always oracles; watch-outs and open questions become charters). Details: `${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/AGENTS.md`.
+
+### Ask
+Answers a question about how the apps work from the recorded domain knowledge, searched through `knowledge-extraction/scripts/knowledge.py`. `ask <question> [in <repo>]`, "what do we know about…", "how does <app> handle…". Short answer first, every claim cited by ID and `path:line` with the rule's confidence, then the open questions that bear on it and whether cited files changed since extraction; when the records don't settle it, it reads the code at `origin/main` and says so. Read-only; `--record` adds an unanswered question to the repo's `open-questions.md` and commits it. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/ask/AGENTS.md`.
 
 ### Security Testing
 Scans entire repositories for security vulnerabilities against 17 focused lenses. `pen test <repo>` / `catch up security for <repo>`. Prioritized Critical/High/Medium/Low report; incremental catch-up via `.scan-state.json`. Details: `${CLAUDE_PLUGIN_ROOT}/workflows/security-testing/AGENTS.md`.
