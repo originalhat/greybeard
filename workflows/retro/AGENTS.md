@@ -7,9 +7,12 @@ A retrospective over recent bb threads. It reads what the agent did and looks fo
 ```
 retro/
 ├── AGENTS.md              # You are here
+├── KNOWLEDGE.md           # `retro knowledge`: the weekly hands-off retro over the knowledge flow
+├── scripts/knowledge-fence.py  # Its guardrails: what it may change, the gate, the weekly cap, before/after compare (tests in scripts/test/)
 ├── lenses/                # One file per thing phase 2 looks for; add a file to extend
 │   ├── AGENTS.md          # Lens shape and the table of general lenses
-│   └── {NAME}.md          # CORRECTIONS, STEERS, TOOL-FAILURES, WAITING, …
+│   ├── {NAME}.md          # CORRECTIONS, STEERS, TOOL-FAILURES, WAITING, …
+│   └── knowledge/         # Lenses read only by retro knowledge
 ├── pipeline/
 │   ├── 01-gather.md       # Window, thread list, exclusions
 │   ├── 02-summarize.md    # Per-thread summaries: header fields + one line per lens
@@ -23,6 +26,7 @@ retro/
     ├── SUGGESTION.md      # One suggestion: the card the user reads (header + short paragraph) and the details behind it
     ├── OPPORTUNITY.md     # One feedback-loop opportunity: the miss, the loop (signal, sensor, destination, cadence), first step
     ├── THREAD-SUMMARY.md  # What a summarizing subagent returns
+    ├── KNOWLEDGE-REPORT.md  # Report shape for retro knowledge
     └── STATE.md           # state.json schema and status vocabulary
 ```
 
@@ -57,7 +61,15 @@ Removing friction is not the same as getting better outcomes over time. The seco
 - **`retro walkthrough`**: phase 5 alone, over every `proposed` suggestion, in any thread. Use it to resume a parked run or to work through suggestions from several runs.
 - **`retro apply <ids>` / `retro reject <ids> [reason]`**: phase 5 for the named ids, no presentation.
 - **`retro rollback <ids> [reason]`**: undo applied suggestions with their recorded rollback step (`05-apply.md` § Rollback).
+- **`retro knowledge`** (weekly, hands off): a retro over the knowledge flow only, which applies its own small changes inside a scripted fence, judges them the next week and rolls back the worse ones. `--report-only` changes nothing. Its own file: `KNOWLEDGE.md`. Skip the five phases below and follow it.
 - **`retro status`**: read `state.json`, print open and handed-off suggestions with quadrant, effort, and ladder rung, open feedback-loop opportunities with size and design note, and the open lines in `BACKLOG.md`, plus accepted (auto and approved), rejected, deferred, and rolled-back counts. No changes.
+
+## Two retros
+
+`retro knowledge` owns the knowledge flow: `workflows/knowledge-extraction/`, `workflows/ask/`, `skills/ask/`, `KNOWLEDGE.md`, `lenses/knowledge/`, `templates/KNOWLEDGE-REPORT.md`, `$GREYBEARD_DATA/output/knowledge-extraction/` and `$GREYBEARD_DATA/overlays/knowledge-sources.md`. Two retros never edit the same files, so in every other mode:
+
+- A suggestion whose target is in the knowledge flow is never applied, by auto-apply, walkthrough or `retro apply`. Write it to `$RETRO_HOME/knowledge/queue/{id}.md` (its Details block), record it `status: queued`, and say so on its card.
+- Don't write anything else under `$RETRO_HOME/knowledge/`. Keep it out of this run's commit, apart from the queue files this run added.
 
 ## Execution
 

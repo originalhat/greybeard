@@ -70,8 +70,26 @@
 - `accepted`: applied (by auto-apply when `autoApplied` is true, otherwise on approval), or tracked in `BACKLOG.md` or by a ticket for large work (`ticket` holds the ticket id, or `"BACKLOG.md"`). `reason` says what was actually done and how it differed from the proposal.
 - `rejected`: the user said no. Keep their reason. **Never re-propose**; if the same pattern recurs, it goes in observations with a pointer to the rejected id.
 - `deferred`: the user was not sure. Re-present only when `lastEvidenceAt` moves.
+- `queued`: targets the knowledge flow, so it went to `knowledge/queue/` for `retro knowledge` to decide. Never re-proposed here.
 - `handed-off`: approved or auto-eligible, but the sandbox or classifier refused the write; the user has the commands. Phase 1 of each run runs `impact.verify` and flips it to `accepted` once it passes.
 - `rolled-back`: applied, then undone with `retro rollback`. Treated like `rejected` for auto-apply; re-proposed only with new evidence that addresses the rollback reason.
+
+## Knowledge mode
+
+`retro knowledge` keeps the same shape in `$RETRO_HOME/knowledge/state.json`. Its entries carry, beside the usual `id` (`K-YYYYMMDD-n`), `target`, `summary`, `evidenceThreadIds`, `commits`, `rollback` and `reason`:
+
+```json
+{ "id": "K-20261004-1", "mode": "knowledge", "self": false, "appliedOn": "2026-10-04", "status": "accepted",
+  "metric": "demotion-rate", "metricRepo": null, "judgement": "pending" }
+```
+
+`status` is `accepted` or `rolled-back`; `judgement` is `pending`, `better`, `same`, `worse` or `too-early`; data hygiene has `metric` and `judgement` `none`. The file also has `knowledgeLastRunAt` and `knowledgeRuns`:
+
+```json
+{ "date": "2026-10-04", "result": "changed", "lensesWithFindings": ["INDEX-MISSES"] }
+```
+
+`result` is `changed`, `no easy wins` or `skipped`. `scripts/knowledge-fence.py` reads `mode`, `appliedOn`, `self`, `status`, `judgement`, `commits` and `knowledgeRuns`.
 
 ## Rules
 

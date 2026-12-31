@@ -5,16 +5,15 @@ description: >-
   the last run, quantifies recurring friction (corrections, steers, retries,
   tool failures, time lost), and proposes improvements with their before and
   after impact, ranked on a value by confidence 2x2, each fixed at the most
-  deterministic rung: config and tooling first, skill mechanics next, prose
-  rules in CLAUDE.md or AGENTS.md last. A separate track proposes up to three
-  feedback loops per run: misses caught late or by the user, and the mechanism
-  that would catch the next one. High-confidence suggestions are applied
-  automatically, each with a one-step rollback, and reported; the rest wait for
-  approval. Use when the user says "retro", "/retro", "retrospective", "what
-  should we improve", "review recent threads", or when a scheduled automation
-  runs it, or "retro --ooo" / "I'm out of office" for an autonomous run. Verbs: retro (run), retro walkthrough (approve one at a time), retro
-  apply <ids>, retro reject <ids>, retro rollback <ids>, retro status. Needs
-  the bb CLI.
+  deterministic rung. A separate track proposes up to three feedback loops per
+  run. High-confidence suggestions are applied automatically, each with a
+  rollback; the rest wait for approval. Use when the user says "retro",
+  "/retro", "retrospective", "what should we improve", "review recent threads",
+  when a scheduled automation runs it, or "retro --ooo" / "I'm out of office"
+  for an autonomous run. Verbs: retro (run), retro walkthrough, retro apply
+  <ids>, retro reject <ids>, retro rollback <ids>, retro status, and "retro
+  knowledge" (the weekly hands-off retro over knowledge extraction, answer
+  runs, the broker, the index and ask). Needs the bb CLI.
 ---
 
 > Greybeard root: `${CLAUDE_PLUGIN_ROOT}`. Read `${GREYBEARD_ROOT}` in the workflow files as this path, and follow `${CLAUDE_PLUGIN_ROOT}/workflows/RUNTIME.md` for model tiers, subagents and tool names.
@@ -38,6 +37,12 @@ walkthrough opens with what changed while they were out. `retro walkthrough` res
 apply S-… [S-…]` and `retro reject S-… [reason]` act on ids directly; `retro rollback S-…` undoes
 an applied one. `retro
 status` prints open suggestions and acceptance counts.
+
+**Knowledge retro:** `retro knowledge [--report-only]` is a weekly, hands-off
+retro over the knowledge flow only. It applies its own small changes inside a
+scripted fence, judges them the next week and rolls back the worse ones. It
+follows `${CLAUDE_PLUGIN_ROOT}/workflows/retro/KNOWLEDGE.md` instead of the
+five phases, and keeps its files in `$RETRO_HOME/knowledge/`.
 
 **Run:** execute `${CLAUDE_PLUGIN_ROOT}/workflows/retro/AGENTS.md`.
 

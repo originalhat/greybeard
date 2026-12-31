@@ -12,6 +12,7 @@ A suggestion is auto-applied only when all of these hold; otherwise it goes to t
 - The change is local and has a one-step rollback: a path-scoped commit in a git repo, or, for a file outside git, a backup copy under `$RETRO_HOME/backups/{id}/` with a restore command.
 - It does nothing outward-facing: no push to any repo but `RETRO_HOME`, no PR, ticket, comment, or message to a person, nothing against staging or production, no credential rotation, no deleted data.
 - The proposed change carries no open choice for the user ("say if it should be narrower" means it is not ready to apply).
+- Its target is not in the knowledge flow (`../AGENTS.md`, Two retros). Those are queued for `retro knowledge`, here and in the walkthrough.
 - It does not revisit a `rejected` or `rolled-back` suggestion, and its target files have no uncommitted work from another thread.
 
 For each one:
