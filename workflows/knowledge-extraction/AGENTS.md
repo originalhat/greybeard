@@ -9,6 +9,8 @@ knowledge-extraction/
 ├── AGENTS.md                  ← You are here
 ├── HARVEST.md                 ← Domain knowledge from bb threads (run by tidy)
 ├── ANSWER.md                  ← Work down the open questions from code, history, tickets and observability
+├── BROKER.md                  ← The Bedrock child that does the lookups that may hold PHI
+├── scripts/broker.sh          ← Start, ask and stop the broker; a reply is printed only after phi-lint (tests in scripts/test/)
 ├── scripts/question-queue.py  ← The open questions to try next, and which were tried (tests in scripts/test/)
 ├── scripts/domain-context.py  ← The rules, open questions and terms for a set of files (tests in scripts/test/)
 ├── scripts/domain-load.py     ← How much change each domain took per month: breadth and crowding (tests in scripts/test/)

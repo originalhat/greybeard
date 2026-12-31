@@ -112,7 +112,7 @@ greybeard/
 │   │   └── templates/           # Report and run record
 │   ├── knowledge-extraction/    # Business logic documentation pipeline
 │   │   ├── pipeline/            # 5-phase extraction process
-│   │   ├── scripts/             # domain-context.py: rules, open questions and terms for a set of files; question-queue.py: the open questions to try next and which were tried; domain-load.py: how much change each domain took per month, breadth and crowding, the saturation gauge for one change, and proposed limits from a calm period (tests in scripts/test/)
+│   │   ├── scripts/             # domain-context.py: rules, open questions and terms for a set of files; question-queue.py: the open questions to try next and which were tried; broker.sh: start, ask and stop the Bedrock child that does PHI-bearing lookups (BROKER.md), printing only replies that pass phi-lint; domain-load.py: how much change each domain took per month, breadth and crowding, the saturation gauge for one change, and proposed limits from a calm period (tests in scripts/test/)
 │   │   └── templates/           # Output templates
 │   ├── security-testing/        # Security vulnerability scanning
 │   │   ├── pipeline/            # 3-phase scan process
