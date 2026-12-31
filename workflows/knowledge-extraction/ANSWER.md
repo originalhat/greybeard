@@ -99,7 +99,7 @@ The draft follows the snippet rules in `$GREYBEARD_DATA/overlays/consoles.md`: r
 |---------|------|-----------------|
 | `answered` | Citable evidence settles it, within the limits above | Status `answered (agent, unreviewed)`, the answer and its source, the domain record |
 | `moot` | The code or feature the question was about is gone | Status `wont-answer (moot: <what removed it>)` |
-| `partial` | Part of it is settled | Status `partially answered`, a dated note saying which part and what is left |
+| `partial` | Part of it is settled | Status `partially answered (agent, unreviewed)`, a dated note saying which part and what is left |
 | `needs-data` | It waits on a broker lookup that couldn't run | A dated note, and the request in `broker-queue/` |
 | `needs-person` | An intent question with no stated intent, or one the limits reserve for a person | The question rewritten as bounded options with the evidence, and a line in `questions-for-people.md` |
 | `no-change` | Nothing new was found | A dated line in **Evidence gathered** listing what was searched |
