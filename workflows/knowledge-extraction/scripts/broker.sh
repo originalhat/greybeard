@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The one way a run talks to its broker (BROKER.md): a child thread on Bedrock that does the lookups that may hold PHI.
+# The one way a run talks to its broker (BROKER.md): a child thread on the provider approved for PHI that does the lookups that may hold it.
+# That provider and model come from $GREYBEARD_DATA/overlays/broker.env (BROKER_PROVIDER=, BROKER_MODEL=).
 # Usage: broker.sh start [--title T] | ask <broker-id> <request-file> [--timeout 15m] | stop <broker-id>
 # A reply is printed only after it passes phi-lint. Nothing else the broker wrote is ever printed.
 # Exit: 0 ok, 2 usage, 3 broker unavailable, 4 refused by phi-lint, 5 timed out, 6 over budget.
@@ -77,6 +78,10 @@ await_reply() {
   done
 }
 
+overlay_value() {
+  sed -nE "s/^$1=([^[:space:]#]+).*$/\\1/p" "$DATA/overlays/broker.env" 2>/dev/null | tail -1
+}
+
 start() {
   local title="broker: knowledge lookups"
   while [ $# -gt 0 ]; do
@@ -98,11 +103,14 @@ You are the broker for this run. Read $ROOT/workflows/knowledge-extraction/BROKE
 This first turn takes no request. Read the brief and the overlay, then answer exactly READY.
 PROMPT
 
-  local spawned id limit status
+  local spawned id limit status provider model
+  provider="$(overlay_value BROKER_PROVIDER)"
+  model="$(overlay_value BROKER_MODEL)"
+  [ -n "$provider" ] || die 3 "broker unavailable: no provider approved for PHI is configured in $DATA/overlays/broker.env"
   spawned="$(bb thread spawn --project "$BB_PROJECT_ID" \
     --parent-thread "$BB_THREAD_ID" --lifecycle-owner-thread "$BB_THREAD_ID" \
     --parent-notifications off --environment "$BB_ENVIRONMENT_ID" \
-    --provider acp-claude-bedrock --model sonnet --permission-mode full \
+    --provider "$provider" ${model:+--model "$model"} --permission-mode full \
     --title "$title" --prompt-file "$work/prompt.md" --json 2>/dev/null)"
   id="$(pick 'd["id"]' <<< "$spawned")"
   [ -n "$id" ] || die 3 "broker unavailable: $(pick '" ".join(d["error"]["message"].split())' <<< "$spawned" || echo "spawn failed")"

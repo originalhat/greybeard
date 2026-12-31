@@ -15,6 +15,7 @@ setup() {
   export PATH="$WORK/bin:$PATH"
   mkdir -p "$TMPDIR" "$FAKE" "$WORK/bin" "$GREYBEARD_DATA/overlays"
   fake_bb > "$WORK/bin/bb"
+  printf 'BROKER_PROVIDER=phi-provider\nBROKER_MODEL=mid-model\n' > "$GREYBEARD_DATA/overlays/broker.env"
   cat > "$PHI_LINT" <<'LINT'
 #!/usr/bin/env bash
 file="${!#}"
@@ -141,12 +142,12 @@ it() {
   rm -rf "${WORK:-/nonexistent}"
 }
 
-starts_a_bedrock_child_of_this_run_and_prints_its_id() {
+starts_a_child_on_the_phi_approved_provider_and_prints_its_id() {
   broker start
   assert_exit 0
   [ "$(head -1 "$WORK/out")" = thr_broker ] || fail "expected the broker id first"
   assert_lines 1
-  assert_call "--provider acp-claude-bedrock --model sonnet --permission-mode full"
+  assert_call "--provider phi-provider --model mid-model --permission-mode full"
   assert_call "--parent-thread thr_run --lifecycle-owner-thread thr_run"
   assert_call "--project proj_1"
   assert_call "--environment env_1"
@@ -161,6 +162,15 @@ briefs_the_broker_from_the_public_brief_and_the_private_overlay() {
   broker start
   grep -q 'workflows/knowledge-extraction/BROKER.md' "$FAKE/prompt" || fail "prompt does not name the brief"
   grep -qF "$GREYBEARD_DATA/overlays/knowledge-sources.md" "$FAKE/prompt" || fail "prompt does not name the overlay"
+}
+
+refuses_to_start_without_a_phi_approved_provider() {
+  rm "$GREYBEARD_DATA/overlays/broker.env"
+  broker start
+  assert_exit 3
+  assert_lines 1
+  assert_out_contains "no provider approved for PHI"
+  [ ! -e "$FAKE/calls" ] || ! grep -q "thread spawn" "$FAKE/calls" || fail "spawned without a provider"
 }
 
 reports_bedrock_unavailable_in_one_line() {
@@ -315,7 +325,8 @@ tells_the_broker_the_run_is_over_without_archiving_it() {
   true
 }
 
-it "starts a Bedrock child of this run and prints its id" starts_a_bedrock_child_of_this_run_and_prints_its_id
+it "starts a child on the PHI-approved provider and prints its id" starts_a_child_on_the_phi_approved_provider_and_prints_its_id
+it "refuses to start without a PHI-approved provider" refuses_to_start_without_a_phi_approved_provider
 it "never lets the broker wake the run with an unlinted reply" never_lets_the_broker_wake_the_run_with_an_unlinted_reply
 it "briefs the broker from the public brief and the private overlay" briefs_the_broker_from_the_public_brief_and_the_private_overlay
 it "reports Bedrock unavailable in one line" reports_bedrock_unavailable_in_one_line
