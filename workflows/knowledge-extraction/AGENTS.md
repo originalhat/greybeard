@@ -8,6 +8,7 @@ A multi-agent pipeline for extracting business logic from code into a living kno
 knowledge-extraction/
 ├── AGENTS.md                  ← You are here
 ├── HARVEST.md                 ← Domain knowledge from bb threads (run by tidy)
+├── runs/                      ← The prompt each scheduled run follows (nightly answer run, weekly catch-up)
 ├── ANSWER.md                  ← Work down the open questions from code, history, tickets, production and observability
 ├── BROKER.md                  ← The Bedrock child that does the lookups that may hold PHI
 ├── scripts/broker.sh          ← Start, ask and stop the broker; a reply is printed only after phi-lint (tests in scripts/test/)
