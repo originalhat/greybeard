@@ -27,6 +27,10 @@ LINES_ONLY_RE = re.compile(r"^:L?\d")
 SYMBOL_RE = re.compile(r"^(?:[A-Z][\w]*(?:::[A-Z][\w]*)*[#.])?[A-Za-z_][\w]*[?!=]?$")
 BACKTICK_RE = re.compile(r"`([^`]+)`")
 SECTION_RE = re.compile(r"^\*\*[^*]+:\*\*")
+RULE_RE = re.compile(r"^### Rule:\s*(.+?)\s*$")
+QUESTION_RE = re.compile(r"^#{2,4} (?:Open Question: )?\[?(Q-[\w-]+)\]?:\s*(.+?)\s*$")
+TERM_RE = re.compile(r"^### (.+?)\s*$")
+CLOSED_RE = re.compile(r"answered|resolved|wont|moot")
 
 
 def normalize(path):
@@ -64,21 +68,38 @@ def matches(record_path, file):
     return file == record_path or file.endswith("/" + record_path)
 
 
-def heading_level(line):
-    m = re.match(r"^(#{1,6}) ", line)
-    return len(m.group(1)) if m else 0
-
-
-def blocks(text, header_re):
-    """Yield (header match, block lines) for each heading matching header_re, up to the next heading at its level or above."""
-    lines = text.splitlines()
+def heading_levels(lines):
+    """The heading level of each line, 0 for text. A # inside a closed code fence is text."""
+    levels, fenced, opened = [], False, 0
     for i, line in enumerate(lines):
-        m = header_re.match(line)
+        if line.lstrip().startswith("```"):
+            fenced, opened = not fenced, i
+        m = None if fenced else re.match(r"^(#{1,6}) ", line)
+        levels.append(len(m.group(1)) if m else 0)
+    if fenced:
+        levels[opened + 1:] = heading_levels(lines[opened + 1:])
+    return levels
+
+
+def numbered_blocks(text, header_re):
+    """Yield (line number, header match, block lines) for each heading matching header_re, up to the next heading at its level or above."""
+    lines = text.splitlines()
+    levels = heading_levels(lines)
+    for i, line in enumerate(lines):
+        m = header_re.match(line) if levels[i] else None
         if not m:
             continue
-        level = heading_level(line)
-        end = next((j for j in range(i + 1, len(lines)) if 0 < heading_level(lines[j]) <= level), len(lines))
-        yield m, lines[i + 1:end]
+        end = next((j for j in range(i + 1, len(lines)) if 0 < levels[j] <= levels[i]), len(lines))
+        yield i + 1, m, lines[i + 1:end]
+
+
+def field(lines, *labels):
+    for label in labels:
+        for l in lines:
+            m = re.search(rf"\*\*{label}:\*\*\s*([^·]*)", l)
+            if m:
+                return m.group(1).replace("*", "").replace("`", "").split(" — ")[0].strip()
+    return ""
 
 
 def first_backtick(lines, label):
@@ -91,6 +112,7 @@ def first_backtick(lines, label):
 
 
 def trim(lines):
+    lines = list(lines)
     while lines and lines[-1].strip() in ("", "---"):
         lines.pop()
     while lines and not lines[0].strip():
@@ -111,7 +133,7 @@ def without_evidence(lines):
 def parse_rules(kb):
     rules = []
     for record in sorted((kb / "domains").glob("*.md")):
-        for m, body in blocks(record.read_text(), re.compile(r"^### Rule:\s*(.+?)\s*$")):
+        for line, m, body in numbered_blocks(record.read_text(), RULE_RE):
             paths, symbols = [], []
             for l in body:
                 if l.startswith("**Location:**"):
@@ -121,22 +143,40 @@ def parse_rules(kb):
             rules.append({
                 "name": m.group(1),
                 "record": record.name,
+                "line": line,
                 "confidence": first_backtick(body, "Confidence"),
                 "paths": paths,
                 "symbols": symbols,
                 "body": without_evidence(body),
+                "full": trim(body),
             })
     return rules
 
 
-def parse_questions(kb):
+def answered_section_lines(text):
+    """The line numbers that sit under an "Answered Questions" heading."""
+    lines = text.splitlines()
+    inside, numbers = False, set()
+    for number, (line, level) in enumerate(zip(lines, heading_levels(lines)), 1):
+        if level in (1, 2):
+            inside = "answered questions" in line.lower()
+        if inside:
+            numbers.add(number)
+    return numbers
+
+
+def parse_questions(kb, include_closed=False):
     path = kb / "open-questions.md"
     if not path.exists():
         return []
+    text = path.read_text()
+    answered = answered_section_lines(text)
     questions = []
-    for m, body in blocks(path.read_text(), re.compile(r"^#{3,4} (Q-[\w-]+):\s*(.+?)\s*$")):
-        status = first_backtick(body, "Status")
-        if re.match(r"(answered|wont)", status.lower()):
+    for line, m, body in numbered_blocks(text, QUESTION_RE):
+        status = field(body, "Status")
+        if not status and line in answered:
+            status = "answered"
+        if not include_closed and CLOSED_RE.match(status.lower()):
             continue
         paths = []
         for l in body:
@@ -144,15 +184,19 @@ def parse_questions(kb):
                 paths += location_refs(l)[0]
         if not paths:
             for l in body:
-                if not l.startswith("**Evidence"):
+                if not l.startswith("**Evid"):
                     paths += location_refs(l)[0]
         questions.append({
             "id": m.group(1),
             "title": m.group(2),
-            "priority": first_backtick(body, "Priority"),
+            "line": line,
+            "priority": field(body, "Priority"),
             "status": status,
+            "domain": field(body, "Domain"),
+            "audience": field(body, "Audience"),
             "paths": paths,
             "question": question_text(body),
+            "full": trim(body),
         })
     return questions
 
@@ -186,7 +230,7 @@ def parse_terms(kb):
     if not path.exists():
         return []
     terms = []
-    for m, body in blocks(path.read_text(), re.compile(r"^### (.+?)\s*$")):
+    for line, m, body in numbered_blocks(path.read_text(), TERM_RE):
         definition, paths, in_used = "", [], False
         for i, l in enumerate(body):
             if l.startswith("**Definition:**"):
@@ -198,7 +242,13 @@ def parse_terms(kb):
                 continue
             if in_used:
                 paths += [normalize(t) for t in BACKTICK_RE.findall(l) if PATH_RE.match(t)]
-        terms.append({"name": m.group(1), "definition": definition, "paths": [p.split(":")[0] for p in paths]})
+        terms.append({
+            "name": m.group(1),
+            "line": line,
+            "definition": definition,
+            "paths": [p.split(":")[0] for p in paths],
+            "full": trim(body),
+        })
     return terms
 
 
@@ -225,6 +275,43 @@ def symbol_line(source, name):
     return None
 
 
+def extraction_state(kb):
+    path = kb / ".extraction-state.json"
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def has_ref(checkout, ref):
+    return git(checkout, "rev-parse", "--verify", "--quiet", ref) is not None
+
+
+def changed_since(checkout, sha, ref, files):
+    changed = []
+    for f in files:
+        log = git(checkout, "log", "--oneline", f"{sha}..{ref}", "--", f)
+        count = len(log.splitlines()) if log else 0
+        if count:
+            changed.append(f"- {f}: {count} commit{'s' if count != 1 else ''} on {ref} since extraction")
+    return changed
+
+
+def symbol_notes(symbols, files, checkout, ref):
+    """Where each anchored symbol is on ref now, or that it's gone."""
+    notes = []
+    for anchor, symbol in symbols:
+        targets = [anchor] if "/" in anchor and "*" not in anchor else [f for f in files if matches(anchor, f)]
+        for target in targets:
+            source = git(checkout, "show", f"{ref}:{target}")
+            if source is None:
+                notes.append(f"Stale? {target} is not on {ref}.")
+                continue
+            line = symbol_line(source, symbol)
+            if line:
+                notes.append(f"Symbol: `{symbol}` at {target}:{line} on {ref}")
+            else:
+                notes.append(f"Stale? `{symbol}` is not in {target} on {ref}.")
+    return notes
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("repo")
@@ -244,13 +331,10 @@ def main():
     questions = [q for q in parse_questions(kb) if any(matches(p, f) for p in q["paths"] for f in files)]
     terms = [t for t in parse_terms(kb) if any(matches(p, f) for p in t["paths"] for f in files)]
 
-    state = {}
-    state_path = kb / ".extraction-state.json"
-    if state_path.exists():
-        state = json.loads(state_path.read_text())
+    state = extraction_state(kb)
     sha = state.get("last_extracted_sha", "")
     checkout = Path(args.sources) if args.sources else data / "sources" / args.repo
-    has_checkout = git(checkout, "rev-parse", "--verify", "--quiet", args.ref) is not None
+    has_checkout = has_ref(checkout, args.ref)
 
     print(f"# Domain context: {args.repo}")
     print(f"Extracted at {sha[:10] or 'unknown'} on {state.get('last_extracted_at', 'unknown')[:10]}.")
@@ -258,12 +342,7 @@ def main():
         print(f"No {args.ref} in {checkout}; commits since extraction and symbols not checked.")
 
     if has_checkout and sha:
-        changed = []
-        for f in files:
-            log = git(checkout, "log", "--oneline", f"{sha}..{args.ref}", "--", f)
-            count = len(log.splitlines()) if log else 0
-            if count:
-                changed.append(f"- {f}: {count} commit{'s' if count != 1 else ''} on {args.ref} since extraction")
+        changed = changed_since(checkout, sha, args.ref, files)
         if changed:
             print("\n## Changed since extraction\n")
             print("\n".join(changed))
@@ -277,20 +356,9 @@ def main():
         for r in rules:
             print(f"\n### Rule: {r['name']} ({r['record']}, {r['confidence'] or 'unrated'})\n")
             print("\n".join(r["body"]))
-            if not has_checkout:
-                continue
-            for anchor, symbol in r["symbols"]:
-                targets = [anchor] if "/" in anchor and "*" not in anchor else [f for f in files if matches(anchor, f)]
-                for target in targets:
-                    source = git(checkout, "show", f"{args.ref}:{target}")
-                    if source is None:
-                        print(f"\nStale? {target} is not on {args.ref}.")
-                        continue
-                    line = symbol_line(source, symbol)
-                    if line:
-                        print(f"\nSymbol: `{symbol}` at {target}:{line} on {args.ref}")
-                    else:
-                        print(f"\nStale? `{symbol}` is not in {target} on {args.ref}.")
+            if has_checkout:
+                for note in symbol_notes(r["symbols"], files, checkout, args.ref):
+                    print(f"\n{note}")
 
     if questions:
         print("\n## Open questions")
