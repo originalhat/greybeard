@@ -4,6 +4,8 @@ A code catch-up reads what the code does. It can't read why. The why is often sa
 
 `tidy` runs it for the track it is tidying. It also runs on its own: `harvest knowledge from <thread id>…` (or `--self` for this thread), optionally `--dry-run`.
 
+A closed on-call ticket is harvested by `harvest knowledge from ticket <key or URL>`, which follows `TICKET-HARVEST.md`.
+
 ## PHI first
 
 Everything harvested lands in `$GREYBEARD_DATA`, which stays PHI-free, and the threads richest in domain knowledge are often the Bedrock ones started for PHI work. So before any fact is taken, strip it to the rule and drop the case it came from. A candidate never carries:

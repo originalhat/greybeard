@@ -11,6 +11,8 @@ description: >-
   "harvest this thread"): takes what a bb thread settled that the code can't
   show (answered open questions, reasons behind rules, corrections, terms)
   into the domain records and commits it; `tidy` runs this for each track.
+  Also "harvest knowledge from ticket <key or URL>": the same from a closed
+  on-call ticket and the changes it led to (PHI-approved provider only).
   Also "answer questions for <repo>" ("burn down the open questions", "work
   the question backlog"): tries a few open questions against code, history,
   trackers, production data and observability, writes back what it can cite,
@@ -24,9 +26,9 @@ description: >-
 Multi-phase pipeline that turns a codebase into a structured, living knowledge
 base of business rules.
 
-**Trigger:** `extract knowledge from <repo-name>` / `catch up knowledge for <repo-name>` / `harvest knowledge from <thread id>… [--dry-run]` (or `--self`) / `answer questions for <repo-name>… [--limit N] [--dry-run] [--source-added <name>] [--scorecard]`.
+**Trigger:** `extract knowledge from <repo-name>` / `catch up knowledge for <repo-name>` / `harvest knowledge from <thread id>… [--dry-run]` (or `--self`) / `harvest knowledge from ticket <key or URL> [--unattended]` / `answer questions for <repo-name>… [--limit N] [--dry-run] [--source-added <name>] [--scorecard]`.
 
-A harvest runs `${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/HARVEST.md`, not the pipeline. An answer run runs `${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/ANSWER.md`.
+A harvest runs `${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/HARVEST.md`, not the pipeline; a harvest from a ticket runs `${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/TICKET-HARVEST.md`. An answer run runs `${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/ANSWER.md`.
 
 **Run:** execute `${CLAUDE_PLUGIN_ROOT}/workflows/knowledge-extraction/AGENTS.md`.
 

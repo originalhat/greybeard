@@ -8,12 +8,14 @@ A multi-agent pipeline for extracting business logic from code into a living kno
 knowledge-extraction/
 ├── AGENTS.md                  ← You are here
 ├── HARVEST.md                 ← Domain knowledge from bb threads (run by tidy)
+├── TICKET-HARVEST.md          ← Domain knowledge from a closed on-call ticket and its related changes
 ├── runs/                      ← The prompt each scheduled run follows (nightly answer run, weekly catch-up)
 ├── ANSWER.md                  ← Work down the open questions from code, history, tickets, production and observability
 ├── BROKER.md                  ← The Bedrock child that does the lookups that may hold PHI
 ├── scripts/broker.sh          ← Start, ask and stop the broker; a reply is printed only after phi-lint (tests in scripts/test/)
 ├── scripts/question-queue.py  ← The open questions to try next, which were tried, the broker queue, the kill switch and scorecard (tests in scripts/test/)
 ├── scripts/knowledge.py       ← Search all of it through a generated index: search, get, file, term, questions; quality scores (tests in scripts/test/)
+├── scripts/ticket-harvest.py  ← The ticket harvest's provider gate and state (tests in scripts/test/)
 ├── scripts/domain-context.py  ← The rules, open questions and terms for a set of files (tests in scripts/test/)
 ├── scripts/domain-load.py     ← How much change each domain took per month: breadth and crowding (tests in scripts/test/)
 ├── pipeline/
@@ -28,10 +30,10 @@ knowledge-extraction/
     └── ubiquitous-language.md ← Template for domain vocabulary
 ```
 
-Output lives at `$GREYBEARD_DATA/output/knowledge-extraction/{repo}/`:
+Output lives at `$GREYBEARD_DATA/output/knowledge-extraction/{repo}/` (beside the repos, `ticket-harvests.json` lists every ticket harvested):
 ```
 {repo}/
-├── .extraction-state.json  ← Last extracted SHA for incremental updates, and harvested threads
+├── .extraction-state.json  ← Last extracted SHA for incremental updates, and harvested threads and tickets
 ├── question-attempts.json  ← Which open questions an answer run tried, and how each ended
 ├── questions-for-people.md ← Open questions only a person can settle, by audience (written by answer runs)
 ├── broker-queue/           ← Broker requests waiting for a sign-in; sent ones in done/
@@ -135,6 +137,7 @@ Cross-repo insights should be noted in:
 - SME answers should be added directly to domain records
 - Tag each domain record with the last date it was reviewed
 - When a thread settles something the code can't show (an answer, the reason for a rule, a correction, a term), harvest it: `harvest knowledge from <thread id>…`, run by `tidy` for every track it cleans up. See `HARVEST.md`
+- When an on-call ticket closes, harvest what it and its changes settled: `harvest knowledge from ticket <key or URL> [--unattended]`, on the PHI-approved provider only. See `TICKET-HARVEST.md`
 - Work down the open questions without waiting for a person: `answer questions for <repo>`, built to run on a schedule. It works a few questions in series, sends lookups that may hold PHI through the broker (queueing them while Bedrock is signed out), closes only what it can cite, marks its answers `answered (agent, unreviewed)`, parks the rest by who or what can settle them, and pauses itself when its checks fail. See `ANSWER.md`
 
 ### Using the knowledge: `domain-context.py`
@@ -235,7 +238,7 @@ This will:
 2. Diff from that SHA to current `origin/main`
 3. Analyze only the changed files
 4. Update affected domain records. Write each rule's `Location` with its symbol anchor (`templates/domain-record.md`), and add anchors to the rules you touch that lack one
-5. Update the state file with the new SHA. Keep `thread_harvests` as it is; harvest owns it
+5. Update the state file with the new SHA. Keep `thread_harvests` and `ticket_harvests` as they are; harvest owns them
 6. Commit and push the files this catch-up wrote, by path: `bash ${GREYBEARD_ROOT}/scripts/commit-data.sh "knowledge-extraction: catch up <repo> (<old sha>..<new sha>)" <paths>`. Other workflows may have uncommitted output there, so never `git add -A`
 
 **Manual diff command:**
