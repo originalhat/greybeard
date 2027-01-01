@@ -196,6 +196,8 @@ Edit each question in the file's existing format:
 
 Then the domain record, when the answer changes it: the rule's **Why**, a correction, or confidence raised per `AGENTS.md` (Confidence Levels) with the cited source. Add a change-log row: `<date> | Answer run (no code catch-up): <what changed, one line> | <Q-id>`.
 
+For every `answered`, `moot` and `partial` verdict, whether or not a rule changed, update each domain record that names the question (grep the repo's `domains/` for its ID): its **Open questions:** header and any list of open questions in it. Mark the question answered, moot or partial, and lower the unresolved count for the first two.
+
 For `needs-person`, regenerate `questions-for-people.md` in the repo's knowledge base from `question-queue.py list <repo> --outcome needs-person` plus this run's. Group by audience. One entry per question: its ID and title, the bounded options, and the one-line evidence. It is the list a person works through when they are back, so it holds only what is still open.
 
 With `--dry-run`, print the checked verdicts and write nothing, then stop the broker. Snippets it saved are still written; name them in the report.
