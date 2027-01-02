@@ -419,6 +419,68 @@ takes_at_most_one_question_only_a_person_may_close() {
   assert_out_contains "Q-LGL-002"
 }
 
+with_defects() {
+  python3 - "$KB/open-questions.md" <<'EOF'
+import sys
+path = sys.argv[1]
+text = open(path).read()
+notes = {
+    "**Audience:** Engineering\n": "\n- **Likely defect (agent, 2027-01-02, critical, confirmed in production):** members on ended plans still see their card.\n",
+    "Should paper stop for dependents?\n": "\n**Likely defect (agent, 2026-12-31, low):** a retired report keeps alerting.\n",
+    "**Status:** `answered`\n": "\n> - **Likely defect (agent, 2026-12-30, high):** refunds post twice for a cancelled plan.\n",
+    "Is the welcome drip meant to skip trial accounts?\n": "- **Likely defect (agent, 2026-12-29, low reach):** the drip skips nobody.\n",
+}
+for anchor, note in notes.items():
+    text = text.replace(anchor, anchor + note, 1)
+open(path, "w").write(text)
+EOF
+  mkdir -p "$GREYBEARD_DATA/output/knowledge-extraction/web"
+  printf '## Web\n\n### Q-WEB-002: Footer\n\n**Priority:** `Low`\n**Status:** `open`\n\n**Likely defect (agent, 2027-01-01, medium):** the footer links to a dead page.\n\n```\n**Likely defect (agent, <date>, <severity>):** example in a fence\n```\n' \
+    > "$GREYBEARD_DATA/output/knowledge-extraction/web/open-questions.md"
+}
+
+lists_likely_defects_most_severe_first_across_repos() {
+  with_defects
+  queue defects
+  assert_out_contains "# 5 likely defects (critical 1, high 1, medium 1, low 1, unrated 1)"
+  assert_ids "Q-CLMS-003 Q-CLMS-002 Q-WEB-002 Q-CLMS-001 Q-017"
+  assert_out_contains "$(printf 'Q-CLMS-003\tcritical\t2027-01-02\tapp\topen\tconfirmed in production\tmembers on ended plans still see their card.')"
+  assert_out_lacks "example in a fence"
+  assert_out_contains "exit 0"
+}
+
+keeps_a_defect_whose_question_was_answered() {
+  with_defects
+  queue defects app
+  assert_out_contains "$(printf 'Q-CLMS-002\thigh\t2026-12-30\tapp\tanswered')"
+}
+
+shows_an_untagged_defect_as_unrated() {
+  with_defects
+  queue defects app
+  assert_out_contains "$(printf 'Q-017\tunrated\t2026-12-29\tapp\topen\tlow reach\tthe drip skips nobody.')"
+}
+
+lists_only_defects_at_or_above_a_severity() {
+  with_defects
+  queue defects --min high
+  assert_ids "Q-CLMS-003 Q-CLMS-002 Q-017"
+}
+
+lists_only_defects_noted_since_a_date() {
+  with_defects
+  queue defects --since 2027-01-01 --min critical
+  assert_ids "Q-CLMS-003"
+  queue defects --since 2027-01-03 --min critical
+  assert_out_contains "# 0 likely defects"
+}
+
+counts_defects_in_the_scorecard() {
+  with_defects
+  queue status --scorecard --today 2027-01-02
+  assert_out_contains "likely defects: 5 (critical 1, high 1, medium 1, low 1, unrated 1)"
+}
+
 it "lists open questions, highest priority first" lists_open_questions_highest_priority_first
 it "takes at most one question only a person may close" takes_at_most_one_question_only_a_person_may_close
 it "shows what the researcher needs to find each one" shows_what_the_researcher_needs_to_find_each_one
@@ -452,6 +514,13 @@ it "pauses every run after too many demotions" pauses_every_run_after_too_many_d
 it "refuses more demotions than verdicts" refuses_more_demotions_than_verdicts
 it "prints the scorecard" prints_the_scorecard
 it "says when the scorecard has no runs to rate" says_when_the_scorecard_has_no_runs_to_rate
+
+it "lists likely defects, most severe first, across repos" lists_likely_defects_most_severe_first_across_repos
+it "keeps a defect whose question was answered" keeps_a_defect_whose_question_was_answered
+it "shows an untagged defect as unrated" shows_an_untagged_defect_as_unrated
+it "lists only defects at or above a severity" lists_only_defects_at_or_above_a_severity
+it "lists only defects noted since a date" lists_only_defects_noted_since_a_date
+it "counts defects in the scorecard" counts_defects_in_the_scorecard
 
 echo "$passed passed, $failed failed"
 [ "$failed" -eq 0 ]

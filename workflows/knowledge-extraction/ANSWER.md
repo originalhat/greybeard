@@ -24,8 +24,21 @@ Three limits on what an agent may close:
 
 - An agent's answer is written as `answered (agent, unreviewed)`, never as an SME answer. A person's review turns it into `answered`.
 - A question rated `Critical`, or whose audience is legal, compliance, security or finance, is never closed by the agent, whatever it found. Attach the evidence and park it `needs-person`: accepting that risk is a person's call.
-- A likely defect is not filed anywhere. Note it in the question (`**Likely defect (agent, <date>):** …`) and list it in the report.
+- A likely defect is not filed anywhere. Note it in the question (`**Likely defect (agent, <date>, <severity>[, confirmed in code | confirmed in production]):** …`), list it in the report, and alert for a `critical` one (step 8).
 <!-- /fence -->
+
+## Defect severity
+
+Rate a likely defect by what it does to people, not by the question's priority:
+
+| Severity | When |
+|---|---|
+| `critical` | Happening now, and someone can be hurt: a member's safety, health information reaching someone who shouldn't see it, a legal or consent duty broken for members, or members' money |
+| `high` | Happening now, and members or staff get wrong information or miss a service, beyond a handful of people. Also a critical kind of harm that isn't shown to be happening now |
+| `medium` | Happening now, to a handful of people or with a workaround. Also latent, with a known trigger (a date, a pending merge, a routine failure) that would reach many |
+| `low` | Latent with no known trigger, cosmetic, or noise only the team sees |
+
+"Happening now" needs a citation: a production read (`confirmed in production`), or code at `origin/main` on a path that runs in production (`confirmed in code`). Without one, a critical kind of harm is `high`, and the broker request that would confirm it goes to the queue.
 
 ## Sources, in order
 
@@ -169,7 +182,7 @@ For each, hold these notes (a helper, if used, gets the question as written, **W
   searched: <what came back empty>
   record: <domain record file + rule the answer changes, and how; or "none">
   options: <for needs-person: the two or three bounded options, and who decides>
-  defect: <one line, if the evidence shows a likely defect; else omit>
+  defect: <critical | high | medium | low> · <confirmed in code | confirmed in production | unconfirmed> · <one line>; omit when there is none
 ```
 
 <!-- fence: frozen -->
@@ -181,6 +194,7 @@ Every `answered`, `moot` and `partial` verdict is checked before it is written:
 - For a broker fact, read the snippet it saved and confirm it measures what the fact claims. Ticket facts can't be re-read here: ask the broker a follow-up when one carries the answer alone.
 - An intent question answered from code behavior alone becomes `needs-person`, with the behavior kept as evidence.
 - Apply the three limits in **What counts as an answer**.
+- Rate each defect against **Defect severity**. A `critical` without its "happening now" citation becomes `high`.
 - Check every block against **PHI**.
 
 Count the verdicts, and how many of them this step demoted.
@@ -232,7 +246,14 @@ In this order:
    ```
 
 5. Commit (below).
-6. `broker.sh stop <broker>`.
+6. Alert for every critical defect this run noted. `question-queue.py defects --since <run date> --min critical` lists them; for each, send one notification, with no PHI in it:
+
+   ```bash
+   bb push-notifications send --title "Critical defect: <repo> <Q-id>" --body "<the defect in one line>" --thread "$BB_THREAD_ID"
+   ```
+
+   This goes to the person's own devices, not a tracker or chat.
+7. `broker.sh stop <broker>`.
 <!-- /fence -->
 
 ### 9. Commit
@@ -282,9 +303,10 @@ The digest is of the question's text when it was recorded. A catch-up or harvest
 ```
 Answer run: <repo> · <n> tried · <n> answered · <n> moot · <n> partial · <n> needs data · <n> needs a person · <n> no change · commit <sha>
 Broker: <signed in | signed out> · <n> drained · <n> still queued · <n> refused
+Critical defects: <repo> Q-… <one line each, or "None">
 Backlog: <question-queue.py status output>
 Answered: Q-… <one line each, with the source>
-Likely defects: Q-… <one line each, or "None">
+Likely defects: Q-… <severity> · <one line each, most severe first, or "None">
 Demoted in check: Q-… <what the citation didn't support, or "None">
 Paused: <reason, or "No">
 ```

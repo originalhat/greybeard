@@ -13,7 +13,7 @@ knowledge-extraction/
 ├── ANSWER.md                  ← Work down the open questions from code, history, tickets, production and observability
 ├── BROKER.md                  ← The Bedrock child that does the lookups that may hold PHI
 ├── scripts/broker.sh          ← Start, ask and stop the broker; a reply is printed only after phi-lint (tests in scripts/test/)
-├── scripts/question-queue.py  ← The open questions to try next, which were tried, the broker queue, the kill switch and scorecard (tests in scripts/test/)
+├── scripts/question-queue.py  ← The open questions to try next, which were tried, the broker queue, likely defects by severity, the kill switch and scorecard (tests in scripts/test/)
 ├── scripts/knowledge.py       ← Search all of it through a generated index: search, get, file, term, questions; quality scores (tests in scripts/test/)
 ├── scripts/ticket-harvest.py  ← The ticket harvest's provider gate and state (tests in scripts/test/)
 ├── scripts/domain-context.py  ← The rules, open questions and terms for a set of files (tests in scripts/test/)

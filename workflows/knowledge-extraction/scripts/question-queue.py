@@ -10,6 +10,7 @@ Usage:
   question-queue.py finish --verdicts N --demoted M [--refusals R] [--broker on|off]
   question-queue.py pause <repo|all> "<reason>"
   question-queue.py paused [<repo>]
+  question-queue.py defects [<repo>] [--min critical|high|medium|low] [--since YYYY-MM-DD]
 
 Reads $GREYBEARD_DATA/output/knowledge-extraction/<repo>/open-questions.md and keeps
 attempts in question-attempts.json beside it. A question tried within the cooldown is
@@ -18,7 +19,8 @@ soon as its text changes.
 
 queued lists the requests waiting for the broker, oldest first. finish logs a run in
 answer-runs.json and pauses all answer runs when too many of its verdicts were demoted.
-paused exits 1 while a pause file exists. Stdlib only.
+paused exits 1 while a pause file exists. defects lists every **Likely defect** note,
+most severe first; one with no severity shows as unrated and passes any --min. Stdlib only.
 """
 import argparse
 import hashlib
@@ -38,6 +40,8 @@ PARKED = {"needs-data", "needs-person"}
 PAUSE_FILE = ".answer-paused"
 DEMOTION_LIMIT_PERCENT = 30
 SCORECARD_DAYS = 14
+SEVERITIES = ["critical", "high", "medium", "low"]
+DEFECT_RE = re.compile(r"\*\*Likely defect \(([^)]*)\):\*\*\s*(.*)")
 
 
 def load_domain_context():
@@ -217,6 +221,52 @@ def cmd_record(args, questions, attempts, kb):
     print(f"recorded {question['id']}: {args.outcome}")
 
 
+def parse_defects(repo):
+    defects = []
+    for q in records.parse_questions(knowledge_base(repo), include_closed=True):
+        in_fence = False
+        for line in q["full"]:
+            if line.lstrip().startswith("```"):
+                in_fence = not in_fence
+            m = None if in_fence else DEFECT_RE.search(line)
+            if not m:
+                continue
+            tags = [tag.strip() for tag in m.group(1).split(",")]
+            noted = next((tag for tag in tags if re.fullmatch(r"\d{4}-\d{2}-\d{2}", tag)), "")
+            severity = next((tag.lower() for tag in tags if tag.lower() in SEVERITIES), "unrated")
+            notes = [tag for tag in tags if tag not in ("agent", noted) and tag.lower() != severity]
+            defects.append({
+                "id": q["id"], "severity": severity, "noted": noted, "repo": repo,
+                "status": field("\n".join(q["full"]), "Status").lower() or "-",
+                "notes": ", ".join(notes) or "-", "text": m.group(2).strip(),
+            })
+    return defects
+
+
+def severity_rank(defect):
+    return SEVERITIES.index(defect["severity"]) if defect["severity"] in SEVERITIES else len(SEVERITIES)
+
+
+def severity_counts(defects):
+    counts = Counter(d["severity"] for d in defects)
+    return ", ".join(f"{s} {counts[s]}" for s in SEVERITIES + ["unrated"] if counts[s])
+
+
+def cmd_defects(args):
+    defects = [d for repo in ([args.repo] if args.repo else all_repos()) for d in parse_defects(repo)]
+    if args.min:
+        defects = [d for d in defects if severity_rank(d) <= SEVERITIES.index(args.min) or d["severity"] == "unrated"]
+    if args.since:
+        defects = [d for d in defects if d["noted"] >= args.since.isoformat()]
+    defects.sort(key=lambda d: (d["repo"], d["id"]))
+    defects.sort(key=lambda d: d["noted"], reverse=True)
+    defects.sort(key=severity_rank)
+    counts = severity_counts(defects)
+    print(f"# {len(defects)} likely defects" + (f" ({counts})" if counts else ""))
+    for d in defects:
+        print("\t".join([d["id"], d["severity"], d["noted"] or "-", d["repo"], d["status"], d["notes"], d["text"]]))
+
+
 def tally(questions, attempts):
     """The open questions, those never tried, and how the tried ones ended."""
     open_questions = [q for q in questions if is_open(q)]
@@ -291,6 +341,9 @@ def print_scorecard(today):
     print(f"phi-lint refusals, {window}: {sum(r['refusals'] for r in runs)}")
     print(f"runs signed in, {window}: {sum(r['broker'] == 'on' for r in runs)} of {len(runs)}")
     print(f"broker queue: {', '.join(queues) or 'empty'}")
+    defects = [d for repo in all_repos() for d in parse_defects(repo)]
+    counts = severity_counts(defects)
+    print(f"likely defects: {len(defects)}" + (f" ({counts})" if counts else ""))
     print(f"paused: {'; '.join(pause_reasons()) or 'no'}")
 
 
@@ -425,6 +478,10 @@ def main():
     takes_today(sub)
 
     command("paused", cmd_paused, repo="optional")
+
+    sub = command("defects", cmd_defects, repo="optional")
+    sub.add_argument("--min", choices=SEVERITIES)
+    sub.add_argument("--since", type=date.fromisoformat)
 
     args = parser.parse_args()
     args.handler(args)
